@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Clock, Users, BookOpen, CheckCircle2, Circle, Code, FileText, Zap } from 'lucide-react';
+import { ArrowLeft, Clock, Users, BookOpen, CheckCircle2, Circle, Code, FileText, Zap, Star } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useTranslation } from '@/i18n/LanguageContext';
-import { MOCK_COURSES } from '@/services/mock-data';
+import { MOCK_COURSES, MOCK_REVIEWS } from '@/services/mock-data';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
@@ -25,7 +25,7 @@ const CourseDetail = () => {
   }
 
   const totalLessons = course.modules.reduce((sum, m) => sum + m.lessons.length, 0);
-  const completedLessons = 2; // Mock
+  const completedLessons = 2;
   const progress = (completedLessons / totalLessons) * 100;
   let lessonGlobalIndex = 0;
 
@@ -110,6 +110,46 @@ const CourseDetail = () => {
                   </div>
                 ))}
               </div>
+
+              {/* Reviews Section */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="mt-8"
+              >
+                <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
+                  <Star className="w-4 h-4 text-accent" /> Student Reviews
+                </h3>
+                <div className="space-y-4">
+                  {MOCK_REVIEWS.map((review, i) => (
+                    <motion.div
+                      key={review.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: i * 0.08 }}
+                      className="p-4 rounded-xl border border-border bg-card"
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-xs font-bold text-foreground">
+                            {review.userName[0]}
+                          </div>
+                          <span className="text-sm font-medium text-foreground">{review.userName}</span>
+                        </div>
+                        <div className="flex gap-0.5">
+                          {Array.from({ length: review.rating }).map((_, j) => (
+                            <Star key={j} className="w-3.5 h-3.5 text-accent fill-accent" />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{review.comment}</p>
+                      <p className="text-xs text-muted-foreground/60 mt-2">{new Date(review.date).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
             </motion.div>
           </div>
 

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Zap, Flame, Trophy, TrendingUp, BookOpen, Award, Clock } from 'lucide-react';
+import { Zap, Flame, Trophy, TrendingUp, BookOpen, Award, Clock, Compass } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { CourseCard } from '@/components/CourseCard';
 import { XPProgressBar } from '@/components/gamification/XPProgressBar';
@@ -30,13 +30,13 @@ const Dashboard = () => {
         learningService.getStreak('user-1'),
       ]);
       setXp(x); setLevel(l); setStreak(s);
-      // Simulate realistic loading
       setTimeout(() => setLoading(false), 600);
     };
     load();
   }, []);
 
   const enrolledCourses = MOCK_COURSES.slice(0, 2);
+  const recommendedCourses = MOCK_COURSES.slice(2, 4);
 
   const statCards = [
     { label: t('dashboard.xp'), value: xp, sub: 'Soulbound Token', icon: Zap, color: 'text-accent', glow: 'hover:shadow-accent/10' },
@@ -81,11 +81,7 @@ const Dashboard = () => {
                   <span className="text-xs text-muted-foreground font-medium">{stat.label}</span>
                 </div>
                 <div className="text-2xl font-display font-bold text-foreground">
-                  <AnimatedCounter
-                    value={stat.value}
-                    prefix={stat.prefix}
-                    duration={1.2}
-                  />
+                  <AnimatedCounter value={stat.value} prefix={stat.prefix} duration={1.2} />
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">{stat.sub}</p>
               </motion.div>
@@ -97,12 +93,7 @@ const Dashboard = () => {
           {/* Main column */}
           <div className="lg:col-span-2 space-y-6">
             {/* Level Progress */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="p-5 rounded-xl border border-border bg-card"
-            >
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="p-5 rounded-xl border border-border bg-card">
               <div className="flex items-center gap-4 mb-4">
                 <LevelBadge level={level} size="md" />
                 <div className="flex-1">
@@ -123,6 +114,18 @@ const Dashboard = () => {
               </div>
             </div>
 
+            {/* Recommended Courses */}
+            <div>
+              <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
+                <Compass className="w-4 h-4 text-accent" /> {t('dashboard.recommended')}
+              </h3>
+              <div className="grid sm:grid-cols-2 gap-4">
+                {recommendedCourses.map(c => (
+                  <CourseCard key={c.id} course={c} />
+                ))}
+              </div>
+            </div>
+
             {/* Achievements */}
             <div>
               <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
@@ -136,23 +139,13 @@ const Dashboard = () => {
           <div className="space-y-6">
             {/* Streak Calendar */}
             {streak && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="p-5 rounded-xl border border-border bg-card"
-              >
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="p-5 rounded-xl border border-border bg-card">
                 <StreakCalendar streakData={streak} weeks={5} />
               </motion.div>
             )}
 
             {/* Recent Activity */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="p-5 rounded-xl border border-border bg-card"
-            >
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="p-5 rounded-xl border border-border bg-card">
               <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
                 <Clock className="w-4 h-4 text-primary" /> {t('dashboard.recent_activity')}
               </h3>
@@ -163,21 +156,13 @@ const Dashboard = () => {
                   { text: 'Enrolled in Anchor Mastery', time: '2 days ago', xp: '', color: 'bg-primary' },
                   { text: 'Achievement: Week Warrior 🔥', time: '5 days ago', xp: '+50 XP', color: 'bg-destructive' },
                 ].map((item, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.6 + i * 0.08 }}
-                    className="flex items-start gap-3 group"
-                  >
+                  <motion.div key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.6 + i * 0.08 }} className="flex items-start gap-3 group">
                     <div className={`w-2 h-2 rounded-full ${item.color} mt-2 flex-shrink-0 group-hover:scale-125 transition-transform`} />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-foreground leading-snug">{item.text}</p>
                       <div className="flex justify-between mt-0.5">
                         <span className="text-[11px] text-muted-foreground">{item.time}</span>
-                        {item.xp && (
-                          <span className="text-[11px] text-accent font-semibold">{item.xp}</span>
-                        )}
+                        {item.xp && <span className="text-[11px] text-accent font-semibold">{item.xp}</span>}
                       </div>
                     </div>
                   </motion.div>

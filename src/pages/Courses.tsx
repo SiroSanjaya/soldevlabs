@@ -1,11 +1,12 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Search } from 'lucide-react';
+import { Search, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { CourseCard } from '@/components/CourseCard';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useTranslation } from '@/i18n/LanguageContext';
-import { MOCK_COURSES } from '@/services/mock-data';
+import { MOCK_COURSES, MOCK_LEARNING_PATHS } from '@/services/mock-data';
 import { Input } from '@/components/ui/input';
 
 const filters = ['all', 'beginner', 'intermediate', 'advanced'] as const;
@@ -30,6 +31,34 @@ const Courses = () => {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-2">{t('courses.title')}</h1>
           <p className="text-muted-foreground mb-8">Explore learning paths from fundamentals to advanced DeFi.</p>
+        </motion.div>
+
+        {/* Learning Paths */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-10">
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">Learning Paths</h2>
+          <div className="grid sm:grid-cols-3 gap-4">
+            {MOCK_LEARNING_PATHS.map((path, i) => (
+              <motion.div
+                key={path.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.15 + i * 0.05 }}
+                whileHover={{ y: -2 }}
+                className="p-4 rounded-xl border border-border bg-card hover:border-primary/20 transition-all cursor-pointer group"
+              >
+                <div className="flex items-center gap-3">
+                  <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${path.color} flex items-center justify-center text-lg flex-shrink-0`}>
+                    {path.icon}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{path.name}</h3>
+                    <p className="text-xs text-muted-foreground truncate">{path.courseIds.length} courses</p>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </motion.div>
 
         {/* Search & Filters */}

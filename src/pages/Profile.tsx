@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Github, Twitter } from 'lucide-react';
+import { Github, Twitter, Calendar } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { XPProgressBar } from '@/components/gamification/XPProgressBar';
 import { LevelBadge } from '@/components/gamification/LevelBadge';
@@ -46,6 +46,9 @@ const Profile = () => {
               </span>
               <span className="text-sm text-muted-foreground">Level {user.level}</span>
               <span className="text-sm text-muted-foreground">🔥 {user.streak} day streak</span>
+              <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                <Calendar className="w-3.5 h-3.5" /> Joined {new Date(user.joinedAt).toLocaleDateString('en', { month: 'short', year: 'numeric' })}
+              </span>
               {user.walletAddress && (
                 <span className="text-xs font-mono text-muted-foreground bg-secondary px-2 py-1 rounded">{user.walletAddress}</span>
               )}
@@ -70,24 +73,14 @@ const Profile = () => {
         </motion.div>
 
         {/* XP Progress */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="p-5 rounded-xl border border-border bg-card mb-6"
-        >
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="p-5 rounded-xl border border-border bg-card mb-6">
           <XPProgressBar currentXP={user.xp} currentLevel={user.level} size="lg" />
         </motion.div>
 
         <div className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
             {/* Skills */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="p-6 rounded-xl border border-border bg-card"
-            >
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="p-6 rounded-xl border border-border bg-card">
               <h3 className="font-semibold text-foreground mb-5">{t('profile.skills')}</h3>
               <div className="space-y-3">
                 {skills.map(([name, value], i) => (
@@ -108,11 +101,7 @@ const Profile = () => {
             </motion.div>
 
             {/* NFT Credentials */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-            >
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
               <h3 className="font-semibold text-foreground mb-4">{t('profile.credentials')}</h3>
               <NFTCredentialGallery credentials={MOCK_CREDENTIALS} />
             </motion.div>
@@ -121,26 +110,16 @@ const Profile = () => {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Achievements */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="p-6 rounded-xl border border-border bg-card"
-            >
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="p-6 rounded-xl border border-border bg-card">
               <h3 className="font-semibold text-foreground mb-4">{t('profile.achievements')}</h3>
               <AchievementGrid achievements={MOCK_ACHIEVEMENTS} columns={3} />
             </motion.div>
 
             {/* Completed Courses */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="p-6 rounded-xl border border-border bg-card"
-            >
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="p-6 rounded-xl border border-border bg-card">
               <h3 className="font-semibold text-foreground mb-4">{t('profile.completed')}</h3>
               <div className="space-y-2">
-                {MOCK_COURSES.slice(0, 1).map(c => (
+                {MOCK_COURSES.slice(0, 2).map(c => (
                   <Link key={c.id} to={`/courses/${c.slug}`} className="block p-3 rounded-lg border border-border hover:border-primary/20 transition-all">
                     <p className="text-sm font-medium text-foreground">{c.title}</p>
                     <p className="text-xs text-accent mt-0.5">+{c.xpReward} XP earned</p>
