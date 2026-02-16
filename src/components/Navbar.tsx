@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, LayoutDashboard, Trophy, User, Settings, Menu, X, Globe, Wallet } from 'lucide-react';
+import { BookOpen, LayoutDashboard, Trophy, User, Menu, X, Globe } from 'lucide-react';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { Language } from '@/i18n/translations';
-import { Button } from '@/components/ui/button';
+import { WalletConnectModal } from '@/components/wallet/WalletConnectModal';
+import { XPBalanceDisplay } from '@/components/wallet/XPBalanceDisplay';
 
 const navItems = [
   { key: 'nav.courses', path: '/courses', icon: BookOpen },
@@ -13,10 +14,10 @@ const navItems = [
   { key: 'nav.profile', path: '/profile', icon: User },
 ];
 
-const languages: { code: Language; label: string }[] = [
-  { code: 'en', label: 'EN' },
-  { code: 'pt', label: 'PT' },
-  { code: 'es', label: 'ES' },
+const languages: { code: Language; label: string; flag: string }[] = [
+  { code: 'en', label: 'EN', flag: '🇺🇸' },
+  { code: 'pt', label: 'PT', flag: '🇧🇷' },
+  { code: 'es', label: 'ES', flag: '🇪🇸' },
 ];
 
 export function Navbar() {
@@ -24,15 +25,17 @@ export function Navbar() {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const [walletConnected, setWalletConnected] = useState(false);
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 glass-strong">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 rounded-lg bg-solana-gradient flex items-center justify-center">
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <div className="w-8 h-8 rounded-lg bg-solana-gradient flex items-center justify-center relative">
               <span className="text-sm font-bold text-background">S</span>
+              <div className="absolute inset-0 rounded-lg bg-solana-gradient opacity-0 group-hover:opacity-50 blur-md transition-opacity" />
             </div>
             <span className="font-display font-bold text-lg text-foreground group-hover:text-gradient transition-all">
               Solana Academy
@@ -42,63 +45,80 @@ export function Navbar() {
           {/* Desktop nav */}
           <div className="hidden md:flex items-center gap-1">
             {navItems.map(item => {
-              const isActive = location.pathname === item.path;
+              const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
               return (
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                  className={`relative flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                     isActive
-                      ? 'bg-primary/10 text-primary'
+                      ? 'text-primary'
                       : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
                   }`}
                 >
                   <item.icon className="w-4 h-4" />
                   {t(item.key)}
+                  {isActive && (
+                    <motion.div
+                      layoutId="nav-active"
+                      className="absolute inset-0 bg-primary/10 rounded-lg -z-10"
+                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                    />
+                  )}
                 </Link>
               );
             })}
           </div>
 
           {/* Right section */}
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-3">
+            {/* XP display for connected users */}
+            {walletConnected && (
+              <XPBalanceDisplay xp={2450} level={4} variant="compact" />
+            )}
+
             {/* Language switcher */}
             <div className="relative">
               <button
                 onClick={() => setLangOpen(!langOpen)}
-                className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
               >
                 <Globe className="w-4 h-4" />
-                {language.toUpperCase()}
+                {languages.find(l => l.code === language)?.flag}
               </button>
               <AnimatePresence>
                 {langOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    className="absolute right-0 top-full mt-1 bg-card border border-border rounded-lg overflow-hidden shadow-lg"
-                  >
-                    {languages.map(lang => (
-                      <button
-                        key={lang.code}
-                        onClick={() => { setLanguage(lang.code); setLangOpen(false); }}
-                        className={`block w-full px-4 py-2 text-sm text-left transition-all ${
-                          language === lang.code ? 'text-primary bg-primary/10' : 'text-foreground hover:bg-secondary'
-                        }`}
-                      >
-                        {lang.label}
-                      </button>
-                    ))}
-                  </motion.div>
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setLangOpen(false)} />
+                    <motion.div
+                      initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -8, scale: 0.95 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute right-0 top-full mt-1 bg-card border border-border rounded-xl overflow-hidden shadow-xl z-50"
+                    >
+                      {languages.map(lang => (
+                        <button
+                          key={lang.code}
+                          onClick={() => { setLanguage(lang.code); setLangOpen(false); }}
+                          className={`flex items-center gap-2 w-full px-4 py-2.5 text-sm text-left transition-all ${
+                            language === lang.code ? 'text-primary bg-primary/10' : 'text-foreground hover:bg-secondary'
+                          }`}
+                        >
+                          <span>{lang.flag}</span>
+                          <span>{lang.label}</span>
+                        </button>
+                      ))}
+                    </motion.div>
+                  </>
                 )}
               </AnimatePresence>
             </div>
 
-            <Button variant="outline" size="sm" className="gap-2 border-border text-foreground hover:bg-secondary">
-              <Wallet className="w-4 h-4" />
-              {t('nav.connect_wallet')}
-            </Button>
+            <WalletConnectModal
+              connected={walletConnected}
+              onConnect={() => setWalletConnected(true)}
+            />
           </div>
 
           {/* Mobile toggle */}
@@ -142,18 +162,20 @@ export function Navbar() {
                   <button
                     key={lang.code}
                     onClick={() => setLanguage(lang.code)}
-                    className={`px-3 py-1.5 rounded-lg text-sm ${
+                    className={`px-3 py-1.5 rounded-lg text-sm flex items-center gap-1 ${
                       language === lang.code ? 'bg-primary/10 text-primary' : 'text-muted-foreground'
                     }`}
                   >
-                    {lang.label}
+                    {lang.flag} {lang.label}
                   </button>
                 ))}
               </div>
-              <Button variant="outline" size="sm" className="w-full gap-2 mt-2 border-border text-foreground">
-                <Wallet className="w-4 h-4" />
-                {t('nav.connect_wallet')}
-              </Button>
+              <div className="pt-2">
+                <WalletConnectModal
+                  connected={walletConnected}
+                  onConnect={() => setWalletConnected(true)}
+                />
+              </div>
             </div>
           </motion.div>
         )}
