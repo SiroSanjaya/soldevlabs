@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Code, Award, Flame, Users, BookOpen, Zap, Shield } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { CourseCard } from '@/components/CourseCard';
+import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { MOCK_COURSES } from '@/services/mock-data';
 import { Button } from '@/components/ui/button';
@@ -18,10 +19,10 @@ const stagger = {
 };
 
 const stats = [
-  { key: 'stats.courses', value: '12+', icon: BookOpen },
-  { key: 'stats.learners', value: '5,000+', icon: Users },
-  { key: 'stats.xp_earned', value: '1.2M', icon: Zap },
-  { key: 'stats.credentials', value: '890+', icon: Award },
+  { key: 'stats.courses', value: 12, suffix: '+', icon: BookOpen },
+  { key: 'stats.learners', value: 5000, suffix: '+', icon: Users, format: 'compact' as const },
+  { key: 'stats.xp_earned', value: 1200000, suffix: '', icon: Zap, format: 'compact' as const },
+  { key: 'stats.credentials', value: 890, suffix: '+', icon: Award },
 ];
 
 const features = [
@@ -133,7 +134,9 @@ const Index = () => {
                 className="text-center"
               >
                 <stat.icon className="w-5 h-5 text-primary mx-auto mb-2" />
-                <div className="text-3xl font-display font-bold text-foreground">{stat.value}</div>
+                <div className="text-3xl font-display font-bold text-foreground">
+                  <AnimatedCounter value={stat.value} suffix={stat.suffix} format={stat.format || 'number'} duration={2} />
+                </div>
                 <div className="text-sm text-muted-foreground">{t(stat.key)}</div>
               </motion.div>
             ))}

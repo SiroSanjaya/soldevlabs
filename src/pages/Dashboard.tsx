@@ -8,6 +8,8 @@ import { LevelBadge } from '@/components/gamification/LevelBadge';
 import { StreakCalendar } from '@/components/gamification/StreakCalendar';
 import { AchievementGrid } from '@/components/gamification/AchievementGrid';
 import { XPBalanceDisplay } from '@/components/wallet/XPBalanceDisplay';
+import { AnimatedCounter } from '@/components/ui/animated-counter';
+import { DashboardStatSkeleton } from '@/components/ui/loading-states';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { learningService } from '@/services/learning-progress';
 import { MOCK_COURSES, MOCK_ACHIEVEMENTS, MOCK_USER } from '@/services/mock-data';
@@ -18,6 +20,7 @@ const Dashboard = () => {
   const [xp, setXp] = useState(0);
   const [level, setLevel] = useState(0);
   const [streak, setStreak] = useState<StreakData | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const load = async () => {
@@ -27,11 +30,20 @@ const Dashboard = () => {
         learningService.getStreak('user-1'),
       ]);
       setXp(x); setLevel(l); setStreak(s);
+      // Simulate realistic loading
+      setTimeout(() => setLoading(false), 600);
     };
     load();
   }, []);
 
   const enrolledCourses = MOCK_COURSES.slice(0, 2);
+
+  const statCards = [
+    { label: t('dashboard.xp'), value: xp, sub: 'Soulbound Token', icon: Zap, color: 'text-accent', glow: 'hover:shadow-accent/10' },
+    { label: t('dashboard.level'), value: level, sub: `${((level+1)**2*100 - xp).toLocaleString()} XP to next`, icon: TrendingUp, color: 'text-primary', glow: 'hover:shadow-primary/10' },
+    { label: t('dashboard.streak'), value: streak?.current || 0, sub: `Longest: ${streak?.longest || 0} days`, icon: Flame, color: 'text-destructive', glow: 'hover:shadow-destructive/10' },
+    { label: t('dashboard.rank'), value: 6, sub: 'Top 15%', icon: Trophy, color: 'text-solana-purple', glow: 'hover:shadow-solana-purple/10', prefix: '#' },
+  ];
 
   return (
     <MainLayout>
@@ -51,29 +63,34 @@ const Dashboard = () => {
 
         {/* Stats Row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          {[
-            { label: t('dashboard.xp'), value: xp.toLocaleString(), sub: 'Soulbound Token', icon: Zap, color: 'text-accent', glow: 'shadow-accent/5' },
-            { label: t('dashboard.level'), value: level.toString(), sub: `${((level+1)**2*100 - xp).toLocaleString()} XP to next`, icon: TrendingUp, color: 'text-primary', glow: 'shadow-primary/5' },
-            { label: t('dashboard.streak'), value: `${streak?.current || 0}`, sub: `Longest: ${streak?.longest || 0} days`, icon: Flame, color: 'text-destructive', glow: 'shadow-destructive/5' },
-            { label: t('dashboard.rank'), value: '#6', sub: 'Top 15%', icon: Trophy, color: 'text-solana-purple', glow: 'shadow-solana-purple/5' },
-          ].map((stat, i) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.08 }}
-              className={`p-5 rounded-xl border border-border bg-card hover:shadow-lg ${stat.glow} transition-shadow`}
-            >
-              <div className="flex items-center gap-2 mb-3">
-                <div className={`p-1.5 rounded-lg bg-secondary`}>
-                  <stat.icon className={`w-4 h-4 ${stat.color}`} />
+          {loading ? (
+            Array.from({ length: 4 }).map((_, i) => <DashboardStatSkeleton key={i} />)
+          ) : (
+            statCards.map((stat, i) => (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.08 }}
+                className={`p-5 rounded-xl border border-border bg-card ${stat.glow} hover:shadow-lg transition-all duration-300`}
+              >
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="p-1.5 rounded-lg bg-secondary">
+                    <stat.icon className={`w-4 h-4 ${stat.color}`} />
+                  </div>
+                  <span className="text-xs text-muted-foreground font-medium">{stat.label}</span>
                 </div>
-                <span className="text-xs text-muted-foreground font-medium">{stat.label}</span>
-              </div>
-              <div className="text-2xl font-display font-bold text-foreground">{stat.value}</div>
-              <p className="text-xs text-muted-foreground mt-1">{stat.sub}</p>
-            </motion.div>
-          ))}
+                <div className="text-2xl font-display font-bold text-foreground">
+                  <AnimatedCounter
+                    value={stat.value}
+                    prefix={stat.prefix}
+                    duration={1.2}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">{stat.sub}</p>
+              </motion.div>
+            ))
+          )}
         </div>
 
         <div className="grid lg:grid-cols-3 gap-6">
@@ -151,14 +168,16 @@ const Dashboard = () => {
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.6 + i * 0.08 }}
-                    className="flex items-start gap-3"
+                    className="flex items-start gap-3 group"
                   >
-                    <div className={`w-1.5 h-1.5 rounded-full ${item.color} mt-2 flex-shrink-0`} />
+                    <div className={`w-2 h-2 rounded-full ${item.color} mt-2 flex-shrink-0 group-hover:scale-125 transition-transform`} />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-foreground leading-snug">{item.text}</p>
                       <div className="flex justify-between mt-0.5">
                         <span className="text-[11px] text-muted-foreground">{item.time}</span>
-                        {item.xp && <span className="text-[11px] text-accent font-medium">{item.xp}</span>}
+                        {item.xp && (
+                          <span className="text-[11px] text-accent font-semibold">{item.xp}</span>
+                        )}
                       </div>
                     </div>
                   </motion.div>
