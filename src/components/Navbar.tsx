@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, LayoutDashboard, Trophy, User, Menu, X, Globe } from 'lucide-react';
+import { BookOpen, LayoutDashboard, Trophy, User, Menu, X, Globe, Sun, Moon } from 'lucide-react';
 import { useTranslation } from '@/i18n/LanguageContext';
+import { useTheme } from '@/hooks/useTheme';
 import { Language } from '@/i18n/translations';
 import { WalletConnectModal } from '@/components/wallet/WalletConnectModal';
 import { XPBalanceDisplay } from '@/components/wallet/XPBalanceDisplay';
@@ -22,6 +23,7 @@ const languages: { code: Language; label: string; flag: string }[] = [
 
 export function Navbar() {
   const { t, language, setLanguage } = useTranslation();
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
@@ -114,6 +116,15 @@ export function Navbar() {
                 )}
               </AnimatePresence>
             </div>
+
+            {/* Theme toggle */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
+              aria-label="Toggle theme"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
 
             <WalletConnectModal
               connected={walletConnected}

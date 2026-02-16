@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { User, Shield, Globe, Bell, Wallet } from 'lucide-react';
+import { User, Shield, Globe, Bell, Wallet, Sun, Moon } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useTranslation } from '@/i18n/LanguageContext';
+import { useTheme } from '@/hooks/useTheme';
 import { MOCK_USER } from '@/services/mock-data';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,6 +21,7 @@ const tabs = [
 
 const Settings = () => {
   const { t, language, setLanguage } = useTranslation();
+  const { theme, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState('profile');
   const [displayName, setDisplayName] = useState(MOCK_USER.displayName);
   const [bio, setBio] = useState(MOCK_USER.bio);
@@ -121,6 +123,19 @@ const Settings = () => {
                       </button>
                     ))}
                   </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Theme</p>
+                    <p className="text-xs text-muted-foreground">Switch between dark and light mode</p>
+                  </div>
+                  <button
+                    onClick={toggleTheme}
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border hover:bg-secondary transition-all"
+                  >
+                    {theme === 'dark' ? <Moon className="w-4 h-4 text-primary" /> : <Sun className="w-4 h-4 text-accent" />}
+                    <span className="text-sm text-foreground capitalize">{theme}</span>
+                  </button>
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
