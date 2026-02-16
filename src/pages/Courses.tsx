@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Search } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { CourseCard } from '@/components/CourseCard';
+import { EmptyState } from '@/components/ui/empty-state';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { MOCK_COURSES } from '@/services/mock-data';
 import { Input } from '@/components/ui/input';
@@ -60,23 +61,21 @@ const Courses = () => {
         </div>
 
         {/* Course Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filtered.map((course, i) => (
-            <motion.div
-              key={course.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-            >
-              <CourseCard course={course} />
-            </motion.div>
-          ))}
-        </div>
-
-        {filtered.length === 0 && (
-          <div className="text-center py-20 text-muted-foreground">
-            <p>No courses found matching your criteria.</p>
+        {filtered.length > 0 ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {filtered.map((course, i) => (
+              <motion.div
+                key={course.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.05 }}
+              >
+                <CourseCard course={course} />
+              </motion.div>
+            ))}
           </div>
+        ) : (
+          <EmptyState type="search" message="No courses found matching your criteria. Try adjusting your search or filters." />
         )}
       </div>
     </MainLayout>
