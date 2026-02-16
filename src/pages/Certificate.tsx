@@ -1,58 +1,123 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ExternalLink, Download, Share2, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Download, Share2, CheckCircle2, Shield, Sparkles, Copy } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { MOCK_CREDENTIALS } from '@/services/mock-data';
 import { Button } from '@/components/ui/button';
+import { useState } from 'react';
 
 const Certificate = () => {
   const { id } = useParams();
   const { t } = useTranslation();
   const credential = MOCK_CREDENTIALS.find(c => c.id === id) || MOCK_CREDENTIALS[0];
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(credential.mintAddress);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
     <MainLayout>
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Link to="/profile" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-8">
+        <Link to="/profile" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-8 transition-colors">
           <ArrowLeft className="w-4 h-4" /> {t('common.back')}
         </Link>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           {/* Certificate Visual */}
           <div className="relative rounded-2xl overflow-hidden border border-border">
-            <div className="absolute inset-0 bg-solana-gradient opacity-5" />
+            {/* Animated gradient background */}
+            <div className="absolute inset-0 bg-solana-gradient opacity-[0.04]" />
             <div className="absolute inset-0 bg-card/95" />
+            
+            {/* Subtle grid pattern */}
+            <div className="absolute inset-0 opacity-[0.03]" style={{
+              backgroundImage: 'radial-gradient(circle, hsl(var(--primary)) 1px, transparent 1px)',
+              backgroundSize: '24px 24px',
+            }} />
+
             <div className="relative p-8 sm:p-12 text-center">
-              <div className="mb-6">
-                <div className="w-16 h-16 rounded-2xl bg-solana-gradient mx-auto flex items-center justify-center text-3xl mb-4">🎓</div>
-                <div className="flex items-center justify-center gap-2 mb-2">
-                  <CheckCircle2 className="w-5 h-5 text-accent" />
-                  <span className="text-sm text-accent font-medium">Verified On-Chain</span>
+              {/* Top badge */}
+              <motion.div 
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', delay: 0.2 }}
+                className="mb-6"
+              >
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary to-accent mx-auto flex items-center justify-center relative">
+                  <Sparkles className="w-9 h-9 text-background" />
+                  <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-accent flex items-center justify-center">
+                    <CheckCircle2 className="w-4 h-4 text-accent-foreground" />
+                  </div>
                 </div>
-              </div>
+              </motion.div>
 
-              <p className="text-sm text-muted-foreground mb-2">Certificate of Completion</p>
-              <h1 className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-2">{credential.courseName}</h1>
-              <p className="text-muted-foreground mb-1">Track: {credential.track} • Level {credential.level}</p>
-              <p className="text-sm text-muted-foreground mb-8">{t('certificate.issued')}: {new Date(credential.issuedAt).toLocaleDateString()}</p>
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 mb-4">
+                  <Shield className="w-3.5 h-3.5 text-accent" />
+                  <span className="text-xs text-accent font-semibold">Verified On-Chain</span>
+                </div>
+              </motion.div>
 
-              <div className="inline-block px-4 py-2 rounded-lg border border-border bg-secondary/30">
-                <p className="text-xs text-muted-foreground mb-1">Mint Address</p>
-                <p className="text-sm font-mono text-foreground">{credential.mintAddress}</p>
-              </div>
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+              >
+                <p className="text-sm text-muted-foreground mb-2 font-medium uppercase tracking-wider">Certificate of Completion</p>
+                <h1 className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-3">{credential.courseName}</h1>
+                <div className="flex items-center justify-center gap-3 text-sm text-muted-foreground mb-8">
+                  <span className="px-2 py-0.5 rounded bg-primary/10 text-primary text-xs font-medium">{credential.track}</span>
+                  <span>Level {credential.level}</span>
+                  <span>{t('certificate.issued')}: {new Date(credential.issuedAt).toLocaleDateString('en', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
+                </div>
+              </motion.div>
 
-              {/* Decorative borders */}
-              <div className="absolute top-4 left-4 w-12 h-12 border-t-2 border-l-2 border-primary/30 rounded-tl-lg" />
-              <div className="absolute top-4 right-4 w-12 h-12 border-t-2 border-r-2 border-accent/30 rounded-tr-lg" />
-              <div className="absolute bottom-4 left-4 w-12 h-12 border-b-2 border-l-2 border-accent/30 rounded-bl-lg" />
-              <div className="absolute bottom-4 right-4 w-12 h-12 border-b-2 border-r-2 border-primary/30 rounded-br-lg" />
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border bg-secondary/30"
+              >
+                <div className="text-left">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Mint Address</p>
+                  <p className="text-sm font-mono text-foreground">{credential.mintAddress}</p>
+                </div>
+                <button 
+                  onClick={handleCopy}
+                  className="p-1.5 rounded-lg hover:bg-secondary transition-colors"
+                >
+                  {copied ? (
+                    <CheckCircle2 className="w-4 h-4 text-accent" />
+                  ) : (
+                    <Copy className="w-4 h-4 text-muted-foreground" />
+                  )}
+                </button>
+              </motion.div>
+
+              {/* Decorative corners */}
+              <div className="absolute top-4 left-4 w-16 h-16 border-t-2 border-l-2 border-primary/20 rounded-tl-xl" />
+              <div className="absolute top-4 right-4 w-16 h-16 border-t-2 border-r-2 border-accent/20 rounded-tr-xl" />
+              <div className="absolute bottom-4 left-4 w-16 h-16 border-b-2 border-l-2 border-accent/20 rounded-bl-xl" />
+              <div className="absolute bottom-4 right-4 w-16 h-16 border-b-2 border-r-2 border-primary/20 rounded-br-xl" />
             </div>
           </div>
 
           {/* Actions */}
-          <div className="flex flex-wrap gap-3 mt-6 justify-center">
-            <Button className="gap-2 bg-solana-gradient text-background hover:opacity-90">
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6 }}
+            className="flex flex-wrap gap-3 mt-6 justify-center"
+          >
+            <Button className="gap-2 bg-solana-gradient text-background hover:opacity-90 font-semibold">
               <ExternalLink className="w-4 h-4" /> {t('certificate.verify')}
             </Button>
             <Button variant="outline" className="gap-2 border-border text-foreground">
@@ -61,34 +126,35 @@ const Certificate = () => {
             <Button variant="outline" className="gap-2 border-border text-foreground">
               <Download className="w-4 h-4" /> {t('certificate.download')}
             </Button>
-          </div>
+          </motion.div>
 
           {/* NFT Details */}
-          <div className="mt-8 p-6 rounded-xl border border-border bg-card">
-            <h3 className="font-semibold text-foreground mb-4">NFT Details</h3>
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.7 }}
+            className="mt-8 p-6 rounded-xl border border-border bg-card"
+          >
+            <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
+              <Shield className="w-4 h-4 text-primary" /> NFT Details
+            </h3>
             <div className="space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Type</span>
-                <span className="text-foreground">Compressed NFT (Bubblegum)</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Network</span>
-                <span className="text-foreground">Solana Devnet</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Mint Address</span>
-                <span className="text-foreground font-mono">{credential.mintAddress}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Standard</span>
-                <span className="text-foreground">Metaplex Bubblegum v0.7</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Transferable</span>
-                <span className="text-foreground">No (Soulbound)</span>
-              </div>
+              {[
+                { label: 'Type', value: 'Compressed NFT (Bubblegum)' },
+                { label: 'Network', value: 'Solana Devnet' },
+                { label: 'Standard', value: 'Metaplex Bubblegum v0.7' },
+                { label: 'Transferable', value: 'No (Soulbound)', highlight: true },
+                { label: 'Mint Address', value: credential.mintAddress, mono: true },
+              ].map(item => (
+                <div key={item.label} className="flex justify-between items-center py-1">
+                  <span className="text-muted-foreground">{item.label}</span>
+                  <span className={`text-foreground ${item.mono ? 'font-mono text-xs' : ''} ${item.highlight ? 'text-accent font-medium' : ''}`}>
+                    {item.value}
+                  </span>
+                </div>
+              ))}
             </div>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     </MainLayout>
