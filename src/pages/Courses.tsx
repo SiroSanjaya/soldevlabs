@@ -1,0 +1,86 @@
+import { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
+import { Search } from 'lucide-react';
+import { MainLayout } from '@/components/layout/MainLayout';
+import { CourseCard } from '@/components/CourseCard';
+import { useTranslation } from '@/i18n/LanguageContext';
+import { MOCK_COURSES } from '@/services/mock-data';
+import { Input } from '@/components/ui/input';
+
+const filters = ['all', 'beginner', 'intermediate', 'advanced'] as const;
+
+const Courses = () => {
+  const { t } = useTranslation();
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<string>('all');
+
+  const filtered = useMemo(() => {
+    return MOCK_COURSES.filter(c => {
+      const matchesSearch = c.title.toLowerCase().includes(search.toLowerCase()) ||
+        c.tags.some(tag => tag.toLowerCase().includes(search.toLowerCase()));
+      const matchesFilter = filter === 'all' || c.difficulty === filter;
+      return matchesSearch && matchesFilter;
+    });
+  }, [search, filter]);
+
+  return (
+    <MainLayout>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-2">{t('courses.title')}</h1>
+          <p className="text-muted-foreground mb-8">Explore learning paths from fundamentals to advanced DeFi.</p>
+        </motion.div>
+
+        {/* Search & Filters */}
+        <div className="flex flex-col sm:flex-row gap-4 mb-8">
+          <div className="relative flex-1 max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              placeholder={t('courses.search')}
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="pl-10 bg-card border-border"
+            />
+          </div>
+          <div className="flex gap-2">
+            {filters.map(f => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                  filter === f
+                    ? 'bg-primary/10 text-primary border border-primary/20'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-secondary border border-transparent'
+                }`}
+              >
+                {t(`courses.${f}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Course Grid */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filtered.map((course, i) => (
+            <motion.div
+              key={course.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.05 }}
+            >
+              <CourseCard course={course} />
+            </motion.div>
+          ))}
+        </div>
+
+        {filtered.length === 0 && (
+          <div className="text-center py-20 text-muted-foreground">
+            <p>No courses found matching your criteria.</p>
+          </div>
+        )}
+      </div>
+    </MainLayout>
+  );
+};
+
+export default Courses;
