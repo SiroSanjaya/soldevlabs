@@ -157,5 +157,26 @@ export const MOCK_LEADERBOARD: LeaderboardEntry[] = [
 ];
 
 export const MOCK_CREDENTIALS: Credential[] = [
-  { id: 'cred-1', courseId: 'solana-fundamentals', courseName: 'Solana Fundamentals', track: 'Solana Core', level: 2, mintAddress: '7xKXpS...', imageUrl: '', issuedAt: '2025-02-01', verified: true },
+  { id: 'cred-1', courseId: 'solana-fundamentals', courseName: 'Solana Fundamentals', track: 'Solana Core', level: 2, mintAddress: '7xKXpS...mB9q', imageUrl: '', issuedAt: '2025-02-01', verified: true },
+  { id: 'cred-2', courseId: 'anchor-development', courseName: 'Anchor Framework Mastery', track: 'Program Development', level: 3, mintAddress: '4pTnRe...kL2w', imageUrl: '', issuedAt: '2025-02-15', verified: true },
+  { id: 'cred-3', courseId: 'nft-compressed', courseName: 'Compressed NFTs & Digital Assets', track: 'Digital Assets', level: 2, mintAddress: '9mBxYq...rP5v', imageUrl: '', issuedAt: '2025-03-01', verified: false },
+];
+
+export const MOCK_REVIEWS = [
+  { id: 'r1', userName: 'CryptoMaster', rating: 5, comment: 'Best Solana course out there. The hands-on challenges really solidified my understanding of accounts and programs.', date: '2025-02-10' },
+  { id: 'r2', userName: 'RustLord', rating: 5, comment: 'Crystal clear explanations. The code editor integration makes practice seamless — felt like a real dev environment.', date: '2025-02-08' },
+  { id: 'r3', userName: 'Web3Noob', rating: 4, comment: 'Great for beginners. I went from zero blockchain knowledge to writing my first program in a weekend.', date: '2025-01-28' },
+  { id: 'r4', userName: 'DeFiBuilder', rating: 5, comment: 'The gamification keeps me coming back daily. 45-day streak and counting!', date: '2025-02-14' },
+];
+
+export const MOCK_TESTIMONIALS = [
+  { name: 'Rafael Costa', role: 'Full-Stack Developer at Superteam', quote: 'Solana Academy took me from Web2 to deploying production programs in 3 weeks. The NFT credentials actually got me hired.', avatar: 'R' },
+  { name: 'Priya Sharma', role: 'Blockchain Engineer at Dialect', quote: 'The interactive challenges are brilliant — way better than watching videos. I practice Anchor patterns daily now.', avatar: 'P' },
+  { name: 'James Chen', role: 'Founder, SolanaFloor', quote: 'I recommend Solana Academy to every developer joining our team. The learning paths are perfectly structured.', avatar: 'J' },
+];
+
+export const MOCK_LEARNING_PATHS = [
+  { id: 'path-core', name: 'Solana Fundamentals', description: 'Start here — master accounts, transactions, and programs', courseIds: ['solana-fundamentals'], icon: '🏗️', color: 'from-primary to-primary/60' },
+  { id: 'path-dev', name: 'DeFi Developer', description: 'Build AMMs, lending protocols, and yield aggregators', courseIds: ['solana-fundamentals', 'anchor-development', 'defi-development'], icon: '💰', color: 'from-accent to-accent/60' },
+  { id: 'path-nft', name: 'NFT & Gaming', description: 'Create digital assets, marketplaces, and on-chain games', courseIds: ['solana-fundamentals', 'nft-compressed'], icon: '🎨', color: 'from-solana-purple to-primary' },
 ];
