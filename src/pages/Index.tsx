@@ -46,13 +46,13 @@ const Index = () => {
   return (
     <MainLayout>
       <SEO
-        title="Solana Academy"
+        title="SolDev Labs"
         description="Master Solana development with interactive courses, coding challenges, and on-chain credentials. Learn by building real dApps."
         path="/"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "EducationalOrganization",
-          name: "Solana Academy",
+          name: "SolDev Labs",
           description: "Interactive learning platform for Solana developers",
           url: "https://soldevlabs.lovable.app",
         }}
@@ -275,7 +275,7 @@ const Index = () => {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-16">
             <p className="text-xs uppercase tracking-[0.2em] text-primary font-semibold mb-3 flex items-center gap-2">
-              <span className="w-6 h-px bg-primary" /> Why Solana Academy
+              <span className="w-6 h-px bg-primary" /> Why SolDev Labs
             </p>
             <h2 className="font-display text-3xl sm:text-5xl font-bold text-foreground max-w-2xl leading-tight">{t('features.title')}</h2>
           </motion.div>

@@ -228,7 +228,7 @@ const Lesson = () => {
 
   return (
     <MainLayout hideFooter>
-      <SEO title={`${lesson.title} — ${course.title}`} description={`Learn ${lesson.title} in the ${course.title} course on Solana Academy.`} path={`/courses/${slug}/lessons/${lessonId}`} />
+      <SEO title={`${lesson.title} — ${course.title}`} description={`Learn ${lesson.title} in the ${course.title} course on SolDev Labs.`} path={`/courses/${slug}/lessons/${lessonId}`} />
       <SuccessCelebration 
         show={showCelebration} 
         xpEarned={lesson.xpReward}

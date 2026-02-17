@@ -30,7 +30,7 @@ const Certificate = () => {
   };
 
   const handleShareTwitter = () => {
-    const text = `🎓 I just earned my "${credential.courseName}" certificate on Solana Academy! Verified on-chain as a compressed NFT.\n\n🔗 Verify: ${solanaExplorerUrl}\n\n#SolanaAcademy #Web3 #Solana`;
+    const text = `🎓 I just earned my "${credential.courseName}" certificate on SolDev Labs! Verified on-chain as a compressed NFT.\n\n🔗 Verify: ${solanaExplorerUrl}\n\n#SolDevLabs #Web3 #Solana`;
     const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -63,7 +63,7 @@ const Certificate = () => {
 
   return (
     <MainLayout>
-      <SEO title={`Certificate: ${credential.courseName}`} description={`On-chain verified certificate for completing ${credential.courseName} on Solana Academy.`} path={`/certificates/${id}`} />
+      <SEO title={`Certificate: ${credential.courseName}`} description={`On-chain verified certificate for completing ${credential.courseName} on SolDev Labs.`} path={`/certificates/${id}`} />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Link to="/profile" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-8 transition-colors">
           <ArrowLeft className="w-4 h-4" /> {t('common.back')}

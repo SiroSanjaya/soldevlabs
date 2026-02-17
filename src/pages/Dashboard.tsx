@@ -58,7 +58,7 @@ const Dashboard = () => {
 
   return (
     <MainLayout>
-      <SEO title="Dashboard" description="Track your learning progress, XP balance, streak, and achievements on Solana Academy." path="/dashboard" />
+      <SEO title="Dashboard" description="Track your learning progress, XP balance, streak, and achievements on SolDev Labs." path="/dashboard" />
 
       {/* === Hero Header with mesh gradient === */}
       <div className="relative overflow-hidden">

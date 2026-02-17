@@ -26,7 +26,7 @@ const Leaderboard = () => {
 
   return (
     <MainLayout>
-      <SEO title="Leaderboard" description="See top Solana Academy learners ranked by XP. Compete weekly, monthly, or all-time." path="/leaderboard" />
+      <SEO title="Leaderboard" description="See top SolDev Labs learners ranked by XP. Compete weekly, monthly, or all-time." path="/leaderboard" />
 
       {/* Hero with gradient orbs */}
       <div className="relative overflow-hidden">

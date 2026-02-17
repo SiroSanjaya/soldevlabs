@@ -120,7 +120,7 @@ const Settings = () => {
 
   return (
     <MainLayout>
-      <SEO title="Settings" description="Manage your Solana Academy account, preferences, connected wallets, and privacy settings." path="/settings" />
+      <SEO title="Settings" description="Manage your SolDev Labs account, preferences, connected wallets, and privacy settings." path="/settings" />
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Background orbs */}
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
