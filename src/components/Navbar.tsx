@@ -32,38 +32,35 @@ export function Navbar() {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 glass-strong">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-14">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-lg bg-solana-gradient flex items-center justify-center relative">
-              <span className="text-sm font-bold text-background">S</span>
-              <div className="absolute inset-0 rounded-lg bg-solana-gradient opacity-0 group-hover:opacity-50 blur-md transition-opacity" />
+          <Link to="/" className="flex items-center gap-2 group">
+            <div className="w-7 h-7 rounded-lg bg-solana-gradient flex items-center justify-center relative">
+              <span className="text-xs font-bold text-background">S</span>
             </div>
-            <span className="font-display font-bold text-lg text-foreground group-hover:text-gradient transition-all">
+            <span className="font-display font-bold text-foreground text-sm">
               Solana Academy
             </span>
           </Link>
 
           {/* Desktop nav */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden md:flex items-center gap-0.5">
             {navItems.map(item => {
               const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
               return (
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`relative flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                    isActive
-                      ? 'text-primary'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
+                  className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                    isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
-                  <item.icon className="w-4 h-4" />
+                  <item.icon className="w-3.5 h-3.5" />
                   {t(item.key)}
                   {isActive && (
                     <motion.div
                       layoutId="nav-active"
-                      className="absolute inset-0 bg-primary/10 rounded-lg -z-10"
+                      className="absolute inset-0 bg-secondary rounded-lg -z-10"
                       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                     />
                   )}
@@ -72,20 +69,17 @@ export function Navbar() {
             })}
           </div>
 
-          {/* Right section */}
-          <div className="hidden md:flex items-center gap-3">
-            {/* XP display for connected users */}
-            {walletConnected && (
-              <XPBalanceDisplay xp={2450} level={4} variant="compact" />
-            )}
+          {/* Right */}
+          <div className="hidden md:flex items-center gap-2">
+            {walletConnected && <XPBalanceDisplay xp={2450} level={4} variant="compact" />}
 
-            {/* Language switcher */}
+            {/* Language */}
             <div className="relative">
               <button
                 onClick={() => setLangOpen(!langOpen)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
+                className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
               >
-                <Globe className="w-4 h-4" />
+                <Globe className="w-3.5 h-3.5" />
                 {languages.find(l => l.code === language)?.flag}
               </button>
               <AnimatePresence>
@@ -97,18 +91,18 @@ export function Navbar() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -8, scale: 0.95 }}
                       transition={{ duration: 0.15 }}
-                      className="absolute right-0 top-full mt-1 bg-card border border-border rounded-xl overflow-hidden shadow-xl z-50"
+                      className="absolute right-0 top-full mt-1 rounded-xl card-premium overflow-hidden shadow-xl z-50 min-w-[100px]"
                     >
                       {languages.map(lang => (
                         <button
                           key={lang.code}
                           onClick={() => { setLanguage(lang.code); setLangOpen(false); }}
-                          className={`flex items-center gap-2 w-full px-4 py-2.5 text-sm text-left transition-all ${
-                            language === lang.code ? 'text-primary bg-primary/10' : 'text-foreground hover:bg-secondary'
+                          className={`flex items-center gap-2 w-full px-3.5 py-2 text-xs text-left transition-all ${
+                            language === lang.code ? 'text-primary bg-primary/5' : 'text-foreground hover:bg-secondary/50'
                           }`}
                         >
                           <span>{lang.flag}</span>
-                          <span>{lang.label}</span>
+                          <span className="font-medium">{lang.label}</span>
                         </button>
                       ))}
                     </motion.div>
@@ -117,26 +111,19 @@ export function Navbar() {
               </AnimatePresence>
             </div>
 
-            {/* Theme toggle */}
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
+              className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
               aria-label="Toggle theme"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
 
-            <WalletConnectModal
-              connected={walletConnected}
-              onConnect={() => setWalletConnected(true)}
-            />
+            <WalletConnectModal connected={walletConnected} onConnect={() => setWalletConnected(true)} />
           </div>
 
           {/* Mobile toggle */}
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary"
-          >
+          <button onClick={() => setMobileOpen(!mobileOpen)} className="md:hidden p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary">
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
@@ -182,10 +169,7 @@ export function Navbar() {
                 ))}
               </div>
               <div className="pt-2">
-                <WalletConnectModal
-                  connected={walletConnected}
-                  onConnect={() => setWalletConnected(true)}
-                />
+                <WalletConnectModal connected={walletConnected} onConnect={() => setWalletConnected(true)} />
               </div>
             </div>
           </motion.div>
