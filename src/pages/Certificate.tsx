@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ExternalLink, Download, Share2, CheckCircle2, Shield, Sparkles, Copy, Twitter } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Download, Share2, CheckCircle2, Shield, Sparkles, Copy } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { MOCK_CREDENTIALS } from '@/services/mock-data';
@@ -162,7 +162,8 @@ const Certificate = () => {
               <ExternalLink className="w-4 h-4" /> {t('certificate.verify')}
             </Button>
             <Button variant="outline" className="gap-2 border-border text-foreground" onClick={handleShareTwitter}>
-              <Twitter className="w-4 h-4" /> Twitter
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              Twitter
             </Button>
             <Button variant="outline" className="gap-2 border-border text-foreground" onClick={handleCopyLink}>
               {linkCopied ? <CheckCircle2 className="w-4 h-4 text-accent" /> : <Share2 className="w-4 h-4" />} {linkCopied ? 'Copied!' : t('certificate.share')}
