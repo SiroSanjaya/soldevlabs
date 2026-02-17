@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Search, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { CourseCard } from '@/components/CourseCard';
+import { CourseCard } from '@/components/course/CourseCard';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { useCourses, useLearningPaths } from '@/cms/useCMSContent';
