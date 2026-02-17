@@ -14,7 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          display_name: string
+          github_username: string | null
+          id: string
+          joined_at: string
+          level: number
+          profile_public: boolean
+          streak: number
+          twitter_username: string | null
+          updated_at: string
+          user_id: string
+          username: string | null
+          wallet_address: string | null
+          wallet_connected: boolean
+          xp: number
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          display_name?: string
+          github_username?: string | null
+          id?: string
+          joined_at?: string
+          level?: number
+          profile_public?: boolean
+          streak?: number
+          twitter_username?: string | null
+          updated_at?: string
+          user_id: string
+          username?: string | null
+          wallet_address?: string | null
+          wallet_connected?: boolean
+          xp?: number
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          display_name?: string
+          github_username?: string | null
+          id?: string
+          joined_at?: string
+          level?: number
+          profile_public?: boolean
+          streak?: number
+          twitter_username?: string | null
+          updated_at?: string
+          user_id?: string
+          username?: string | null
+          wallet_address?: string | null
+          wallet_connected?: boolean
+          xp?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
