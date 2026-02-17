@@ -26,12 +26,12 @@ const features = [
 ];
 
 const partnerLogos = [
-  { name: 'Solana Foundation', initial: 'SF' },
-  { name: 'Superteam', initial: 'ST' },
-  { name: 'Metaplex', initial: 'MX' },
-  { name: 'Helius', initial: 'HL' },
-  { name: 'Dialect', initial: 'DL' },
-  { name: 'Anchor', initial: '⚓' },
+  { name: 'Solana Foundation', icon: '◎' },
+  { name: 'Superteam', icon: '⬡' },
+  { name: 'Metaplex', icon: '◆' },
+  { name: 'Helius', icon: '☀' },
+  { name: 'Dialect', icon: '◈' },
+  { name: 'Anchor', icon: '⚓' },
 ];
 
 const Index = () => {
@@ -245,16 +245,17 @@ const Index = () => {
             <span className="text-[10px] text-muted-foreground/40 uppercase tracking-[0.2em] font-semibold whitespace-nowrap">Trusted by</span>
             <div className="flex items-center gap-10">
               {partnerLogos.map((partner, i) => (
-                <motion.span
+                <motion.div
                   key={partner.name}
                   initial={{ opacity: 0 }}
                   whileInView={{ opacity: 1 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.06 }}
-                  className="text-sm font-medium text-muted-foreground/30 hover:text-muted-foreground transition-colors whitespace-nowrap"
+                  className="flex items-center gap-2 text-muted-foreground/30 hover:text-muted-foreground transition-colors whitespace-nowrap"
                 >
-                  {partner.name}
-                </motion.span>
+                  <span className="text-lg">{partner.icon}</span>
+                  <span className="text-sm font-medium">{partner.name}</span>
+                </motion.div>
               ))}
             </div>
           </div>

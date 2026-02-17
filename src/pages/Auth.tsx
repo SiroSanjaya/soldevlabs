@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { lovable } from '@/integrations/lovable/index';
+import { supabase } from '@/integrations/supabase/client';
 
 const Auth = () => {
   const { t } = useTranslation();
@@ -263,7 +264,32 @@ const Auth = () => {
                   Continue with Google
                 </Button>
 
-                <p className="text-xs text-muted-foreground text-center mt-8">
+                {mode === 'login' && (
+                  <p className="text-xs text-center mb-4">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!email.trim()) {
+                          toast({ title: 'Enter your email', description: 'Please enter your email address first.', variant: 'destructive' });
+                          return;
+                        }
+                        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                          redirectTo: `${window.location.origin}/reset-password`,
+                        });
+                        if (error) {
+                          toast({ title: 'Error', description: error.message, variant: 'destructive' });
+                        } else {
+                          toast({ title: 'Check your email', description: 'We sent you a password reset link.' });
+                        }
+                      }}
+                      className="text-primary hover:underline font-medium"
+                    >
+                      Forgot password?
+                    </button>
+                  </p>
+                )}
+
+                <p className="text-xs text-muted-foreground text-center">
                   {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
                   <button onClick={() => setMode(mode === 'login' ? 'signup' : 'login')} className="text-primary hover:underline font-medium">
                     {mode === 'login' ? 'Sign up' : 'Sign in'}
