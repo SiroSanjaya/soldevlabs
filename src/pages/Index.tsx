@@ -1,6 +1,6 @@
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Code, Award, Flame, Users, BookOpen, Zap, Shield, Star, Mail } from 'lucide-react';
+import { ArrowRight, Code, Award, Flame, Users, BookOpen, Zap, Shield, Star, Mail, ChevronRight, Play } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { CourseCard } from '@/components/CourseCard';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
@@ -8,17 +8,7 @@ import { useTranslation } from '@/i18n/LanguageContext';
 import { MOCK_COURSES, MOCK_TESTIMONIALS, MOCK_LEARNING_PATHS } from '@/services/mock-data';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useState } from 'react';
-
-const fadeUp = {
-  initial: { opacity: 0, y: 30 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6 },
-};
-
-const stagger = {
-  animate: { transition: { staggerChildren: 0.1 } },
-};
+import { useState, useRef } from 'react';
 
 const stats = [
   { key: 'stats.courses', value: 12, suffix: '+', icon: BookOpen },
@@ -28,10 +18,10 @@ const stats = [
 ];
 
 const features = [
-  { key: 'features.interactive', descKey: 'features.interactive_desc', icon: Code, color: 'text-primary' },
-  { key: 'features.credentials', descKey: 'features.credentials_desc', icon: Award, color: 'text-accent' },
-  { key: 'features.gamification', descKey: 'features.gamification_desc', icon: Flame, color: 'text-solana-purple' },
-  { key: 'features.community', descKey: 'features.community_desc', icon: Shield, color: 'text-solana-green' },
+  { key: 'features.interactive', descKey: 'features.interactive_desc', icon: Code, color: 'text-primary', accent: 'bg-primary/10 border-primary/20' },
+  { key: 'features.credentials', descKey: 'features.credentials_desc', icon: Award, color: 'text-accent', accent: 'bg-accent/10 border-accent/20' },
+  { key: 'features.gamification', descKey: 'features.gamification_desc', icon: Flame, color: 'text-solana-purple', accent: 'bg-solana-purple/10 border-solana-purple/20' },
+  { key: 'features.community', descKey: 'features.community_desc', icon: Shield, color: 'text-solana-green', accent: 'bg-solana-green/10 border-solana-green/20' },
 ];
 
 const partnerLogos = [
@@ -47,158 +37,253 @@ const Index = () => {
   const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const heroRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, 150]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
   return (
     <MainLayout>
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-[120px] animate-pulse-glow" />
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-accent/10 rounded-full blur-[120px] animate-pulse-glow" style={{ animationDelay: '1s' }} />
-        </div>
+      {/* Hero — asymmetric, dramatic */}
+      <section ref={heroRef} className="relative overflow-hidden min-h-[90vh] flex items-center">
+        {/* Mesh gradient background */}
+        <div className="absolute inset-0 mesh-gradient-hero" />
+        <div className="absolute inset-0 dot-grid opacity-30" />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24 sm:pt-32 sm:pb-32">
-          <motion.div className="text-center max-w-4xl mx-auto" initial="initial" animate="animate" variants={stagger}>
-            <motion.div variants={fadeUp} className="mb-4">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-sm text-primary">
-                <Zap className="w-3.5 h-3.5" /> Powered by Solana
+        {/* Floating orbs */}
+        <motion.div
+          animate={{ y: [0, -30, 0], x: [0, 15, 0] }}
+          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute top-[15%] right-[10%] w-72 h-72 rounded-full bg-primary/8 blur-[100px]"
+        />
+        <motion.div
+          animate={{ y: [0, 20, 0], x: [0, -10, 0] }}
+          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
+          className="absolute bottom-[20%] left-[5%] w-96 h-96 rounded-full bg-accent/6 blur-[120px]"
+        />
+
+        <motion.div style={{ y: heroY, opacity: heroOpacity }} className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 grid lg:grid-cols-2 gap-12 items-center">
+          {/* Left — Copy */}
+          <div>
+            <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="mb-6">
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/20 bg-primary/5 text-sm text-primary font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                Powered by Solana
               </span>
             </motion.div>
 
-            <motion.h1 variants={fadeUp} className="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6">
-              <span className="text-foreground">{t('hero.title').split(' ').slice(0, -1).join(' ')} </span>
-              <span className="text-gradient">{t('hero.title').split(' ').pop()}</span>
+            <motion.h1
+              initial={{ opacity: 0, x: -30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7, delay: 0.1 }}
+              className="font-display text-5xl sm:text-6xl lg:text-[4.25rem] font-bold tracking-tight leading-[1.05] mb-6"
+            >
+              <span className="text-foreground">Master Solana.</span>
+              <br />
+              <span className="text-gradient">Earn On-Chain.</span>
             </motion.h1>
 
-            <motion.p variants={fadeUp} className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10">
+            <motion.p
+              initial={{ opacity: 0, x: -30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7, delay: 0.2 }}
+              className="text-lg text-muted-foreground max-w-lg mb-8 leading-relaxed"
+            >
               {t('hero.subtitle')}
             </motion.p>
 
-            <motion.div variants={fadeUp} className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.3 }}
+              className="flex flex-col sm:flex-row gap-3"
+            >
               <Link to="/courses">
-                <Button size="lg" className="bg-solana-gradient text-background hover:opacity-90 px-8 gap-2 font-semibold text-base h-12">
+                <Button size="lg" className="bg-solana-gradient text-background hover:opacity-90 px-8 gap-2 font-semibold text-base h-12 rounded-xl shadow-lg shadow-primary/20">
                   {t('hero.cta_start')} <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
               <Link to="/courses">
-                <Button variant="outline" size="lg" className="border-border text-foreground hover:bg-secondary px-8 font-semibold text-base h-12">
-                  {t('hero.cta_explore')}
+                <Button variant="ghost" size="lg" className="text-muted-foreground hover:text-foreground px-6 gap-2 font-medium text-base h-12">
+                  <Play className="w-4 h-4" /> Watch Demo
                 </Button>
               </Link>
             </motion.div>
-          </motion.div>
 
-          {/* Code preview */}
-          <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.8 }} className="mt-16 max-w-3xl mx-auto">
-            <div className="rounded-xl border border-border bg-card/80 backdrop-blur-sm overflow-hidden shadow-2xl shadow-primary/5">
-              <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-secondary/30">
+            {/* Inline stats */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.5 }}
+              className="flex gap-8 mt-12 pt-8 border-t border-border/50"
+            >
+              {stats.map((stat, i) => (
+                <div key={stat.key}>
+                  <div className="text-2xl font-display font-bold text-foreground">
+                    <AnimatedCounter value={stat.value} suffix={stat.suffix} format={stat.format || 'number'} duration={2} />
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{t(stat.key)}</div>
+                </div>
+              ))}
+            </motion.div>
+          </div>
+
+          {/* Right — Code preview with depth */}
+          <motion.div
+            initial={{ opacity: 0, y: 40, rotateY: -5 }}
+            animate={{ opacity: 1, y: 0, rotateY: 0 }}
+            transition={{ delay: 0.4, duration: 0.9 }}
+            className="hidden lg:block relative"
+          >
+            {/* Glow behind card */}
+            <div className="absolute -inset-4 bg-primary/5 rounded-3xl blur-2xl" />
+            
+            <div className="relative card-premium rounded-2xl overflow-hidden noise">
+              <div className="flex items-center gap-2 px-5 py-3.5 border-b border-border bg-secondary/20">
                 <div className="flex gap-1.5">
                   <div className="w-3 h-3 rounded-full bg-destructive/60" />
                   <div className="w-3 h-3 rounded-full bg-accent/40" />
                   <div className="w-3 h-3 rounded-full bg-accent/60" />
                 </div>
-                <span className="text-xs text-muted-foreground font-mono ml-2">counter.rs</span>
+                <span className="text-xs text-muted-foreground font-mono ml-3">counter.rs</span>
+                <div className="ml-auto flex gap-1">
+                  <div className="px-2 py-0.5 rounded bg-accent/10 text-accent text-[10px] font-mono font-medium">PASS</div>
+                </div>
               </div>
-              <pre className="p-4 text-sm font-mono overflow-x-auto">
+              <pre className="p-5 text-sm font-mono overflow-x-auto leading-relaxed">
                 <code>
                   <span className="text-primary">use</span> <span className="text-accent">anchor_lang</span>::prelude::*;{'\n\n'}
                   <span className="text-muted-foreground">#[program]</span>{'\n'}
                   <span className="text-primary">pub mod</span> <span className="text-accent">counter</span> {'{\n'}
                   {'  '}<span className="text-primary">pub fn</span> <span className="text-foreground">increment</span>(ctx: Context&lt;Increment&gt;) -&gt; Result&lt;()&gt; {'{\n'}
                   {'    '}ctx.accounts.counter.count += <span className="text-accent">1</span>;{'\n'}
+                  {'    '}<span className="text-muted-foreground">msg!("Counter: {}", ctx.accounts.counter.count);</span>{'\n'}
                   {'    '}Ok(()){'\n'}
                   {'  }\n}'}
                 </code>
               </pre>
+              {/* Terminal output bar */}
+              <div className="px-5 py-3 border-t border-border bg-background/50">
+                <div className="flex items-center gap-2 text-xs font-mono">
+                  <span className="text-accent">✓</span>
+                  <span className="text-muted-foreground">All tests passed</span>
+                  <span className="ml-auto text-muted-foreground/50">+50 XP</span>
+                </div>
+              </div>
             </div>
+
+            {/* Floating achievement card */}
+            <motion.div
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute -bottom-6 -left-6 p-3 rounded-xl card-premium flex items-center gap-3 z-10"
+            >
+              <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-lg">🔥</div>
+              <div>
+                <p className="text-xs font-semibold text-foreground">12-Day Streak!</p>
+                <p className="text-[10px] text-muted-foreground">Keep it going</p>
+              </div>
+            </motion.div>
+
+            {/* Floating XP card */}
+            <motion.div
+              animate={{ y: [0, 6, 0] }}
+              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+              className="absolute -top-4 -right-4 p-3 rounded-xl card-premium flex items-center gap-2 z-10"
+            >
+              <Zap className="w-4 h-4 text-accent" />
+              <span className="text-sm font-mono font-bold text-foreground">2,450 XP</span>
+            </motion.div>
           </motion.div>
-        </div>
+        </motion.div>
       </section>
 
-      {/* Partner Logos */}
-      <section className="border-y border-border bg-card/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <p className="text-xs text-muted-foreground text-center mb-6 uppercase tracking-wider font-medium">Trusted by teams building on Solana</p>
-          <div className="flex items-center justify-center gap-8 flex-wrap">
-            {partnerLogos.map((partner, i) => (
-              <motion.div
-                key={partner.name}
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
-                className="flex items-center gap-2 text-muted-foreground/60 hover:text-muted-foreground transition-colors"
-              >
-                <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center text-xs font-bold">
-                  {partner.initial}
-                </div>
-                <span className="text-sm font-medium hidden sm:block">{partner.name}</span>
-              </motion.div>
-            ))}
+      {/* Partners — minimal, elegant */}
+      <section className="border-y border-border/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex items-center justify-between gap-8 overflow-x-auto">
+            <span className="text-[10px] text-muted-foreground/50 uppercase tracking-widest font-medium whitespace-nowrap">Trusted by</span>
+            <div className="flex items-center gap-10">
+              {partnerLogos.map((partner, i) => (
+                <motion.span
+                  key={partner.name}
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.06 }}
+                  className="text-sm font-medium text-muted-foreground/40 hover:text-muted-foreground transition-colors whitespace-nowrap"
+                >
+                  {partner.name}
+                </motion.span>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="border-b border-border bg-card/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, i) => (
-              <motion.div key={stat.key} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="text-center">
-                <stat.icon className="w-5 h-5 text-primary mx-auto mb-2" />
-                <div className="text-3xl font-display font-bold text-foreground">
-                  <AnimatedCounter value={stat.value} suffix={stat.suffix} format={stat.format || 'number'} duration={2} />
-                </div>
-                <div className="text-sm text-muted-foreground">{t(stat.key)}</div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="py-20 sm:py-28">
+      {/* Features — bento grid */}
+      <section className="py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-16">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-4">{t('features.title')}</h2>
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-16">
+            <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-3">Why Solana Academy</p>
+            <h2 className="font-display text-3xl sm:text-5xl font-bold text-foreground max-w-2xl leading-tight">{t('features.title')}</h2>
           </motion.div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {features.map((feature, i) => (
-              <motion.div key={feature.key} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="p-6 rounded-xl border border-border bg-card hover:border-primary/20 transition-all group">
-                <feature.icon className={`w-8 h-8 ${feature.color} mb-4`} />
-                <h3 className="font-semibold text-foreground mb-2">{t(feature.key)}</h3>
-                <p className="text-sm text-muted-foreground">{t(feature.descKey)}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Learning Paths */}
-      <section className="py-20 border-t border-border bg-card/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-3">Curated Learning Paths</h2>
-            <p className="text-muted-foreground">Structured progressions from fundamentals to mastery</p>
-          </motion.div>
-          <div className="grid sm:grid-cols-3 gap-6">
-            {MOCK_LEARNING_PATHS.map((path, i) => (
               <motion.div
-                key={path.id}
+                key={feature.key}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                whileHover={{ y: -4 }}
+                transition={{ delay: i * 0.08 }}
+                className={`group relative p-6 rounded-2xl border ${feature.accent} transition-all duration-300 hover:scale-[1.02] noise`}
               >
-                <Link to="/courses" className="block p-6 rounded-xl border border-border bg-card hover:border-primary/20 transition-all group">
-                  <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${path.color} flex items-center justify-center text-xl mb-4`}>
-                    {path.icon}
-                  </div>
-                  <h3 className="font-semibold text-foreground mb-1 group-hover:text-primary transition-colors">{path.name}</h3>
-                  <p className="text-sm text-muted-foreground mb-3">{path.description}</p>
-                  <div className="flex items-center gap-1 text-xs text-primary font-medium">
-                    {path.courseIds.length} courses <ArrowRight className="w-3 h-3" />
+                <div className={`w-10 h-10 rounded-xl ${feature.accent} border flex items-center justify-center mb-4 transition-transform group-hover:scale-110`}>
+                  <feature.icon className={`w-5 h-5 ${feature.color}`} />
+                </div>
+                <h3 className="font-semibold text-foreground mb-2 text-sm">{t(feature.key)}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">{t(feature.descKey)}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Learning Paths — horizontal scroll feel */}
+      <section className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 surface-1" />
+        <div className="absolute inset-0 dot-grid opacity-20" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between mb-12">
+            <div>
+              <p className="text-xs uppercase tracking-widest text-accent font-semibold mb-3">Structured Learning</p>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">Curated Paths</h2>
+            </div>
+            <Link to="/courses" className="text-sm text-primary hover:text-primary/80 flex items-center gap-1 font-medium transition-colors">
+              View all <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid sm:grid-cols-3 gap-5">
+            {MOCK_LEARNING_PATHS.map((path, i) => (
+              <motion.div
+                key={path.id}
+                initial={{ opacity: 0, y: 25 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+              >
+                <Link to="/courses" className="block group">
+                  <div className="relative rounded-2xl card-premium overflow-hidden p-6 h-full noise">
+                    {/* Gradient accent bar */}
+                    <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${path.color}`} />
+                    <div className="text-3xl mb-4">{path.icon}</div>
+                    <h3 className="font-display font-bold text-foreground mb-2 group-hover:text-primary transition-colors">{path.name}</h3>
+                    <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{path.description}</p>
+                    <div className="flex items-center gap-1 text-xs text-primary font-medium">
+                      {path.courseIds.length} courses <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
+                    </div>
                   </div>
                 </Link>
               </motion.div>
@@ -208,30 +293,37 @@ const Index = () => {
       </section>
 
       {/* Course Preview */}
-      <section className="py-20 border-t border-border">
+      <section className="py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between mb-10">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground">{t('courses.title')}</h2>
-            <Link to="/courses" className="text-sm text-primary hover:underline flex items-center gap-1">
-              View all <ArrowRight className="w-3 h-3" />
+          <div className="flex items-end justify-between mb-12">
+            <div>
+              <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-3">Start Building</p>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">{t('courses.title')}</h2>
+            </div>
+            <Link to="/courses" className="text-sm text-primary hover:text-primary/80 flex items-center gap-1 font-medium transition-colors">
+              View all <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {MOCK_COURSES.map(course => (
-              <CourseCard key={course.id} course={course} />
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {MOCK_COURSES.map((course, i) => (
+              <motion.div key={course.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}>
+                <CourseCard course={course} />
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section className="py-20 border-t border-border bg-card/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-3">What Developers Say</h2>
-            <p className="text-muted-foreground">Join thousands of satisfied learners</p>
+      {/* Testimonials — editorial style */}
+      <section className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 surface-1" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-16">
+            <p className="text-xs uppercase tracking-widest text-accent font-semibold mb-3">Social Proof</p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">What Developers Say</h2>
           </motion.div>
-          <div className="grid sm:grid-cols-3 gap-6">
+
+          <div className="grid sm:grid-cols-3 gap-5">
             {MOCK_TESTIMONIALS.map((testimonial, i) => (
               <motion.div
                 key={testimonial.name}
@@ -239,21 +331,23 @@ const Index = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="p-6 rounded-xl border border-border bg-card"
+                className="relative p-6 rounded-2xl card-premium noise group"
               >
-                <div className="flex gap-1 mb-4">
+                {/* Large quote mark */}
+                <span className="text-5xl font-display text-primary/10 absolute top-4 right-5 leading-none select-none">"</span>
+                <div className="flex gap-1 mb-5">
                   {Array.from({ length: 5 }).map((_, j) => (
-                    <Star key={j} className="w-4 h-4 text-accent fill-accent" />
+                    <Star key={j} className="w-3.5 h-3.5 text-accent fill-accent" />
                   ))}
                 </div>
-                <p className="text-sm text-muted-foreground mb-5 leading-relaxed italic">"{testimonial.quote}"</p>
+                <p className="text-sm text-muted-foreground mb-6 leading-relaxed relative z-10">"{testimonial.quote}"</p>
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-solana-gradient flex items-center justify-center text-background font-bold text-sm">
+                  <div className="w-9 h-9 rounded-full bg-solana-gradient flex items-center justify-center text-background font-bold text-xs">
                     {testimonial.avatar}
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-foreground">{testimonial.name}</p>
-                    <p className="text-xs text-muted-foreground">{testimonial.role}</p>
+                    <p className="text-[11px] text-muted-foreground">{testimonial.role}</p>
                   </div>
                 </div>
               </motion.div>
@@ -262,53 +356,50 @@ const Index = () => {
         </div>
       </section>
 
-      {/* CTA + Newsletter */}
-      <section className="py-20 sm:py-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative rounded-2xl overflow-hidden">
-            <div className="absolute inset-0 bg-solana-gradient opacity-10" />
-            <div className="absolute inset-0 bg-card/80" />
-            <div className="relative text-center py-16 sm:py-20 px-6">
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-4">
-                Ready to build on Solana?
-              </h2>
-              <p className="text-muted-foreground max-w-xl mx-auto mb-8">
-                Join thousands of developers learning to build the future of decentralized applications.
-              </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+      {/* CTA — dramatic */}
+      <section className="py-24">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="relative rounded-3xl overflow-hidden noise">
+            <div className="absolute inset-0 bg-solana-gradient opacity-[0.07]" />
+            <div className="absolute inset-0 dot-grid opacity-20" />
+            <div className="relative text-center py-20 px-8">
+              <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+                <h2 className="font-display text-3xl sm:text-5xl font-bold text-foreground mb-4 leading-tight">
+                  Ready to build<br />on Solana?
+                </h2>
+                <p className="text-muted-foreground max-w-md mx-auto mb-8">
+                  Join thousands of developers earning on-chain credentials.
+                </p>
                 <Link to="/courses">
-                  <Button size="lg" className="bg-solana-gradient text-background hover:opacity-90 px-8 gap-2 font-semibold">
+                  <Button size="lg" className="bg-solana-gradient text-background hover:opacity-90 px-10 gap-2 font-semibold rounded-xl shadow-lg shadow-primary/20 h-12">
                     {t('hero.cta_start')} <ArrowRight className="w-4 h-4" />
                   </Button>
                 </Link>
-              </div>
 
-              {/* Newsletter */}
-              <div className="max-w-md mx-auto">
-                <p className="text-sm text-muted-foreground mb-3">Get weekly Solana dev tips & course updates</p>
-                {subscribed ? (
-                  <motion.p initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-sm text-accent font-medium">
-                    ✓ Subscribed! Check your inbox.
-                  </motion.p>
-                ) : (
-                  <form
-                    onSubmit={e => { e.preventDefault(); if (email) setSubscribed(true); }}
-                    className="flex gap-2"
-                  >
-                    <Input
-                      type="email"
-                      placeholder="dev@solana.com"
-                      value={email}
-                      onChange={e => setEmail(e.target.value)}
-                      className="bg-background border-border flex-1"
-                      required
-                    />
-                    <Button type="submit" variant="outline" className="gap-2 border-border text-foreground">
-                      <Mail className="w-4 h-4" /> Subscribe
-                    </Button>
-                  </form>
-                )}
-              </div>
+                {/* Newsletter */}
+                <div className="max-w-sm mx-auto mt-10">
+                  <p className="text-xs text-muted-foreground mb-3">Weekly Solana dev tips & updates</p>
+                  {subscribed ? (
+                    <motion.p initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-sm text-accent font-medium">
+                      ✓ Subscribed!
+                    </motion.p>
+                  ) : (
+                    <form onSubmit={e => { e.preventDefault(); if (email) setSubscribed(true); }} className="flex gap-2">
+                      <Input
+                        type="email"
+                        placeholder="dev@solana.com"
+                        value={email}
+                        onChange={e => setEmail(e.target.value)}
+                        className="bg-background/50 border-border/50 flex-1 rounded-xl"
+                        required
+                      />
+                      <Button type="submit" variant="outline" className="gap-2 border-border/50 text-foreground rounded-xl">
+                        <Mail className="w-4 h-4" />
+                      </Button>
+                    </form>
+                  )}
+                </div>
+              </motion.div>
             </div>
           </div>
         </div>

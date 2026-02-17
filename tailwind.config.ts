@@ -43,6 +43,10 @@ export default {
           purple: "hsl(var(--solana-purple))",
           green: "hsl(var(--solana-green))",
         },
+        surface: {
+          1: "hsl(var(--surface-1))",
+          2: "hsl(var(--surface-2))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",

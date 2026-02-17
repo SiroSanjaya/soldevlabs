@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Zap, Flame, Trophy, TrendingUp, BookOpen, Award, Clock, Compass } from 'lucide-react';
+import { Zap, Flame, Trophy, TrendingUp, BookOpen, Award, Clock, Compass, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { CourseCard } from '@/components/CourseCard';
 import { XPProgressBar } from '@/components/gamification/XPProgressBar';
 import { LevelBadge } from '@/components/gamification/LevelBadge';
 import { StreakCalendar } from '@/components/gamification/StreakCalendar';
 import { AchievementGrid } from '@/components/gamification/AchievementGrid';
-import { XPBalanceDisplay } from '@/components/wallet/XPBalanceDisplay';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { DashboardStatSkeleton } from '@/components/ui/loading-states';
 import { useTranslation } from '@/i18n/LanguageContext';
@@ -38,13 +38,6 @@ const Dashboard = () => {
   const enrolledCourses = MOCK_COURSES.slice(0, 2);
   const recommendedCourses = MOCK_COURSES.slice(2, 4);
 
-  const statCards = [
-    { label: t('dashboard.xp'), value: xp, sub: 'Soulbound Token', icon: Zap, color: 'text-accent', glow: 'hover:shadow-accent/10' },
-    { label: t('dashboard.level'), value: level, sub: `${((level+1)**2*100 - xp).toLocaleString()} XP to next`, icon: TrendingUp, color: 'text-primary', glow: 'hover:shadow-primary/10' },
-    { label: t('dashboard.streak'), value: streak?.current || 0, sub: `Longest: ${streak?.longest || 0} days`, icon: Flame, color: 'text-destructive', glow: 'hover:shadow-destructive/10' },
-    { label: t('dashboard.rank'), value: 6, sub: 'Top 15%', icon: Trophy, color: 'text-solana-purple', glow: 'hover:shadow-solana-purple/10', prefix: '#' },
-  ];
-
   return (
     <MainLayout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -52,61 +45,109 @@ const Dashboard = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8"
+          className="mb-8"
         >
-          <div>
-            <h1 className="font-display text-3xl font-bold text-foreground mb-1">{t('dashboard.title')}</h1>
-            <p className="text-muted-foreground">{t('dashboard.welcome')}, {MOCK_USER.displayName} 👋</p>
-          </div>
-          <XPBalanceDisplay xp={xp} level={level} variant="compact" />
+          <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-1">{t('dashboard.title')}</p>
+          <h1 className="font-display text-3xl font-bold text-foreground">{t('dashboard.welcome')}, {MOCK_USER.displayName} 👋</h1>
         </motion.div>
 
-        {/* Stats Row */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {/* Bento Grid — Stats + Level + Streak */}
+        <div className="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-8">
           {loading ? (
-            Array.from({ length: 4 }).map((_, i) => <DashboardStatSkeleton key={i} />)
+            Array.from({ length: 6 }).map((_, i) => <DashboardStatSkeleton key={i} />)
           ) : (
-            statCards.map((stat, i) => (
+            <>
+              {/* XP — large span */}
               <motion.div
-                key={stat.label}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.08 }}
-                className={`p-5 rounded-xl border border-border bg-card ${stat.glow} hover:shadow-lg transition-all duration-300`}
+                className="col-span-2 p-6 rounded-2xl card-premium noise relative overflow-hidden group"
               >
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="p-1.5 rounded-lg bg-secondary">
-                    <stat.icon className={`w-4 h-4 ${stat.color}`} />
+                <div className="absolute top-0 left-0 right-0 h-1 bg-solana-gradient" />
+                <div className="flex items-start justify-between mb-4">
+                  <div>
+                    <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-2">{t('dashboard.xp')}</p>
+                    <div className="text-4xl font-display font-bold text-foreground">
+                      <AnimatedCounter value={xp} duration={1.2} />
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">Soulbound Token</p>
                   </div>
-                  <span className="text-xs text-muted-foreground font-medium">{stat.label}</span>
+                  <div className="p-2.5 rounded-xl bg-accent/10 border border-accent/20">
+                    <Zap className="w-5 h-5 text-accent" />
+                  </div>
                 </div>
-                <div className="text-2xl font-display font-bold text-foreground">
-                  <AnimatedCounter value={stat.value} prefix={stat.prefix} duration={1.2} />
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">{stat.sub}</p>
+                <XPProgressBar currentXP={xp} currentLevel={level} showLabel={false} size="sm" />
               </motion.div>
-            ))
+
+              {/* Level */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.08 }}
+                className="p-5 rounded-2xl card-premium noise flex flex-col items-center justify-center text-center"
+              >
+                <LevelBadge level={level} size="md" />
+                <p className="text-[10px] text-muted-foreground mt-2">{((level+1)**2*100 - xp).toLocaleString()} XP to next</p>
+              </motion.div>
+
+              {/* Streak */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.16 }}
+                className="p-5 rounded-2xl card-premium noise flex flex-col items-center justify-center text-center relative overflow-hidden"
+              >
+                {(streak?.current || 0) >= 7 && (
+                  <div className="absolute inset-0 bg-destructive/5" />
+                )}
+                <div className="relative">
+                  <Flame className="w-8 h-8 text-destructive mb-1" />
+                  <div className="text-2xl font-display font-bold text-foreground">{streak?.current || 0}</div>
+                  <p className="text-[10px] text-muted-foreground">day streak</p>
+                </div>
+              </motion.div>
+
+              {/* Rank */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.24 }}
+                className="p-5 rounded-2xl card-premium noise flex flex-col items-center justify-center text-center"
+              >
+                <Trophy className="w-8 h-8 text-primary mb-1" />
+                <div className="text-2xl font-display font-bold text-foreground">#6</div>
+                <p className="text-[10px] text-muted-foreground">Top 15%</p>
+              </motion.div>
+
+              {/* Quick link */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.32 }}
+              >
+                <Link to="/leaderboard" className="block h-full p-5 rounded-2xl gradient-border group flex flex-col items-center justify-center text-center hover:scale-[1.02] transition-transform">
+                  <TrendingUp className="w-6 h-6 text-primary mb-2 group-hover:scale-110 transition-transform" />
+                  <p className="text-xs font-medium text-foreground">Leaderboard</p>
+                  <ArrowRight className="w-3 h-3 text-muted-foreground mt-1 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+              </motion.div>
+            </>
           )}
         </div>
 
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Main column */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Level Progress */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="p-5 rounded-xl border border-border bg-card">
-              <div className="flex items-center gap-4 mb-4">
-                <LevelBadge level={level} size="md" />
-                <div className="flex-1">
-                  <XPProgressBar currentXP={xp} currentLevel={level} />
-                </div>
-              </div>
-            </motion.div>
-
+          <div className="lg:col-span-2 space-y-8">
             {/* Current Courses */}
             <div>
-              <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-primary" /> {t('dashboard.current_courses')}
-              </h3>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-display font-semibold text-foreground flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-primary" /> {t('dashboard.current_courses')}
+                </h3>
+                <Link to="/courses" className="text-xs text-primary font-medium hover:text-primary/80 flex items-center gap-1">
+                  See all <ArrowRight className="w-3 h-3" />
+                </Link>
+              </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 {enrolledCourses.map(c => (
                   <CourseCard key={c.id} course={c} progress={c.id === 'solana-fundamentals' ? 40 : 10} />
@@ -114,9 +155,9 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {/* Recommended Courses */}
+            {/* Recommended */}
             <div>
-              <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
+              <h3 className="font-display font-semibold text-foreground mb-4 flex items-center gap-2">
                 <Compass className="w-4 h-4 text-accent" /> {t('dashboard.recommended')}
               </h3>
               <div className="grid sm:grid-cols-2 gap-4">
@@ -128,7 +169,7 @@ const Dashboard = () => {
 
             {/* Achievements */}
             <div>
-              <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
+              <h3 className="font-display font-semibold text-foreground mb-4 flex items-center gap-2">
                 <Award className="w-4 h-4 text-accent" /> {t('dashboard.achievements')}
               </h3>
               <AchievementGrid achievements={MOCK_ACHIEVEMENTS} columns={4} />
@@ -136,20 +177,20 @@ const Dashboard = () => {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-6">
+          <div className="space-y-5">
             {/* Streak Calendar */}
             {streak && (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="p-5 rounded-xl border border-border bg-card">
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="p-5 rounded-2xl card-premium noise">
                 <StreakCalendar streakData={streak} weeks={5} />
               </motion.div>
             )}
 
             {/* Recent Activity */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="p-5 rounded-xl border border-border bg-card">
-              <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="p-5 rounded-2xl card-premium noise">
+              <h3 className="font-display font-semibold text-foreground mb-4 flex items-center gap-2">
                 <Clock className="w-4 h-4 text-primary" /> {t('dashboard.recent_activity')}
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {[
                   { text: 'Completed "Accounts Model"', time: '2 hours ago', xp: '+25 XP', color: 'bg-accent' },
                   { text: 'Completed "What is Solana?"', time: '1 day ago', xp: '+20 XP', color: 'bg-primary' },
@@ -157,7 +198,7 @@ const Dashboard = () => {
                   { text: 'Achievement: Week Warrior 🔥', time: '5 days ago', xp: '+50 XP', color: 'bg-destructive' },
                 ].map((item, i) => (
                   <motion.div key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.6 + i * 0.08 }} className="flex items-start gap-3 group">
-                    <div className={`w-2 h-2 rounded-full ${item.color} mt-2 flex-shrink-0 group-hover:scale-125 transition-transform`} />
+                    <div className={`w-1.5 h-1.5 rounded-full ${item.color} mt-2 flex-shrink-0 group-hover:scale-150 transition-transform`} />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-foreground leading-snug">{item.text}</p>
                       <div className="flex justify-between mt-0.5">
