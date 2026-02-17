@@ -1,4 +1,4 @@
-import { sanityClient, isSanityConfigured } from './sanity-client';
+import { getSanityClient, isSanityConfigured } from './sanity-client';
 import { QUERIES } from './sanity-queries';
 import { MOCK_COURSES, MOCK_LEARNING_PATHS } from '@/services/mock-data';
 import type { Course } from '@/services/types';
@@ -82,7 +82,8 @@ export const contentService = {
       return MOCK_COURSES;
     }
     try {
-      const raw = await sanityClient.fetch(QUERIES.allCourses);
+      const client = await getSanityClient();
+      const raw = await client.fetch(QUERIES.allCourses);
       return raw.map(transformSanityCourse);
     } catch (err) {
       console.warn('[CMS] Sanity fetch failed, falling back to mock data:', err);
@@ -95,7 +96,8 @@ export const contentService = {
       return MOCK_COURSES.find(c => c.slug === slug);
     }
     try {
-      const raw = await sanityClient.fetch(QUERIES.courseBySlug, { slug });
+      const client = await getSanityClient();
+      const raw = await client.fetch(QUERIES.courseBySlug, { slug });
       return raw ? transformSanityCourse(raw) : undefined;
     } catch (err) {
       console.warn('[CMS] Sanity fetch failed:', err);
@@ -108,7 +110,8 @@ export const contentService = {
       return MOCK_LEARNING_PATHS;
     }
     try {
-      const raw = await sanityClient.fetch(QUERIES.learningPaths);
+      const client = await getSanityClient();
+      const raw = await client.fetch(QUERIES.learningPaths);
       return raw.map(transformLearningPath);
     } catch (err) {
       console.warn('[CMS] Sanity fetch failed:', err);
