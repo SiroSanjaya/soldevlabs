@@ -19,10 +19,10 @@ const stats = [
 ];
 
 const features = [
-  { key: 'features.interactive', descKey: 'features.interactive_desc', icon: Code, color: 'text-primary', accent: 'bg-primary/10 border-primary/20' },
-  { key: 'features.credentials', descKey: 'features.credentials_desc', icon: Award, color: 'text-accent', accent: 'bg-accent/10 border-accent/20' },
-  { key: 'features.gamification', descKey: 'features.gamification_desc', icon: Flame, color: 'text-solana-purple', accent: 'bg-solana-purple/10 border-solana-purple/20' },
-  { key: 'features.community', descKey: 'features.community_desc', icon: Shield, color: 'text-solana-green', accent: 'bg-solana-green/10 border-solana-green/20' },
+  { key: 'features.interactive', descKey: 'features.interactive_desc', icon: Code, color: 'text-primary', accent: 'bg-primary/10 border-primary/20', glow: 'bg-primary/10' },
+  { key: 'features.credentials', descKey: 'features.credentials_desc', icon: Award, color: 'text-accent', accent: 'bg-accent/10 border-accent/20', glow: 'bg-accent/10' },
+  { key: 'features.gamification', descKey: 'features.gamification_desc', icon: Flame, color: 'text-destructive', accent: 'bg-destructive/10 border-destructive/20', glow: 'bg-destructive/10' },
+  { key: 'features.community', descKey: 'features.community_desc', icon: Shield, color: 'text-accent', accent: 'bg-accent/10 border-accent/20', glow: 'bg-accent/10' },
 ];
 
 const partnerLogos = [
@@ -57,29 +57,36 @@ const Index = () => {
           url: "https://soldevlabs.lovable.app",
         }}
       />
-      {/* Hero — asymmetric, dramatic */}
+
+      {/* ═══ HERO ═══ */}
       <section ref={heroRef} className="relative overflow-hidden min-h-[90vh] flex items-center">
-        {/* Mesh gradient background */}
-        <div className="absolute inset-0 mesh-gradient-hero" />
-        <div className="absolute inset-0 dot-grid opacity-30" />
+        {/* Animated gradient orbs */}
+        <div className="absolute inset-0 pointer-events-none">
+          <motion.div
+            animate={{ x: [0, 40, 0], y: [0, -30, 0], scale: [1, 1.15, 1] }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute top-[10%] right-[15%] w-[400px] h-[400px] rounded-full bg-primary/12 blur-[120px]"
+          />
+          <motion.div
+            animate={{ x: [0, -30, 0], y: [0, 25, 0], scale: [1, 1.2, 1] }}
+            transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
+            className="absolute bottom-[10%] left-[5%] w-[500px] h-[500px] rounded-full bg-accent/8 blur-[140px]"
+          />
+          <motion.div
+            animate={{ x: [0, 20, 0], y: [0, -15, 0] }}
+            transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut', delay: 4 }}
+            className="absolute top-[40%] left-[30%] w-64 h-64 rounded-full bg-primary/5 blur-[80px]"
+          />
+        </div>
 
-        {/* Floating orbs */}
-        <motion.div
-          animate={{ y: [0, -30, 0], x: [0, 15, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-[15%] right-[10%] w-72 h-72 rounded-full bg-primary/8 blur-[100px]"
-        />
-        <motion.div
-          animate={{ y: [0, 20, 0], x: [0, -10, 0] }}
-          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-          className="absolute bottom-[20%] left-[5%] w-96 h-96 rounded-full bg-accent/6 blur-[120px]"
-        />
+        {/* Dot grid */}
+        <div className="absolute inset-0 dot-grid opacity-25 pointer-events-none" />
 
-        <motion.div style={{ y: heroY, opacity: heroOpacity }} className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left — Copy */}
+        <motion.div style={{ y: heroY, opacity: heroOpacity }} className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 grid lg:grid-cols-2 gap-16 items-center">
+          {/* Left */}
           <div>
-            <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="mb-6">
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/20 bg-primary/5 text-sm text-primary font-medium">
+            <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="mb-8">
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/20 bg-primary/5 text-sm text-primary font-medium backdrop-blur-sm">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
                 Powered by Solana
               </span>
@@ -89,7 +96,7 @@ const Index = () => {
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.7, delay: 0.1 }}
-              className="font-display text-5xl sm:text-6xl lg:text-[4.25rem] font-bold tracking-tight leading-[1.05] mb-6"
+              className="font-display text-5xl sm:text-6xl lg:text-[4.5rem] font-bold tracking-tight leading-[1.05] mb-6"
             >
               <span className="text-foreground">Master Solana.</span>
               <br />
@@ -112,8 +119,9 @@ const Index = () => {
               className="flex flex-col sm:flex-row gap-3"
             >
               <Link to="/courses">
-                <Button size="lg" className="bg-solana-gradient text-background hover:opacity-90 px-8 gap-2 font-semibold text-base h-12 rounded-xl shadow-lg shadow-primary/20">
-                  {t('hero.cta_start')} <ArrowRight className="w-4 h-4" />
+                <Button size="lg" className="relative bg-solana-gradient text-background hover:opacity-90 px-8 gap-2 font-semibold text-base h-12 rounded-xl overflow-hidden group">
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <span className="relative">{t('hero.cta_start')}</span> <ArrowRight className="w-4 h-4 relative" />
                 </Button>
               </Link>
               <Link to="/courses">
@@ -123,14 +131,14 @@ const Index = () => {
               </Link>
             </motion.div>
 
-            {/* Inline stats */}
+            {/* Stats */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.5 }}
-              className="flex gap-8 mt-12 pt-8 border-t border-border/50"
+              className="flex gap-8 mt-12 pt-8 border-t border-border/40"
             >
-              {stats.map((stat, i) => (
+              {stats.map((stat) => (
                 <div key={stat.key}>
                   <div className="text-2xl font-display font-bold text-foreground">
                     <AnimatedCounter value={stat.value} suffix={stat.suffix} format={stat.format || 'number'} duration={2} />
@@ -141,18 +149,29 @@ const Index = () => {
             </motion.div>
           </div>
 
-          {/* Right — Code preview with depth */}
+          {/* Right — Code preview */}
           <motion.div
             initial={{ opacity: 0, y: 40, rotateY: -5 }}
             animate={{ opacity: 1, y: 0, rotateY: 0 }}
             transition={{ delay: 0.4, duration: 0.9 }}
             className="hidden lg:block relative"
           >
-            {/* Glow behind card */}
-            <div className="absolute -inset-4 bg-primary/5 rounded-3xl blur-2xl" />
+            {/* Multi-layer glow */}
+            <div className="absolute -inset-8 bg-primary/6 rounded-3xl blur-3xl" />
+            <div className="absolute -inset-4 bg-accent/4 rounded-3xl blur-2xl" />
             
-            <div className="relative card-premium rounded-2xl overflow-hidden noise">
-              <div className="flex items-center gap-2 px-5 py-3.5 border-b border-border bg-secondary/20">
+            <div className="relative rounded-2xl bg-card border border-border/50 overflow-hidden">
+              {/* Top shimmer line */}
+              <div className="absolute top-0 left-0 right-0 h-px bg-solana-gradient opacity-40" />
+              <div className="absolute top-0 left-0 right-0 h-px overflow-hidden">
+                <motion.div
+                  animate={{ x: ['-100%', '200%'] }}
+                  transition={{ duration: 3, repeat: Infinity, ease: 'linear', repeatDelay: 2 }}
+                  className="w-1/3 h-full bg-gradient-to-r from-transparent via-accent/80 to-transparent"
+                />
+              </div>
+
+              <div className="flex items-center gap-2 px-5 py-3.5 border-b border-border/50 bg-secondary/20">
                 <div className="flex gap-1.5">
                   <div className="w-3 h-3 rounded-full bg-destructive/60" />
                   <div className="w-3 h-3 rounded-full bg-accent/40" />
@@ -175,47 +194,55 @@ const Index = () => {
                   {'  }\n}'}
                 </code>
               </pre>
-              {/* Terminal output bar */}
-              <div className="px-5 py-3 border-t border-border bg-background/50">
+              <div className="px-5 py-3 border-t border-border/50 bg-background/50">
                 <div className="flex items-center gap-2 text-xs font-mono">
                   <span className="text-accent">✓</span>
                   <span className="text-muted-foreground">All tests passed</span>
-                  <span className="ml-auto text-muted-foreground/50">+50 XP</span>
+                  <span className="ml-auto text-accent/60 font-bold">+50 XP</span>
                 </div>
               </div>
             </div>
 
-            {/* Floating achievement card */}
+            {/* Floating cards */}
             <motion.div
               animate={{ y: [0, -8, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute -bottom-6 -left-6 p-3 rounded-xl card-premium flex items-center gap-3 z-10"
+              className="absolute -bottom-6 -left-6 z-10"
             >
-              <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-lg">🔥</div>
-              <div>
-                <p className="text-xs font-semibold text-foreground">12-Day Streak!</p>
-                <p className="text-[10px] text-muted-foreground">Keep it going</p>
+              <div className="relative">
+                <div className="absolute -inset-1 bg-destructive/10 rounded-2xl blur-lg" />
+                <div className="relative p-3 rounded-xl bg-card border border-border/50 flex items-center gap-3 backdrop-blur-sm">
+                  <div className="w-10 h-10 rounded-xl bg-destructive/10 flex items-center justify-center text-lg">🔥</div>
+                  <div>
+                    <p className="text-xs font-bold text-foreground">12-Day Streak!</p>
+                    <p className="text-[10px] text-muted-foreground">Keep it going</p>
+                  </div>
+                </div>
               </div>
             </motion.div>
 
-            {/* Floating XP card */}
             <motion.div
               animate={{ y: [0, 6, 0] }}
               transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
-              className="absolute -top-4 -right-4 p-3 rounded-xl card-premium flex items-center gap-2 z-10"
+              className="absolute -top-4 -right-4 z-10"
             >
-              <Zap className="w-4 h-4 text-accent" />
-              <span className="text-sm font-mono font-bold text-foreground">2,450 XP</span>
+              <div className="relative">
+                <div className="absolute -inset-1 bg-accent/10 rounded-2xl blur-lg" />
+                <div className="relative p-3 rounded-xl bg-card border border-border/50 flex items-center gap-2 backdrop-blur-sm">
+                  <Zap className="w-4 h-4 text-accent" />
+                  <span className="text-sm font-mono font-bold text-foreground">2,450 XP</span>
+                </div>
+              </div>
             </motion.div>
           </motion.div>
         </motion.div>
       </section>
 
-      {/* Partners — minimal, elegant */}
-      <section className="border-y border-border/50">
+      {/* ═══ PARTNERS ═══ */}
+      <section className="border-y border-border/30 bg-card/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between gap-8 overflow-x-auto">
-            <span className="text-[10px] text-muted-foreground/50 uppercase tracking-widest font-medium whitespace-nowrap">Trusted by</span>
+            <span className="text-[10px] text-muted-foreground/40 uppercase tracking-[0.2em] font-semibold whitespace-nowrap">Trusted by</span>
             <div className="flex items-center gap-10">
               {partnerLogos.map((partner, i) => (
                 <motion.span
@@ -224,7 +251,7 @@ const Index = () => {
                   whileInView={{ opacity: 1 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.06 }}
-                  className="text-sm font-medium text-muted-foreground/40 hover:text-muted-foreground transition-colors whitespace-nowrap"
+                  className="text-sm font-medium text-muted-foreground/30 hover:text-muted-foreground transition-colors whitespace-nowrap"
                 >
                   {partner.name}
                 </motion.span>
@@ -234,11 +261,22 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Features — bento grid */}
-      <section className="py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* ═══ FEATURES ═══ */}
+      <section className="py-28 relative overflow-hidden">
+        {/* Background orb */}
+        <div className="absolute inset-0 pointer-events-none">
+          <motion.div
+            animate={{ scale: [1, 1.1, 1] }}
+            transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-primary/[0.03] blur-[120px]"
+          />
+        </div>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-16">
-            <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-3">Why Solana Academy</p>
+            <p className="text-xs uppercase tracking-[0.2em] text-primary font-semibold mb-3 flex items-center gap-2">
+              <span className="w-6 h-px bg-primary" /> Why Solana Academy
+            </p>
             <h2 className="font-display text-3xl sm:text-5xl font-bold text-foreground max-w-2xl leading-tight">{t('features.title')}</h2>
           </motion.div>
 
@@ -250,31 +288,39 @@ const Index = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08 }}
-                className={`group relative p-6 rounded-2xl border ${feature.accent} transition-all duration-300 hover:scale-[1.02] noise`}
+                className="relative group"
               >
-                <div className={`w-10 h-10 rounded-xl ${feature.accent} border flex items-center justify-center mb-4 transition-transform group-hover:scale-110`}>
-                  <feature.icon className={`w-5 h-5 ${feature.color}`} />
+                {/* Hover glow */}
+                <div className={`absolute -inset-px rounded-2xl ${feature.glow} opacity-0 group-hover:opacity-100 blur-sm transition-opacity duration-500`} />
+                <div className="relative p-6 rounded-2xl bg-card border border-border/50 h-full transition-all duration-300 group-hover:border-primary/20 overflow-hidden">
+                  {/* Inner gradient */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div className={`relative w-11 h-11 rounded-xl ${feature.accent} border flex items-center justify-center mb-4 transition-transform group-hover:scale-110`}>
+                    <feature.icon className={`w-5 h-5 ${feature.color}`} />
+                  </div>
+                  <h3 className="relative font-semibold text-foreground mb-2 text-sm">{t(feature.key)}</h3>
+                  <p className="relative text-xs text-muted-foreground leading-relaxed">{t(feature.descKey)}</p>
                 </div>
-                <h3 className="font-semibold text-foreground mb-2 text-sm">{t(feature.key)}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{t(feature.descKey)}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Learning Paths — horizontal scroll feel */}
-      <section className="py-24 relative overflow-hidden">
-        <div className="absolute inset-0 surface-1" />
-        <div className="absolute inset-0 dot-grid opacity-20" />
+      {/* ═══ LEARNING PATHS ═══ */}
+      <section className="py-28 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-card/40 via-transparent to-card/40" />
+        <div className="absolute inset-0 dot-grid opacity-15 pointer-events-none" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-end justify-between mb-12">
+          <div className="flex items-end justify-between mb-14">
             <div>
-              <p className="text-xs uppercase tracking-widest text-accent font-semibold mb-3">Structured Learning</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-accent font-semibold mb-3 flex items-center gap-2">
+                <span className="w-6 h-px bg-accent" /> Structured Learning
+              </p>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">Curated Paths</h2>
             </div>
-            <Link to="/courses" className="text-sm text-primary hover:text-primary/80 flex items-center gap-1 font-medium transition-colors">
-              View all <ChevronRight className="w-3.5 h-3.5" />
+            <Link to="/courses" className="text-sm text-primary hover:text-primary/80 flex items-center gap-1 font-medium transition-colors group">
+              View all <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
 
@@ -286,15 +332,18 @@ const Index = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
+                className="relative group"
               >
-                <Link to="/courses" className="block group">
-                  <div className="relative rounded-2xl card-premium overflow-hidden p-6 h-full noise">
+                <div className="absolute -inset-px rounded-2xl bg-primary/5 opacity-0 group-hover:opacity-100 blur-sm transition-opacity duration-500" />
+                <Link to="/courses" className="block relative">
+                  <div className="rounded-2xl bg-card border border-border/50 overflow-hidden p-6 h-full transition-all duration-300 group-hover:border-primary/20">
                     {/* Gradient accent bar */}
-                    <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${path.color}`} />
-                    <div className="text-3xl mb-4">{path.icon}</div>
-                    <h3 className="font-display font-bold text-foreground mb-2 group-hover:text-primary transition-colors">{path.name}</h3>
-                    <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{path.description}</p>
-                    <div className="flex items-center gap-1 text-xs text-primary font-medium">
+                    <div className={`absolute top-0 left-0 right-0 h-px bg-gradient-to-r ${path.color} opacity-60`} />
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <div className="relative text-3xl mb-4">{path.icon}</div>
+                    <h3 className="relative font-display font-bold text-foreground mb-2 group-hover:text-primary transition-colors">{path.name}</h3>
+                    <p className="relative text-sm text-muted-foreground mb-4 leading-relaxed">{path.description}</p>
+                    <div className="relative flex items-center gap-1 text-xs text-primary font-semibold">
                       {path.courseIds.length} courses <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
                     </div>
                   </div>
@@ -305,16 +354,25 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Course Preview */}
-      <section className="py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-end justify-between mb-12">
+      {/* ═══ COURSES ═══ */}
+      <section className="py-28 relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none">
+          <motion.div
+            animate={{ scale: [1, 1.05, 1] }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute top-0 right-[10%] w-[300px] h-[300px] rounded-full bg-accent/[0.04] blur-[100px]"
+          />
+        </div>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between mb-14">
             <div>
-              <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-3">Start Building</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-primary font-semibold mb-3 flex items-center gap-2">
+                <span className="w-6 h-px bg-primary" /> Start Building
+              </p>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">{t('courses.title')}</h2>
             </div>
-            <Link to="/courses" className="text-sm text-primary hover:text-primary/80 flex items-center gap-1 font-medium transition-colors">
-              View all <ChevronRight className="w-3.5 h-3.5" />
+            <Link to="/courses" className="text-sm text-primary hover:text-primary/80 flex items-center gap-1 font-medium transition-colors group">
+              View all <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -327,12 +385,14 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Testimonials — editorial style */}
-      <section className="py-24 relative overflow-hidden">
-        <div className="absolute inset-0 surface-1" />
+      {/* ═══ TESTIMONIALS ═══ */}
+      <section className="py-28 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-card/30 via-transparent to-card/30" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-16">
-            <p className="text-xs uppercase tracking-widest text-accent font-semibold mb-3">Social Proof</p>
+            <p className="text-xs uppercase tracking-[0.2em] text-accent font-semibold mb-3 flex items-center gap-2">
+              <span className="w-6 h-px bg-accent" /> Social Proof
+            </p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">What Developers Say</h2>
           </motion.div>
 
@@ -344,23 +404,29 @@ const Index = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="relative p-6 rounded-2xl card-premium noise group"
+                className="relative group"
               >
-                {/* Large quote mark */}
-                <span className="text-5xl font-display text-primary/10 absolute top-4 right-5 leading-none select-none">"</span>
-                <div className="flex gap-1 mb-5">
-                  {Array.from({ length: 5 }).map((_, j) => (
-                    <Star key={j} className="w-3.5 h-3.5 text-accent fill-accent" />
-                  ))}
-                </div>
-                <p className="text-sm text-muted-foreground mb-6 leading-relaxed relative z-10">"{testimonial.quote}"</p>
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-solana-gradient flex items-center justify-center text-background font-bold text-xs">
-                    {testimonial.avatar}
+                <div className="absolute -inset-px rounded-2xl bg-primary/5 opacity-0 group-hover:opacity-100 blur-sm transition-opacity duration-500" />
+                <div className="relative p-6 rounded-2xl bg-card border border-border/50 transition-all duration-300 group-hover:border-primary/20 overflow-hidden">
+                  {/* Large quote mark */}
+                  <span className="text-5xl font-display text-primary/8 absolute top-4 right-5 leading-none select-none">"</span>
+                  <div className="flex gap-1 mb-5">
+                    {Array.from({ length: 5 }).map((_, j) => (
+                      <Star key={j} className="w-3.5 h-3.5 text-accent fill-accent" />
+                    ))}
                   </div>
-                  <div>
-                    <p className="text-sm font-semibold text-foreground">{testimonial.name}</p>
-                    <p className="text-[11px] text-muted-foreground">{testimonial.role}</p>
+                  <p className="text-sm text-muted-foreground mb-6 leading-relaxed relative z-10">"{testimonial.quote}"</p>
+                  <div className="flex items-center gap-3">
+                    <div className="relative">
+                      <div className="absolute -inset-0.5 bg-solana-gradient rounded-full opacity-30 blur-sm" />
+                      <div className="relative w-9 h-9 rounded-full bg-solana-gradient flex items-center justify-center text-background font-bold text-xs">
+                        {testimonial.avatar}
+                      </div>
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-foreground">{testimonial.name}</p>
+                      <p className="text-[11px] text-muted-foreground">{testimonial.role}</p>
+                    </div>
                   </div>
                 </div>
               </motion.div>
@@ -369,23 +435,29 @@ const Index = () => {
         </div>
       </section>
 
-      {/* CTA — dramatic */}
-      <section className="py-24">
+      {/* ═══ CTA ═══ */}
+      <section className="py-28">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative rounded-3xl overflow-hidden noise">
-            <div className="absolute inset-0 bg-solana-gradient opacity-[0.07]" />
-            <div className="absolute inset-0 dot-grid opacity-20" />
+          <div className="relative rounded-3xl overflow-hidden">
+            {/* Multi-layer gradient bg */}
+            <div className="absolute inset-0 bg-solana-gradient opacity-[0.06]" />
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.04] via-transparent to-accent/[0.04]" />
+            <div className="absolute inset-0 dot-grid opacity-15" />
+            {/* Border glow */}
+            <div className="absolute inset-0 rounded-3xl border border-primary/10" />
+
             <div className="relative text-center py-20 px-8">
               <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
                 <h2 className="font-display text-3xl sm:text-5xl font-bold text-foreground mb-4 leading-tight">
-                  Ready to build<br />on Solana?
+                  Ready to build<br />on <span className="text-gradient">Solana</span>?
                 </h2>
                 <p className="text-muted-foreground max-w-md mx-auto mb-8">
                   Join thousands of developers earning on-chain credentials.
                 </p>
                 <Link to="/courses">
-                  <Button size="lg" className="bg-solana-gradient text-background hover:opacity-90 px-10 gap-2 font-semibold rounded-xl shadow-lg shadow-primary/20 h-12">
-                    {t('hero.cta_start')} <ArrowRight className="w-4 h-4" />
+                  <Button size="lg" className="relative bg-solana-gradient text-background hover:opacity-90 px-10 gap-2 font-semibold rounded-xl h-12 overflow-hidden group">
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <span className="relative">{t('hero.cta_start')}</span> <ArrowRight className="w-4 h-4 relative" />
                   </Button>
                 </Link>
 
@@ -393,7 +465,7 @@ const Index = () => {
                 <div className="max-w-sm mx-auto mt-10">
                   <p className="text-xs text-muted-foreground mb-3">Weekly Solana dev tips & updates</p>
                   {subscribed ? (
-                    <motion.p initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-sm text-accent font-medium">
+                    <motion.p initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-sm text-accent font-bold">
                       ✓ Subscribed!
                     </motion.p>
                   ) : (
@@ -403,10 +475,10 @@ const Index = () => {
                         placeholder="dev@solana.com"
                         value={email}
                         onChange={e => setEmail(e.target.value)}
-                        className="bg-background/50 border-border/50 flex-1 rounded-xl"
+                        className="bg-background/50 border-border/40 flex-1 rounded-xl"
                         required
                       />
-                      <Button type="submit" variant="outline" className="gap-2 border-border/50 text-foreground rounded-xl">
+                      <Button type="submit" variant="outline" className="gap-2 border-border/40 text-foreground rounded-xl hover:bg-primary/5">
                         <Mail className="w-4 h-4" />
                       </Button>
                     </form>
