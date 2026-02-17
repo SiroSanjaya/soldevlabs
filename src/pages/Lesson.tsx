@@ -1,18 +1,24 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Play, CheckCircle2, Lightbulb, Eye, ChevronDown, ChevronUp, Terminal, FileCode, Zap, BookOpen } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Play, CheckCircle2, Lightbulb, Eye, ChevronDown, ChevronUp, Terminal, FileCode, Zap, BookOpen, XCircle } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { CodeEditor } from '@/components/editor/CodeEditor';
 import { SuccessCelebration } from '@/components/gamification/SuccessCelebration';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { MOCK_COURSES } from '@/services/mock-data';
+import { useLearningService } from '@/services/ServiceProvider';
+import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
+import { analytics } from '@/services/analytics';
+import type { TestCase } from '@/services/types';
 
 const Lesson = () => {
   const { slug, lessonId } = useParams();
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const learningService = useLearningService();
   const [code, setCode] = useState('');
   const [output, setOutput] = useState('');
   const [running, setRunning] = useState(false);
@@ -22,6 +28,7 @@ const Lesson = () => {
   const [showCelebration, setShowCelebration] = useState(false);
   const [showModules, setShowModules] = useState(false);
   const [activeTab, setActiveTab] = useState<'output' | 'tests'>('output');
+  const [testResults, setTestResults] = useState<TestCase[]>([]);
 
   const course = useMemo(() => MOCK_COURSES.find(c => c.slug === slug), [slug]);
   const allLessons = useMemo(() => course?.modules.flatMap(m => m.lessons) || [], [course]);
@@ -39,6 +46,7 @@ const Lesson = () => {
     setShowCelebration(false);
     setShowHint(false);
     setShowSolution(false);
+    setTestResults([]);
   }, [lessonId, lesson]);
 
   const handleCelebrationComplete = useCallback(() => {
@@ -56,24 +64,49 @@ const Lesson = () => {
     );
   }
 
-  const handleRun = () => {
+  const handleRun = async () => {
     setRunning(true);
     setOutput('');
-    setTimeout(() => {
-      const success = Math.random() > 0.15;
-      if (success) {
-        setOutput(`✅ All test cases passed!\n\n📋 Output:\n${lesson.challenge?.expectedOutput || 'Success'}\n\n⚡ +${lesson.xpReward} XP earned!\n🔗 Transaction: 5xK7...9mBp (confirmed)`);
-        setCompleted(true);
-        setTimeout(() => setShowCelebration(true), 300);
-      } else {
-        setOutput(`❌ Test case failed:\n\n  Expected: ${lesson.challenge?.expectedOutput}\n  Received: undefined\n\n💡 Hint: Check your function return value.`);
-      }
-      setRunning(false);
-    }, 2000);
+    setActiveTab('tests');
+
+    const tests = lesson.challenge?.testCases || [];
+    const results: TestCase[] = [];
+
+    // Simulate running each test case with a delay
+    for (let i = 0; i < tests.length; i++) {
+      await new Promise(r => setTimeout(r, 600));
+      const passed = code.trim().length > lesson.challenge!.starterCode.trim().length;
+      results.push({ ...tests[i], passed });
+      setTestResults([...results]);
+    }
+
+    // Small delay for final result
+    await new Promise(r => setTimeout(r, 400));
+
+    const allPassed = results.every(r => r.passed);
+    analytics.track({ name: 'challenge_run', params: { course_id: course!.id, lesson_id: lesson.id, passed: allPassed } });
+
+    if (allPassed) {
+      setOutput(`✅ All ${results.length} test cases passed!\n\n📋 Output:\n${lesson.challenge?.expectedOutput || 'Success'}\n\n⚡ +${lesson.xpReward} XP earned!`);
+      setCompleted(true);
+
+      const userId = user?.id || 'anonymous';
+      await learningService.completeLesson(userId, course!.id, lessonIndex);
+      analytics.track({ name: 'lesson_completed', params: { course_id: course!.id, lesson_id: lesson.id, xp_earned: lesson.xpReward } });
+
+      setTimeout(() => setShowCelebration(true), 300);
+    } else {
+      const failed = results.filter(r => !r.passed);
+      setOutput(`❌ ${failed.length}/${results.length} test case(s) failed:\n\n${failed.map(f => `  ✗ ${f.name}\n    Expected: ${f.expected}\n    Received: undefined`).join('\n\n')}\n\n💡 Hint: Make sure you've modified the starter code.`);
+    }
+    setRunning(false);
   };
 
-  const handleContentComplete = () => {
+  const handleContentComplete = async () => {
     setCompleted(true);
+    const userId = user?.id || 'anonymous';
+    await learningService.completeLesson(userId, course!.id, lessonIndex);
+    analytics.track({ name: 'lesson_completed', params: { course_id: course!.id, lesson_id: lesson.id, xp_earned: lesson.xpReward } });
     setShowCelebration(true);
   };
 
@@ -120,21 +153,37 @@ const Lesson = () => {
             {lesson.challenge.testCases.length > 0 && (
               <div className="space-y-2">
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{t('lesson.tests')}</p>
-                {lesson.challenge.testCases.map((tc, i) => (
-                  <div key={i} className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-xs transition-colors ${
-                    completed 
-                      ? 'border-accent/20 bg-accent/5' 
-                      : 'border-border bg-secondary/20'
-                  }`}>
-                    {completed ? (
-                      <CheckCircle2 className="w-4 h-4 text-accent flex-shrink-0" />
-                    ) : (
-                      <div className="w-4 h-4 rounded-full border-2 border-muted-foreground/30 flex-shrink-0" />
-                    )}
-                    <span className="text-foreground font-medium">{tc.name}</span>
-                    {completed && <span className="ml-auto text-accent">Passed</span>}
-                  </div>
-                ))}
+                {lesson.challenge.testCases.map((tc, i) => {
+                  const result = testResults[i];
+                  const isPassed = result?.passed === true;
+                  const isFailed = result?.passed === false;
+                  return (
+                    <div key={i} className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-xs transition-colors ${
+                      isPassed
+                        ? 'border-accent/20 bg-accent/5'
+                        : isFailed
+                        ? 'border-destructive/20 bg-destructive/5'
+                        : 'border-border bg-secondary/20'
+                    }`}>
+                      {isPassed ? (
+                        <CheckCircle2 className="w-4 h-4 text-accent flex-shrink-0" />
+                      ) : isFailed ? (
+                        <XCircle className="w-4 h-4 text-destructive flex-shrink-0" />
+                      ) : running && testResults.length === i ? (
+                        <motion.div
+                          animate={{ rotate: 360 }}
+                          transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
+                          className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full flex-shrink-0"
+                        />
+                      ) : (
+                        <div className="w-4 h-4 rounded-full border-2 border-muted-foreground/30 flex-shrink-0" />
+                      )}
+                      <span className="text-foreground font-medium">{tc.name}</span>
+                      {isPassed && <span className="ml-auto text-accent">Passed</span>}
+                      {isFailed && <span className="ml-auto text-destructive">Failed</span>}
+                    </div>
+                  );
+                })}
               </div>
             )}
 
