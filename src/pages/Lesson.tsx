@@ -13,6 +13,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { analytics } from '@/services/analytics';
+import { AITutorChat } from '@/components/ai/AITutorChat';
+import { AICodeReview } from '@/components/ai/AICodeReview';
 import type { TestCase } from '@/services/types';
 
 const Lesson = () => {
@@ -326,7 +328,13 @@ const Lesson = () => {
                         {lesson.challenge?.language === 'rust' ? 'solution.rs' : 'solution.ts'}
                       </span>
                     </div>
-                    <Button
+                    <div className="flex items-center gap-2">
+                      <AICodeReview
+                        code={code}
+                        language={lesson.challenge?.language || 'typescript'}
+                        challengeInstructions={lesson.challenge?.instructions || ''}
+                      />
+                      <Button
                       size="sm"
                       onClick={handleRun}
                       disabled={running || completed}
@@ -344,7 +352,8 @@ const Lesson = () => {
                         <Play className="w-3.5 h-3.5" />
                       )}
                       {running ? 'Running...' : completed ? 'Passed' : t('lesson.run')}
-                    </Button>
+                      </Button>
+                    </div>
                   </div>
 
                   {/* Monaco Editor */}
@@ -422,6 +431,11 @@ const Lesson = () => {
           )}
         </div>
       </div>
+      <AITutorChat
+        lessonTitle={lesson.title}
+        lessonContent={lesson.content}
+        courseTitle={course.title}
+      />
     </MainLayout>
   );
 };
