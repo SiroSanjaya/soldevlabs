@@ -113,6 +113,26 @@ npm run dev
 | 9 | **Settings** | `/settings` | Profile editing, wallet, linked accounts, preferences, privacy |
 | 10 | **Certificate** | `/certificates/:id` | Credential viewer with on-chain verification + social sharing |
 
+### Bonus Pages
+
+| # | Page | Route | Description |
+|---|------|-------|-------------|
+| 11 | **Community Forum** | `/community` | Discussion threads, Q&A, voting, categories, tags, search |
+| 12 | **Admin Dashboard** | `/admin` | Course management, user analytics, enrollment trends (protected) |
+| 13 | **Onboarding** | `/onboarding` | Skill assessment quiz with personalized learning path recommendation |
+| 14 | **Password Reset** | `/reset-password` | Secure password reset flow via email link |
+| 15 | **Auth** | `/auth` | Sign in / Sign up with email, Google OAuth, wallet linking |
+
+### How to Access Admin Dashboard
+
+The Admin Dashboard is a protected route at `/admin`. To access it:
+
+1. Sign in with an authenticated account
+2. Navigate to `/admin` directly in the URL bar
+3. The dashboard displays course management, user analytics, and enrollment trends
+
+> **Note**: In production, you would add role-based access control (RBAC) to restrict admin access to authorized users only.
+
 ---
 
 ## 🎮 Gamification System
@@ -249,6 +269,20 @@ Custom events tracked: `lesson_completed`, `course_enrolled`, `challenge_passed`
 - **Heavy libraries**: Monaco Editor and Sanity client loaded on-demand
 - **Image optimization**: Lazy loading with `loading="lazy"`
 - **Bundle optimization**: Tree-shaking, minification via Vite
+
+---
+
+## 🎁 Bonus Features
+
+| Feature | Status | Description |
+|---------|--------|-------------|
+| 🛡️ **Admin Dashboard** | ✅ | Course management, user analytics, enrollment trends at `/admin` |
+| 🧪 **Frontend Tests** | ✅ | Vitest tests for mock data, services, i18n, and utilities |
+| 💬 **Community Forum** | ✅ | Discussion threads with voting, Q&A, categories, tags, search |
+| 🎯 **Onboarding Flow** | ✅ | Skill assessment quiz with personalized learning path |
+| 📱 **PWA Support** | ✅ | Installable, offline-capable with service worker |
+| 🔑 **Password Reset** | ✅ | Secure password reset flow via email |
+| 🤖 **AI Features** | ✅ | AI tutor chat, code review, smart recommendations |
 
 ---
 
