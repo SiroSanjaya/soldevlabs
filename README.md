@@ -214,7 +214,7 @@ Receipt PDA:       [b"achievement_receipt", achievement_pda, learner]
 |--------|--------|
 | Email/Password | ✅ Implemented |
 | Google OAuth | ✅ Implemented |
-| Apple Sign-In | ✅ Implemented |
+| Apple Sign-In | 🔲 Not Available | Platform only supports Google & Apple managed auth |
 | Solana Wallet | ✅ Implemented |
 
 ### Account Linking

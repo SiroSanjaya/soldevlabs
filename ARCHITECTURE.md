@@ -77,7 +77,11 @@ Each page is a top-level route component wrapped in `MainLayout`:
 | `Leaderboard` | `/leaderboard` | XP rankings |
 | `Settings` | `/settings` | User preferences (protected) |
 | `Certificate` | `/certificates/:id` | Credential viewer + sharing |
-| `Auth` | `/auth` | Login/signup |
+| `Community` | `/community` | Discussion forum with Q&A, voting, categories |
+| `AdminDashboard` | `/admin` | Course management, user analytics (protected) |
+| `Onboarding` | `/onboarding` | Skill assessment quiz + learning path recommendation |
+| `Auth` | `/auth` | Login/signup with email + Google OAuth |
+| `ResetPassword` | `/reset-password` | Secure password reset via email |
 
 ### Layout System
 

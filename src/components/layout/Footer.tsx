@@ -22,10 +22,10 @@ export function Footer() {
               The ultimate learning platform for Solana developers. Built by Superteam Brazil.
             </p>
             <div className="flex gap-2 mb-6">
-              <a href="#" className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all">
+              <a href="https://github.com/solana-labs" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all">
                 <Github className="w-4 h-4" />
               </a>
-              <a href="#" className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all">
+              <a href="https://twitter.com/SuperteamBR" target="_blank" rel="noopener noreferrer" aria-label="Twitter" className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all">
                 <Twitter className="w-4 h-4" />
               </a>
             </div>
@@ -63,14 +63,14 @@ export function Footer() {
           <div>
             <h4 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-3">Community</h4>
             <div className="space-y-2">
-              <a href="#" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Discord</a>
-              <a href="#" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Twitter</a>
-              <a href="#" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">GitHub</a>
+              <a href="https://discord.gg/solana" target="_blank" rel="noopener noreferrer" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Discord</a>
+              <a href="https://twitter.com/SuperteamBR" target="_blank" rel="noopener noreferrer" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Twitter</a>
+              <a href="https://github.com/solana-labs" target="_blank" rel="noopener noreferrer" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">GitHub</a>
             </div>
           </div>
         </div>
         <div className="mt-10 pt-6 border-t border-border/30 text-center">
-          <p className="text-[10px] text-muted-foreground/50">© 2025 SolDev Labs by Superteam Brazil. Open source under MIT License.</p>
+          <p className="text-[10px] text-muted-foreground/50">© 2026 SolDev Labs by Superteam Brazil. Open source under MIT License.</p>
         </div>
       </div>
     </footer>
