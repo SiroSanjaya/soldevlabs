@@ -1,23 +1,64 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ExternalLink, Download, Share2, CheckCircle2, Shield, Sparkles, Copy } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Download, Share2, CheckCircle2, Shield, Sparkles, Copy, Twitter } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { MOCK_CREDENTIALS } from '@/services/mock-data';
 import { Button } from '@/components/ui/button';
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
+import { toast } from '@/hooks/use-toast';
 
 const Certificate = () => {
   const { id } = useParams();
   const { t } = useTranslation();
   const credential = MOCK_CREDENTIALS.find(c => c.id === id) || MOCK_CREDENTIALS[0];
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const certRef = useRef<HTMLDivElement>(null);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(credential.mintAddress);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
+
+  const solanaExplorerUrl = `https://explorer.solana.com/address/${credential.mintAddress}?cluster=devnet`;
+
+  const handleVerify = () => {
+    window.open(solanaExplorerUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleShareTwitter = () => {
+    const text = `🎓 I just earned my "${credential.courseName}" certificate on Solana Academy! Verified on-chain as a compressed NFT.\n\n🔗 Verify: ${solanaExplorerUrl}\n\n#SolanaAcademy #Web3 #Solana`;
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleCopyLink = () => {
+    const link = `${window.location.origin}/certificates/${credential.id}`;
+    navigator.clipboard.writeText(link);
+    setLinkCopied(true);
+    toast({ title: 'Link copied!', description: 'Certificate link copied to clipboard.' });
+    setTimeout(() => setLinkCopied(false), 2000);
+  };
+
+  const handleDownload = useCallback(async () => {
+    if (!certRef.current) return;
+    try {
+      const { default: html2canvas } = await import('html2canvas');
+      const canvas = await html2canvas(certRef.current, {
+        backgroundColor: null,
+        scale: 2,
+        useCORS: true,
+      });
+      const link = document.createElement('a');
+      link.download = `${credential.courseName.replace(/\s+/g, '-')}-certificate.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch {
+      toast({ title: 'Download failed', description: 'Could not generate certificate image.', variant: 'destructive' });
+    }
+  }, [credential.courseName]);
 
   return (
     <MainLayout>
@@ -28,7 +69,7 @@ const Certificate = () => {
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           {/* Certificate Visual */}
-          <div className="relative rounded-2xl overflow-hidden border border-border">
+          <div ref={certRef} className="relative rounded-2xl overflow-hidden border border-border">
             {/* Animated gradient background */}
             <div className="absolute inset-0 bg-solana-gradient opacity-[0.04]" />
             <div className="absolute inset-0 bg-card/95" />
@@ -117,13 +158,16 @@ const Certificate = () => {
             transition={{ delay: 0.6 }}
             className="flex flex-wrap gap-3 mt-6 justify-center"
           >
-            <Button className="gap-2 bg-solana-gradient text-background hover:opacity-90 font-semibold">
+            <Button onClick={handleVerify} className="gap-2 bg-solana-gradient text-background hover:opacity-90 font-semibold">
               <ExternalLink className="w-4 h-4" /> {t('certificate.verify')}
             </Button>
-            <Button variant="outline" className="gap-2 border-border text-foreground">
-              <Share2 className="w-4 h-4" /> {t('certificate.share')}
+            <Button variant="outline" className="gap-2 border-border text-foreground" onClick={handleShareTwitter}>
+              <Twitter className="w-4 h-4" /> Twitter
             </Button>
-            <Button variant="outline" className="gap-2 border-border text-foreground">
+            <Button variant="outline" className="gap-2 border-border text-foreground" onClick={handleCopyLink}>
+              {linkCopied ? <CheckCircle2 className="w-4 h-4 text-accent" /> : <Share2 className="w-4 h-4" />} {linkCopied ? 'Copied!' : t('certificate.share')}
+            </Button>
+            <Button variant="outline" className="gap-2 border-border text-foreground" onClick={handleDownload}>
               <Download className="w-4 h-4" /> {t('certificate.download')}
             </Button>
           </motion.div>
