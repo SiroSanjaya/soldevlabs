@@ -26,7 +26,7 @@ const Courses = () => {
       const matchesFilter = filter === 'all' || c.difficulty === filter;
       return matchesSearch && matchesFilter;
     });
-  }, [search, filter]);
+  }, [courses, search, filter]);
 
   return (
     <MainLayout>
