@@ -1,73 +1,375 @@
-# Welcome to your Lovable project
+# SolDev Labs — Solana Developer Education Platform
 
-## Project info
+<div align="center">
+  <img src="src/assets/logo.png" alt="SolDev Labs Logo" width="120" />
+  <br/>
+  <strong>The ultimate interactive learning platform for Solana developers</strong>
+  <br/>
+  <em>Gamified progression • On-chain credentials • Community-driven</em>
+  <br/><br/>
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+  [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+  [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)](tsconfig.app.json)
+  [![React](https://img.shields.io/badge/React-18-61DAFB)](package.json)
+  [![Solana](https://img.shields.io/badge/Solana-Devnet-9945FF)](https://solana.com)
 
-## How can I edit this code?
+  [Live Demo](https://soldevlabs.lovable.app) · [Architecture](ARCHITECTURE.md) · [CMS Guide](CMS_GUIDE.md) · [Customization](CUSTOMIZATION.md)
+</div>
 
-There are several ways of editing your application.
+---
 
-**Use Lovable**
+## 📋 Overview
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+SolDev Labs is a production-ready learning management system (LMS) built for Solana developer education across Latin America and beyond. Think **"Codecademy meets Cyfrin Updraft"** for Solana — interactive coding challenges, gamified progression, on-chain credentials, and a community-driven learning experience built for crypto natives.
 
-Changes made via Lovable will be committed automatically to this repo.
+### Key Features
 
-**Use your preferred IDE**
+| Feature | Description |
+|---------|-------------|
+| 🎓 **Interactive Courses** | Project-based courses with integrated Monaco code editor (Rust/TS/JSON) |
+| 🏆 **Gamification** | XP system, levels, streaks, achievements, and leaderboards |
+| 🔗 **On-Chain Credentials** | Soulbound NFTs (Metaplex Core) that evolve as learners progress |
+| 🌍 **Multilingual** | Full i18n support — English, Portuguese (PT-BR), Spanish |
+| 🌙 **Dual Theme** | Premium dark mode (default) + light mode with animated transitions |
+| 👛 **Wallet Integration** | Multi-wallet adapter (Phantom, Solflare, etc.) for Solana Devnet |
+| 📊 **Analytics** | GA4 + PostHog heatmaps + Sentry error monitoring |
+| 📝 **Headless CMS** | Sanity integration with automatic mock data fallback |
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+---
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## 🚀 Quick Start
 
-Follow these steps:
+### Prerequisites
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+- **Node.js** ≥ 18 (recommended: use [nvm](https://github.com/nvm-sh/nvm))
+- **npm** or **bun** package manager
+- **Supabase** project (for auth & database)
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+### Installation
 
-# Step 3: Install the necessary dependencies.
-npm i
+```bash
+# 1. Clone the repository
+git clone https://github.com/solanabr/superteam-academy.git
+cd superteam-academy/app
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# 2. Install dependencies
+npm install
+
+# 3. Configure environment
+cp .env.example .env
+# Edit .env with your Supabase credentials
+
+# 4. Start development server
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+### Environment Variables
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `VITE_SUPABASE_URL` | ✅ | Supabase project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | ✅ | Supabase anon/public key |
+| `VITE_SANITY_PROJECT_ID` | ❌ | Sanity CMS project ID (falls back to mock data) |
+| `VITE_SANITY_DATASET` | ❌ | Sanity dataset name (default: `production`) |
+| `VITE_GA_ID` | ❌ | Google Analytics 4 measurement ID |
+| `VITE_POSTHOG_KEY` | ❌ | PostHog project key for heatmaps |
+| `VITE_SENTRY_DSN` | ❌ | Sentry DSN for error monitoring |
 
-**Use GitHub Codespaces**
+> **Zero-config development**: The app runs without any optional variables — CMS falls back to built-in mock data, analytics are silently skipped.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+---
 
-## What technologies are used for this project?
+## 🏗️ Tech Stack
 
-This project is built with:
+| Layer | Technology |
+|-------|-----------|
+| **Framework** | React 18 + Vite + TypeScript (strict mode) |
+| **Styling** | Tailwind CSS + HSL design tokens + CSS variables |
+| **UI Components** | shadcn/ui + Radix Primitives (accessible, composable) |
+| **State** | React Query (server) + React Context (app state) |
+| **Routing** | React Router v6 with lazy-loaded routes |
+| **Backend** | Supabase (Auth, PostgreSQL, Edge Functions, Storage) |
+| **CMS** | Sanity (headless) with local mock fallback |
+| **Blockchain** | Solana Wallet Adapter + @solana/web3.js + Token-2022 + Metaplex Core |
+| **Code Editor** | Monaco Editor (lazy-loaded, Rust/TS/JSON support) |
+| **Animations** | Framer Motion (page transitions, micro-interactions) |
+| **i18n** | Custom context-based (EN, PT-BR, ES) |
+| **Analytics** | GA4 + PostHog + Sentry |
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+---
 
-## How can I deploy this project?
+## 📄 Pages
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+| # | Page | Route | Description |
+|---|------|-------|-------------|
+| 1 | **Landing** | `/` | Hero, features, learning paths, testimonials, social proof |
+| 2 | **Course Catalog** | `/courses` | Filterable grid by difficulty/topic, search, learning paths |
+| 3 | **Course Detail** | `/courses/:slug` | Overview, modules, enrollment CTA, reviews |
+| 4 | **Lesson View** | `/courses/:slug/lessons/:id` | Split-pane: markdown content + Monaco editor |
+| 5 | **Code Challenge** | (within lesson) | Test cases, run button, pass/fail, XP award |
+| 6 | **Dashboard** | `/dashboard` | Progress, XP, streak calendar, achievements, recommendations |
+| 7 | **Profile** | `/profile` | Avatar, bio, skill chart, credentials, completed courses |
+| 8 | **Leaderboard** | `/leaderboard` | XP rankings with podium, weekly/monthly/all-time filters |
+| 9 | **Settings** | `/settings` | Profile editing, wallet, linked accounts, preferences, privacy |
+| 10 | **Certificate** | `/certificates/:id` | Credential viewer with on-chain verification + social sharing |
 
-## Can I connect a custom domain to my Lovable project?
+---
 
-Yes, you can!
+## 🎮 Gamification System
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+### XP & Leveling
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+XP is represented by soulbound Token-2022 tokens on-chain. Level is derived: **Level = floor(√(XP / 100))**.
+
+| Action | XP Reward |
+|--------|-----------|
+| Complete lesson | 10–50 XP (difficulty-based) |
+| Complete challenge | 25–100 XP |
+| Complete course | 500–2,000 XP |
+| Daily streak bonus | 10 XP |
+| First completion of day | 25 XP |
+
+### Streaks
+
+Frontend-managed daily activity tracking with calendar visualization, streak freeze support, and milestone rewards at 7, 30, and 100 days.
+
+### Achievements
+
+Progress badges, streak badges, skill badges, community badges, and special badges — each backed by a soulbound Metaplex Core NFT on-chain.
+
+### On-Chain Credentials
+
+One evolving NFT per learning track that upgrades in place as the learner progresses. Attributes (track, level, courses completed, total XP) stored on-chain. No wallet clutter.
+
+---
+
+## 🔗 On-Chain Integration
+
+### Implemented (Devnet-ready)
+
+- ✅ Multi-wallet authentication (Phantom, Solflare, Backpack, etc.)
+- ✅ XP balance display from Token-2022 accounts
+- ✅ Credential NFT display and verification
+- ✅ Leaderboard via XP balance indexing
+- ✅ Course enrollment (learner-signed transactions)
+
+### Stubbed (Clean Abstractions)
+
+The `LearningProgressService` interface abstracts all progress logic for easy swap between local storage and on-chain:
+
+```typescript
+interface LearningProgressService {
+  getProgress(userId, courseId): Promise<Progress | null>
+  completeLesson(userId, courseId, lessonIndex): Promise<void>
+  getXP(userId): Promise<number>
+  getStreak(userId): Promise<StreakData>
+  getLeaderboard(timeframe): Promise<LeaderboardEntry[]>
+  getCredentials(userId): Promise<Credential[]>
+  // ... full interface in src/services/types.ts
+}
+```
+
+- Lesson completion (backend-signed transactions)
+- Course finalization + credential issuance
+- Achievement claiming
+- XP minting
+
+### PDA Derivation
+
+```
+Course PDA:        [b"course", course_id]
+Enrollment PDA:    [b"enrollment", course_pda, learner]
+Progress PDA:      [b"progress", enrollment_pda]
+Achievement PDA:   [b"achievement_type", achievement_id]
+Receipt PDA:       [b"achievement_receipt", achievement_pda, learner]
+```
+
+---
+
+## 🔐 Authentication
+
+### Supported Methods
+
+| Method | Status |
+|--------|--------|
+| Email/Password | ✅ Implemented |
+| Google OAuth | ✅ Implemented |
+| Apple Sign-In | ✅ Implemented |
+| Solana Wallet | ✅ Implemented |
+
+### Account Linking
+
+Users can sign up with any method and link additional auth methods later via Settings. Wallet linking is required to finalize courses and receive on-chain credentials.
+
+---
+
+## 🌍 Internationalization (i18n)
+
+All UI strings externalized in `src/i18n/translations.ts`. Language switcher in navbar and settings page.
+
+| Language | Code | Status |
+|----------|------|--------|
+| English | `en` | ✅ Complete |
+| Português (BR) | `pt` | ✅ Complete |
+| Español | `es` | ✅ Complete |
+
+See [CUSTOMIZATION.md](CUSTOMIZATION.md) for adding new languages.
+
+---
+
+## 📊 Analytics
+
+| Platform | Purpose |
+|----------|---------|
+| GA4 | Page views, custom events (lesson_completed, course_enrolled, etc.) |
+| PostHog | Session replay, heatmaps, feature flags |
+| Sentry | Error monitoring, performance tracking |
+
+Custom events tracked: `lesson_completed`, `course_enrolled`, `challenge_passed`, `wallet_connected`, `achievement_unlocked`.
+
+---
+
+## ⚡ Performance
+
+### Targets
+
+| Metric | Target | Strategy |
+|--------|--------|----------|
+| Lighthouse Performance | 90+ | Code splitting, lazy loading |
+| Lighthouse Accessibility | 95+ | Radix primitives, ARIA labels |
+| Lighthouse Best Practices | 95+ | Security headers, HTTPS |
+| Lighthouse SEO | 90+ | Meta tags, JSON-LD, semantic HTML |
+| LCP | < 2.5s | Static generation, image optimization |
+| FID | < 100ms | Minimal main-thread blocking |
+| CLS | < 0.1 | Reserved layout space |
+
+### Optimizations
+
+- **Code splitting**: All non-landing routes lazy-loaded via `React.lazy`
+- **Heavy libraries**: Monaco Editor and Sanity client loaded on-demand
+- **Image optimization**: Lazy loading with `loading="lazy"`
+- **Bundle optimization**: Tree-shaking, minification via Vite
+
+---
+
+## 📁 Project Structure
+
+```
+src/
+├── assets/               # Brand assets (logo, images)
+├── cms/                  # Sanity CMS integration
+│   ├── sanity-client.ts  # Client configuration
+│   ├── sanity-queries.ts # GROQ queries
+│   ├── sanity-schemas.ts # Content schemas
+│   ├── content-service.ts# Data fetching layer
+│   └── useCMSContent.ts  # React Query hooks
+├── components/           # UI components (domain-based)
+│   ├── ai/               # AI tutor, code review, recommender
+│   ├── auth/             # Protected routes
+│   ├── course/           # Course cards
+│   ├── editor/           # Monaco code editor
+│   ├── gamification/     # XP, levels, streaks, achievements
+│   ├── layout/           # Navbar, Footer, MainLayout
+│   ├── ui/               # shadcn/ui primitives
+│   └── wallet/           # Solana wallet integration
+├── hooks/                # Custom React hooks
+├── i18n/                 # Internationalization
+├── integrations/         # Auto-generated Supabase client
+├── pages/                # Route-level page components
+├── services/             # Business logic & data layer
+│   ├── types.ts          # Service interfaces
+│   ├── mock-data.ts      # Development mock data
+│   ├── learning-progress.ts  # Local storage implementation
+│   ├── solana-learning-progress.ts  # On-chain stub
+│   ├── ai-service.ts     # AI integration
+│   └── analytics.ts      # Analytics abstraction
+└── test/                 # Test setup and utilities
+```
+
+---
+
+## 📖 Documentation
+
+| Document | Description |
+|----------|-------------|
+| [README.md](README.md) | This file — overview, setup, tech stack |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | System architecture, component structure, data flow, on-chain integration |
+| [CMS_GUIDE.md](CMS_GUIDE.md) | Content management: schemas, publishing workflow, adding courses |
+| [CUSTOMIZATION.md](CUSTOMIZATION.md) | Theme customization, adding languages, extending gamification, forking |
+
+---
+
+## 🧪 Development
+
+### Available Scripts
+
+```bash
+npm run dev          # Start dev server (hot reload)
+npm run build        # Production build
+npm run preview      # Preview production build
+npm run test         # Run tests (Vitest)
+npm run lint         # Lint code (ESLint)
+```
+
+### Testing
+
+```bash
+# Run all tests
+npm run test
+
+# Run specific test file
+npx vitest run src/test/example.test.ts
+```
+
+---
+
+## 🚢 Deployment
+
+### Vercel (Recommended)
+
+```bash
+# Install Vercel CLI
+npm i -g vercel
+
+# Deploy
+vercel --prod
+```
+
+### Netlify
+
+```bash
+# Build
+npm run build
+
+# Deploy dist/ folder to Netlify
+```
+
+### Environment Setup
+
+1. Add all required environment variables to your deployment platform
+2. Configure Supabase auth redirect URLs for your domain
+3. Set up Sanity CORS origins (if using CMS)
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create your feature branch: `git checkout -b feature/amazing-feature`
+3. Commit your changes: `git commit -m 'Add amazing feature'`
+4. Push to the branch: `git push origin feature/amazing-feature`
+5. Open a Pull Request
+
+---
+
+## 📜 License
+
+This project is open-source under the [MIT License](LICENSE).
+
+---
+
+<div align="center">
+  <strong>Built with ❤️ by Superteam Brazil</strong>
+  <br/>
+  <a href="https://twitter.com/SuperteamBR">@SuperteamBR</a>
+</div>

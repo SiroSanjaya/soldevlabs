@@ -9,7 +9,7 @@ interface SEOProps {
   jsonLd?: Record<string, unknown>;
 }
 
-const SITE_NAME = 'Solana Academy';
+const SITE_NAME = 'SolDev Labs';
 const BASE_URL = 'https://soldevlabs.lovable.app';
 const DEFAULT_IMAGE = `${BASE_URL}/og-image.png`;
 

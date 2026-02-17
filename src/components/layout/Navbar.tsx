@@ -9,6 +9,7 @@ import { Language } from '@/i18n/translations';
 import { WalletConnectModal } from '@/components/wallet/WalletConnectModal';
 import { XPBalanceDisplay } from '@/components/wallet/XPBalanceDisplay';
 import { Button } from '@/components/ui/button';
+import logoImg from '@/assets/logo.png';
 
 const navItems = [
   { key: 'nav.courses', path: '/courses', icon: BookOpen },
@@ -38,12 +39,10 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 group">
-            <div className="w-7 h-7 rounded-lg bg-solana-gradient flex items-center justify-center relative">
-              <span className="text-xs font-bold text-background">S</span>
-            </div>
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <img src={logoImg} alt="SolDev Labs" className="w-7 h-7 rounded-lg" />
             <span className="font-display font-bold text-foreground text-sm">
-              Solana Academy
+              SolDev Labs
             </span>
           </Link>
 

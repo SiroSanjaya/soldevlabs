@@ -33,7 +33,7 @@ const Profile = () => {
 
   return (
     <MainLayout>
-      <SEO title="My Profile" description="View your Solana Academy profile, on-chain credentials, achievements, and learning stats." path="/profile" />
+      <SEO title="My Profile" description="View your SolDev Labs profile, on-chain credentials, achievements, and learning stats." path="/profile" />
 
       {/* Hero banner with gradient orbs */}
       <div className="relative h-48 overflow-hidden">

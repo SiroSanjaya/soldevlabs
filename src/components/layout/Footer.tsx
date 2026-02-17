@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Github, Twitter, Mail } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import logoImg from '@/assets/logo.png';
 
 export function Footer() {
   const [email, setEmail] = useState('');
@@ -13,11 +14,9 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
           <div className="col-span-2">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-7 h-7 rounded-lg bg-solana-gradient flex items-center justify-center">
-                <span className="text-xs font-bold text-background">S</span>
-              </div>
-              <span className="font-display font-bold text-foreground text-sm">Solana Academy</span>
+            <div className="flex items-center gap-2.5 mb-4">
+              <img src={logoImg} alt="SolDev Labs" className="w-7 h-7 rounded-lg" />
+              <span className="font-display font-bold text-foreground text-sm">SolDev Labs</span>
             </div>
             <p className="text-xs text-muted-foreground mb-5 leading-relaxed max-w-xs">
               The ultimate learning platform for Solana developers. Built by Superteam Brazil.
@@ -71,7 +70,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-10 pt-6 border-t border-border/30 text-center">
-          <p className="text-[10px] text-muted-foreground/50">© 2025 Solana Academy by Superteam Brazil. Open source under MIT License.</p>
+          <p className="text-[10px] text-muted-foreground/50">© 2025 SolDev Labs by Superteam Brazil. Open source under MIT License.</p>
         </div>
       </div>
     </footer>

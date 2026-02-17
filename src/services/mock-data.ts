@@ -170,9 +170,9 @@ export const MOCK_REVIEWS = [
 ];
 
 export const MOCK_TESTIMONIALS = [
-  { name: 'Rafael Costa', role: 'Full-Stack Developer at Superteam', quote: 'Solana Academy took me from Web2 to deploying production programs in 3 weeks. The NFT credentials actually got me hired.', avatar: 'R' },
+  { name: 'Rafael Costa', role: 'Full-Stack Developer at Superteam', quote: 'SolDev Labs took me from Web2 to deploying production programs in 3 weeks. The NFT credentials actually got me hired.', avatar: 'R' },
   { name: 'Priya Sharma', role: 'Blockchain Engineer at Dialect', quote: 'The interactive challenges are brilliant — way better than watching videos. I practice Anchor patterns daily now.', avatar: 'P' },
-  { name: 'James Chen', role: 'Founder, SolanaFloor', quote: 'I recommend Solana Academy to every developer joining our team. The learning paths are perfectly structured.', avatar: 'J' },
+  { name: 'James Chen', role: 'Founder, SolanaFloor', quote: 'I recommend SolDev Labs to every developer joining our team. The learning paths are perfectly structured.', avatar: 'J' },
 ];
 
 export const MOCK_LEARNING_PATHS = [

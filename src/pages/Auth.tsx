@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Lock, User, ArrowRight, Eye, EyeOff, Zap, BookOpen, Award } from 'lucide-react';
+import logoImg from '@/assets/logo.png';
 import { Navigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { SEO } from '@/components/SEO';
@@ -50,7 +51,7 @@ const Auth = () => {
 
   return (
     <MainLayout>
-      <SEO title="Sign In" description="Sign in or create your Solana Academy account. Learn Solana development with interactive courses." path="/auth" />
+      <SEO title="Sign In — SolDev Labs" description="Sign in or create your SolDev Labs account. Learn Solana development with interactive courses." path="/auth" />
       <div className="relative min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-12 overflow-hidden">
         {/* Background orbs */}
         <div className="absolute top-1/4 -left-32 w-[500px] h-[500px] bg-primary/8 rounded-full blur-[120px] pointer-events-none" />
@@ -71,9 +72,7 @@ const Auth = () => {
             className="hidden lg:block"
           >
             <div className="mb-10">
-              <div className="w-14 h-14 rounded-2xl bg-solana-gradient flex items-center justify-center mb-8 shadow-lg shadow-primary/20">
-                <span className="text-2xl font-bold text-background">S</span>
-              </div>
+              <img src={logoImg} alt="SolDev Labs" className="w-14 h-14 rounded-2xl shadow-lg shadow-primary/20 mb-8" />
               <h1 className="font-display text-5xl font-bold text-foreground mb-4 leading-tight">
                 {mode === 'signup' ? (
                   <>Start Your <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary via-solana-purple to-accent">Journey</span></>
