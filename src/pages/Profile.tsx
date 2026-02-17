@@ -6,15 +6,30 @@ import { LevelBadge } from '@/components/gamification/LevelBadge';
 import { AchievementGrid } from '@/components/gamification/AchievementGrid';
 import { NFTCredentialGallery } from '@/components/wallet/NFTCredentialGallery';
 import { useTranslation } from '@/i18n/LanguageContext';
-import { MOCK_USER, MOCK_ACHIEVEMENTS, MOCK_CREDENTIALS, MOCK_COURSES } from '@/services/mock-data';
+import { useAuth } from '@/hooks/useAuth';
+import { MOCK_ACHIEVEMENTS, MOCK_CREDENTIALS, MOCK_COURSES } from '@/services/mock-data';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 
 const Profile = () => {
   const { t } = useTranslation();
-  const user = MOCK_USER;
-  const skills = Object.entries(user.skills);
-  const maxSkill = Math.max(...skills.map(([, v]) => v));
+  const { profile } = useAuth();
+
+  const displayName = profile?.display_name || 'Developer';
+  const username = profile?.username || 'user';
+  const bio = profile?.bio || '';
+  const xp = profile?.xp ?? 0;
+  const level = profile?.level ?? 1;
+  const streak = profile?.streak ?? 0;
+  const joinedAt = profile?.joined_at || new Date().toISOString();
+  const githubUsername = profile?.github_username;
+  const twitterUsername = profile?.twitter_username;
+  const walletAddress = profile?.wallet_address;
+
+  // Stub skills — will come from learning service later
+  const skills: Record<string, number> = { Rust: 65, Anchor: 45, Frontend: 80, Security: 30, DeFi: 20, NFTs: 55 };
+  const skillEntries = Object.entries(skills);
+  const maxSkill = Math.max(...skillEntries.map(([, v]) => v));
 
   return (
     <MainLayout>
@@ -34,46 +49,52 @@ const Profile = () => {
         >
           <div className="relative flex-shrink-0">
             <div className="w-24 h-24 rounded-2xl bg-solana-gradient flex items-center justify-center text-4xl font-bold text-background ring-4 ring-background shadow-xl">
-              {user.displayName[0]}
+              {displayName[0]?.toUpperCase() || 'D'}
             </div>
             <div className="absolute -bottom-1 -right-1">
-              <LevelBadge level={user.level} size="sm" showLabel={false} />
+              <LevelBadge level={level} size="sm" showLabel={false} />
             </div>
           </div>
 
           <div className="flex-1 pt-2">
             <div className="flex items-center gap-3 mb-1 flex-wrap">
-              <h1 className="font-display text-2xl font-bold text-foreground">{user.displayName}</h1>
-              <span className="text-xs font-mono text-muted-foreground bg-secondary px-2.5 py-1 rounded-lg">@{user.username}</span>
+              <h1 className="font-display text-2xl font-bold text-foreground">{displayName}</h1>
+              <span className="text-xs font-mono text-muted-foreground bg-secondary px-2.5 py-1 rounded-lg">@{username}</span>
             </div>
-            <p className="text-sm text-muted-foreground mt-1 max-w-lg">{user.bio}</p>
+            {bio && <p className="text-sm text-muted-foreground mt-1 max-w-lg">{bio}</p>}
 
             <div className="flex items-center gap-4 mt-3 flex-wrap text-sm">
               <span className="flex items-center gap-1 font-semibold text-foreground">
-                <span className="text-accent">⚡</span> {user.xp.toLocaleString()} XP
+                <span className="text-accent">⚡</span> {xp.toLocaleString()} XP
               </span>
-              <span className="text-muted-foreground">Level {user.level}</span>
-              <span className="text-muted-foreground">🔥 {user.streak} day streak</span>
+              <span className="text-muted-foreground">Level {level}</span>
+              <span className="text-muted-foreground">🔥 {streak} day streak</span>
               <span className="flex items-center gap-1 text-muted-foreground">
-                <Calendar className="w-3.5 h-3.5" /> Joined {new Date(user.joinedAt).toLocaleDateString('en', { month: 'short', year: 'numeric' })}
+                <Calendar className="w-3.5 h-3.5" /> Joined {new Date(joinedAt).toLocaleDateString('en', { month: 'short', year: 'numeric' })}
               </span>
             </div>
 
             <div className="flex items-center gap-2 mt-4">
-              {user.socialLinks?.github && (
-                <a href="#" className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all">
+              {githubUsername && (
+                <a href={`https://github.com/${githubUsername}`} target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all">
                   <Github className="w-4 h-4" />
                 </a>
               )}
-              {user.socialLinks?.twitter && (
-                <a href="#" className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all">
+              {twitterUsername && (
+                <a href={`https://twitter.com/${twitterUsername}`} target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all">
                   <Twitter className="w-4 h-4" />
                 </a>
               )}
-              {user.walletAddress && (
-                <span className="text-[10px] font-mono text-muted-foreground bg-secondary/50 px-2 py-1 rounded-lg flex items-center gap-1">
-                  {user.walletAddress} <ExternalLink className="w-2.5 h-2.5" />
-                </span>
+              {walletAddress && (
+                <a
+                  href={`https://explorer.solana.com/address/${walletAddress}?cluster=devnet`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[10px] font-mono text-muted-foreground bg-secondary/50 px-2 py-1 rounded-lg flex items-center gap-1 hover:text-foreground transition-colors"
+                >
+                  {walletAddress.length > 12 ? `${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}` : walletAddress}
+                  <ExternalLink className="w-2.5 h-2.5" />
+                </a>
               )}
               <Link to="/settings" className="ml-auto">
                 <Button variant="outline" size="sm" className="border-border text-foreground text-xs">{t('profile.edit')}</Button>
@@ -84,7 +105,7 @@ const Profile = () => {
 
         {/* XP Progress */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="p-5 rounded-2xl card-premium noise mb-8">
-          <XPProgressBar currentXP={user.xp} currentLevel={user.level} size="lg" />
+          <XPProgressBar currentXP={xp} currentLevel={level} size="lg" />
         </motion.div>
 
         <div className="grid lg:grid-cols-3 gap-6">
@@ -93,7 +114,7 @@ const Profile = () => {
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="p-6 rounded-2xl card-premium noise">
               <h3 className="font-display font-semibold text-foreground mb-5">{t('profile.skills')}</h3>
               <div className="space-y-3.5">
-                {skills.map(([name, value], i) => (
+                {skillEntries.map(([name, value], i) => (
                   <div key={name} className="flex items-center gap-3">
                     <span className="text-xs text-muted-foreground w-16 flex-shrink-0 font-medium">{name}</span>
                     <div className="flex-1 h-2 rounded-full bg-secondary overflow-hidden">

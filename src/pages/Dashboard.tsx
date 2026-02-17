@@ -11,32 +11,42 @@ import { AchievementGrid } from '@/components/gamification/AchievementGrid';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { DashboardStatSkeleton } from '@/components/ui/loading-states';
 import { useTranslation } from '@/i18n/LanguageContext';
-import { learningService } from '@/services/learning-progress';
-import { MOCK_COURSES, MOCK_ACHIEVEMENTS, MOCK_USER } from '@/services/mock-data';
+import { useAuth } from '@/hooks/useAuth';
+import { useLearningService } from '@/services/ServiceProvider';
+import { MOCK_COURSES, MOCK_ACHIEVEMENTS } from '@/services/mock-data';
 import type { StreakData } from '@/services/types';
 
 const Dashboard = () => {
   const { t } = useTranslation();
+  const { user, profile } = useAuth();
+  const learningService = useLearningService();
   const [xp, setXp] = useState(0);
   const [level, setLevel] = useState(0);
   const [streak, setStreak] = useState<StreakData | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const userId = user?.id || 'anonymous';
+  const displayName = profile?.display_name || user?.email?.split('@')[0] || 'Developer';
+
   useEffect(() => {
     const load = async () => {
       const [x, l, s] = await Promise.all([
-        learningService.getXP('user-1'),
-        learningService.getLevel('user-1'),
-        learningService.getStreak('user-1'),
+        learningService.getXP(userId),
+        learningService.getLevel(userId),
+        learningService.getStreak(userId),
       ]);
-      setXp(x); setLevel(l); setStreak(s);
+      // Prefer profile data from DB if available
+      setXp(profile?.xp ?? x);
+      setLevel(profile?.level ?? l);
+      setStreak(s);
       setTimeout(() => setLoading(false), 600);
     };
     load();
-  }, []);
+  }, [userId, profile]);
 
   const enrolledCourses = MOCK_COURSES.slice(0, 2);
   const recommendedCourses = MOCK_COURSES.slice(2, 4);
+  const currentStreak = profile?.streak ?? streak?.current ?? 0;
 
   return (
     <MainLayout>
@@ -48,7 +58,7 @@ const Dashboard = () => {
           className="mb-8"
         >
           <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-1">{t('dashboard.title')}</p>
-          <h1 className="font-display text-3xl font-bold text-foreground">{t('dashboard.welcome')}, {MOCK_USER.displayName} 👋</h1>
+          <h1 className="font-display text-3xl font-bold text-foreground">{t('dashboard.welcome')}, {displayName} 👋</h1>
         </motion.div>
 
         {/* Bento Grid — Stats + Level + Streak */}
@@ -97,12 +107,12 @@ const Dashboard = () => {
                 transition={{ delay: 0.16 }}
                 className="p-5 rounded-2xl card-premium noise flex flex-col items-center justify-center text-center relative overflow-hidden"
               >
-                {(streak?.current || 0) >= 7 && (
+                {currentStreak >= 7 && (
                   <div className="absolute inset-0 bg-destructive/5" />
                 )}
                 <div className="relative">
                   <Flame className="w-8 h-8 text-destructive mb-1" />
-                  <div className="text-2xl font-display font-bold text-foreground">{streak?.current || 0}</div>
+                  <div className="text-2xl font-display font-bold text-foreground">{currentStreak}</div>
                   <p className="text-[10px] text-muted-foreground">day streak</p>
                 </div>
               </motion.div>
@@ -115,8 +125,8 @@ const Dashboard = () => {
                 className="p-5 rounded-2xl card-premium noise flex flex-col items-center justify-center text-center"
               >
                 <Trophy className="w-8 h-8 text-primary mb-1" />
-                <div className="text-2xl font-display font-bold text-foreground">#6</div>
-                <p className="text-[10px] text-muted-foreground">Top 15%</p>
+                <div className="text-2xl font-display font-bold text-foreground">#—</div>
+                <p className="text-[10px] text-muted-foreground">Unranked</p>
               </motion.div>
 
               {/* Quick link */}
