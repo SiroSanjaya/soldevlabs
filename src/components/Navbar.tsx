@@ -31,7 +31,7 @@ export function Navbar() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
-  const [walletConnected, setWalletConnected] = useState(false);
+  
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 glass-strong">
@@ -75,7 +75,7 @@ export function Navbar() {
 
           {/* Right */}
           <div className="hidden md:flex items-center gap-2">
-            {user && walletConnected && <XPBalanceDisplay xp={profile?.xp || 0} level={profile?.level || 1} variant="compact" />}
+            {user && <XPBalanceDisplay xp={profile?.xp || 0} level={profile?.level || 1} variant="compact" />}
 
             {/* Language */}
             <div className="relative">
@@ -125,7 +125,7 @@ export function Navbar() {
 
             {user ? (
               <>
-                <WalletConnectModal connected={walletConnected} onConnect={() => setWalletConnected(true)} />
+                <WalletConnectModal />
                 <button
                   onClick={() => { signOut(); navigate('/'); }}
                   className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
@@ -193,7 +193,7 @@ export function Navbar() {
               <div className="pt-2">
                 {user ? (
                   <>
-                    <WalletConnectModal connected={walletConnected} onConnect={() => setWalletConnected(true)} />
+                    <WalletConnectModal />
                     <button
                       onClick={() => { signOut(); navigate('/'); setMobileOpen(false); }}
                       className="mt-2 w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground transition-all"

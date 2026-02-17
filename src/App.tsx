@@ -8,6 +8,7 @@ import { LanguageProvider } from "@/i18n/LanguageContext";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { SolanaWalletProvider } from "@/components/wallet/SolanaWalletProvider";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
@@ -37,7 +38,7 @@ const App = () => (
         <TooltipProvider>
           <BrowserRouter>
             <AuthProvider>
-              <Toaster />
+              <SolanaWalletProvider>
               <Sonner />
               <Suspense fallback={<LazyFallback />}>
                 <Routes>
@@ -55,6 +56,9 @@ const App = () => (
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
+              </SolanaWalletProvider>
+              <Toaster />
+              <Sonner />
             </AuthProvider>
           </BrowserRouter>
         </TooltipProvider>
