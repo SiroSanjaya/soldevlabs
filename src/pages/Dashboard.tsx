@@ -15,6 +15,7 @@ import { useTranslation } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
 import { useLearningService } from '@/services/ServiceProvider';
 import { MOCK_COURSES, MOCK_ACHIEVEMENTS } from '@/services/mock-data';
+import { AIRecommender } from '@/components/ai/AIRecommender';
 import type { StreakData } from '@/services/types';
 
 const Dashboard = () => {
@@ -178,6 +179,13 @@ const Dashboard = () => {
                 ))}
               </div>
             </div>
+
+            {/* AI Recommender */}
+            <AIRecommender
+              completedCourses={enrolledCourses.map(c => c.title)}
+              currentLevel={profile?.level ?? 1}
+              skills={{ Rust: 30, Anchor: 20, Frontend: 60, Security: 10 }}
+            />
 
             {/* Achievements */}
             <div>
