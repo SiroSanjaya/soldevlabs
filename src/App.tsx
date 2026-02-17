@@ -9,6 +9,8 @@ import { ThemeProvider } from "@/hooks/useTheme";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { SolanaWalletProvider } from "@/components/wallet/SolanaWalletProvider";
+import { LearningServiceProvider } from "@/services/ServiceProvider";
+import { usePageTracking } from "@/hooks/usePageTracking";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
@@ -31,6 +33,11 @@ const LazyFallback = () => (
   </div>
 );
 
+function PageTracker() {
+  usePageTracking();
+  return null;
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -39,7 +46,8 @@ const App = () => (
           <BrowserRouter>
             <AuthProvider>
               <SolanaWalletProvider>
-              <Sonner />
+              <LearningServiceProvider>
+              <PageTracker />
               <Suspense fallback={<LazyFallback />}>
                 <Routes>
                   <Route path="/" element={<Index />} />
@@ -56,6 +64,7 @@ const App = () => (
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
+              </LearningServiceProvider>
               </SolanaWalletProvider>
               <Toaster />
               <Sonner />
