@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Zap, Flame, Trophy, TrendingUp, BookOpen, Award, Clock, Compass, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { SEO } from '@/components/SEO';
 import { CourseCard } from '@/components/course/CourseCard';
 import { XPProgressBar } from '@/components/gamification/XPProgressBar';
 import { LevelBadge } from '@/components/gamification/LevelBadge';
@@ -50,6 +51,7 @@ const Dashboard = () => {
 
   return (
     <MainLayout>
+      <SEO title="Dashboard" description="Track your learning progress, XP balance, streak, and achievements on Solana Academy." path="/dashboard" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <motion.div

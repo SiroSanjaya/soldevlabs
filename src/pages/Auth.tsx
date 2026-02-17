@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Lock, User, ArrowRight, Eye, EyeOff, Zap, BookOpen, Award } from 'lucide-react';
 import { Navigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { SEO } from '@/components/SEO';
 import { useAuth } from '@/hooks/useAuth';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { Button } from '@/components/ui/button';
@@ -49,6 +50,7 @@ const Auth = () => {
 
   return (
     <MainLayout>
+      <SEO title="Sign In" description="Sign in or create your Solana Academy account. Learn Solana development with interactive courses." path="/auth" />
       <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-4xl grid lg:grid-cols-2 gap-8 items-center">
           {/* Left — branding */}

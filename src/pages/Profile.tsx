@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Github, Twitter, Calendar, ExternalLink } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { SEO } from '@/components/SEO';
 import { XPProgressBar } from '@/components/gamification/XPProgressBar';
 import { LevelBadge } from '@/components/gamification/LevelBadge';
 import { AchievementGrid } from '@/components/gamification/AchievementGrid';
@@ -33,6 +34,7 @@ const Profile = () => {
 
   return (
     <MainLayout>
+      <SEO title="My Profile" description="View your Solana Academy profile, on-chain credentials, achievements, and learning stats." path="/profile" />
       {/* Hero banner */}
       <div className="relative h-40 overflow-hidden">
         <div className="absolute inset-0 mesh-gradient-hero" />

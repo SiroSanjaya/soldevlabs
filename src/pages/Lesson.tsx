@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Play, CheckCircle2, Lightbulb, Eye, ChevronDown, ChevronUp, Terminal, FileCode, Zap, BookOpen, XCircle } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { SEO } from '@/components/SEO';
 import { CodeEditor } from '@/components/editor/CodeEditor';
 import { SuccessCelebration } from '@/components/gamification/SuccessCelebration';
 import { useTranslation } from '@/i18n/LanguageContext';
@@ -225,6 +226,7 @@ const Lesson = () => {
 
   return (
     <MainLayout hideFooter>
+      <SEO title={`${lesson.title} — ${course.title}`} description={`Learn ${lesson.title} in the ${course.title} course on Solana Academy.`} path={`/courses/${slug}/lessons/${lessonId}`} />
       <SuccessCelebration 
         show={showCelebration} 
         xpEarned={lesson.xpReward}

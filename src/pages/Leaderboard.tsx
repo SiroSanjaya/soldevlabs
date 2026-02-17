@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Flame, Zap, TrendingUp, Crown } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { SEO } from '@/components/SEO';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { MOCK_LEADERBOARD } from '@/services/mock-data';
 
@@ -25,6 +26,7 @@ const Leaderboard = () => {
 
   return (
     <MainLayout>
+      <SEO title="Leaderboard" description="See top Solana Academy learners ranked by XP. Compete weekly, monthly, or all-time." path="/leaderboard" />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-1">Rankings</p>

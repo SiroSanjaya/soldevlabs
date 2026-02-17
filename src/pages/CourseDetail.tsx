@@ -2,6 +2,7 @@ import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Clock, Users, BookOpen, CheckCircle2, Circle, Code, FileText, Zap, Star } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { SEO } from '@/components/SEO';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { useCourseBySlug } from '@/cms/useCMSContent';
 import { MOCK_REVIEWS } from '@/services/mock-data';
@@ -44,6 +45,7 @@ const CourseDetail = () => {
 
   return (
     <MainLayout>
+      <SEO title={course.title} description={course.shortDescription} path={`/courses/${slug}`} type="article" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Link to="/courses" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
           <ArrowLeft className="w-4 h-4" /> {t('common.back')}

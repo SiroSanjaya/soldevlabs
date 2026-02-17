@@ -2,6 +2,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Code, Award, Flame, Users, BookOpen, Zap, Shield, Star, Mail, ChevronRight, Play } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { SEO } from '@/components/SEO';
 import { CourseCard } from '@/components/course/CourseCard';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { useTranslation } from '@/i18n/LanguageContext';
@@ -44,6 +45,18 @@ const Index = () => {
 
   return (
     <MainLayout>
+      <SEO
+        title="Solana Academy"
+        description="Master Solana development with interactive courses, coding challenges, and on-chain credentials. Learn by building real dApps."
+        path="/"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "EducationalOrganization",
+          name: "Solana Academy",
+          description: "Interactive learning platform for Solana developers",
+          url: "https://soldevlabs.lovable.app",
+        }}
+      />
       {/* Hero — asymmetric, dramatic */}
       <section ref={heroRef} className="relative overflow-hidden min-h-[90vh] flex items-center">
         {/* Mesh gradient background */}
