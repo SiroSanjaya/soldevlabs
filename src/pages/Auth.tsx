@@ -51,22 +51,37 @@ const Auth = () => {
   return (
     <MainLayout>
       <SEO title="Sign In" description="Sign in or create your Solana Academy account. Learn Solana development with interactive courses." path="/auth" />
-      <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-4xl grid lg:grid-cols-2 gap-8 items-center">
+      <div className="relative min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-12 overflow-hidden">
+        {/* Background orbs */}
+        <div className="absolute top-1/4 -left-32 w-[500px] h-[500px] bg-primary/8 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-1/4 -right-32 w-[400px] h-[400px] bg-accent/8 rounded-full blur-[100px] pointer-events-none" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-solana-purple/5 rounded-full blur-[150px] pointer-events-none" />
+
+        {/* Dot grid */}
+        <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{
+          backgroundImage: 'radial-gradient(circle, hsl(var(--foreground)) 1px, transparent 1px)',
+          backgroundSize: '24px 24px',
+        }} />
+
+        <div className="relative w-full max-w-5xl grid lg:grid-cols-2 gap-12 items-center">
           {/* Left — branding */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             className="hidden lg:block"
           >
-            <div className="mb-8">
-              <div className="w-12 h-12 rounded-xl bg-solana-gradient flex items-center justify-center mb-6">
-                <span className="text-xl font-bold text-background">S</span>
+            <div className="mb-10">
+              <div className="w-14 h-14 rounded-2xl bg-solana-gradient flex items-center justify-center mb-8 shadow-lg shadow-primary/20">
+                <span className="text-2xl font-bold text-background">S</span>
               </div>
-              <h1 className="font-display text-4xl font-bold text-foreground mb-3">
-                {mode === 'signup' ? 'Start Your Journey' : 'Welcome Back'}
+              <h1 className="font-display text-5xl font-bold text-foreground mb-4 leading-tight">
+                {mode === 'signup' ? (
+                  <>Start Your <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary via-solana-purple to-accent">Journey</span></>
+                ) : (
+                  <>Welcome <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary via-solana-purple to-accent">Back</span></>
+                )}
               </h1>
-              <p className="text-muted-foreground text-lg leading-relaxed">
+              <p className="text-muted-foreground text-lg leading-relaxed max-w-md">
                 {mode === 'signup'
                   ? 'Join thousands of developers mastering Solana development.'
                   : 'Continue building on Solana. Your progress awaits.'}
@@ -80,13 +95,27 @@ const Auth = () => {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.2 + i * 0.1 }}
-                  className="flex items-center gap-3"
+                  className="group flex items-center gap-4"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-secondary/50 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-secondary/30 border border-border/30 flex items-center justify-center group-hover:border-primary/30 group-hover:bg-primary/5 transition-all duration-300">
                     <b.icon className={`w-5 h-5 ${b.color}`} />
                   </div>
                   <span className="text-sm text-foreground font-medium">{b.text}</span>
                 </motion.div>
+              ))}
+            </div>
+
+            {/* Decorative stats */}
+            <div className="mt-10 flex gap-6">
+              {[
+                { value: '10K+', label: 'Developers' },
+                { value: '50+', label: 'Courses' },
+                { value: '100K', label: 'XP Earned' },
+              ].map(stat => (
+                <div key={stat.label}>
+                  <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+                  <p className="text-xs text-muted-foreground">{stat.label}</p>
+                </div>
               ))}
             </div>
           </motion.div>
@@ -97,144 +126,151 @@ const Auth = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
           >
-            <div className="p-8 rounded-2xl card-premium noise">
-              {/* Mode tabs */}
-              <div className="flex gap-1 p-1 rounded-xl bg-secondary/50 mb-8">
-                {(['login', 'signup'] as const).map(m => (
-                  <button
-                    key={m}
-                    onClick={() => setMode(m)}
-                    className={`relative flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                      mode === m ? 'text-foreground' : 'text-muted-foreground'
-                    }`}
-                  >
-                    {mode === m && (
-                      <motion.div layoutId="auth-tab" className="absolute inset-0 bg-card rounded-lg border border-border shadow-sm" />
-                    )}
-                    <span className="relative z-10">{m === 'login' ? 'Sign In' : 'Sign Up'}</span>
-                  </button>
-                ))}
-              </div>
+            <div className="relative group/form">
+              {/* Hover glow */}
+              <div className="absolute -inset-[1px] rounded-3xl bg-gradient-to-b from-primary/25 via-border/30 to-border/10 opacity-60 group-hover/form:opacity-100 transition-opacity duration-500" />
+              <div className="relative p-8 sm:p-10 rounded-3xl card-premium noise">
+                {/* Top shimmer */}
+                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
 
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <AnimatePresence mode="wait">
-                  {mode === 'signup' && (
-                    <motion.div
-                      key="name"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="space-y-2"
+                {/* Mode tabs */}
+                <div className="flex gap-1 p-1 rounded-xl bg-secondary/30 border border-border/20 mb-8">
+                  {(['login', 'signup'] as const).map(m => (
+                    <button
+                      key={m}
+                      onClick={() => setMode(m)}
+                      className={`relative flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                        mode === m ? 'text-foreground' : 'text-muted-foreground'
+                      }`}
                     >
-                      <Label className="text-foreground text-sm">Display Name</Label>
-                      <div className="relative">
-                        <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                        <Input
-                          value={displayName}
-                          onChange={e => setDisplayName(e.target.value)}
-                          placeholder="SolDev"
-                          className="pl-10 bg-background border-border"
-                        />
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <div className="space-y-2">
-                  <Label className="text-foreground text-sm">Email</Label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      type="email"
-                      value={email}
-                      onChange={e => setEmail(e.target.value)}
-                      placeholder="dev@solana.com"
-                      required
-                      className="pl-10 bg-background border-border"
-                    />
-                  </div>
+                      {mode === m && (
+                        <motion.div layoutId="auth-tab" className="absolute inset-0 bg-card rounded-lg border border-border/50 shadow-sm" />
+                      )}
+                      <span className="relative z-10">{m === 'login' ? 'Sign In' : 'Sign Up'}</span>
+                    </button>
+                  ))}
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="text-foreground text-sm">Password</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      type={showPassword ? 'text' : 'password'}
-                      value={password}
-                      onChange={e => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      required
-                      minLength={6}
-                      className="pl-10 pr-10 bg-background border-border"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <AnimatePresence mode="wait">
+                    {mode === 'signup' && (
+                      <motion.div
+                        key="name"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="space-y-2"
+                      >
+                        <Label className="text-foreground text-sm font-medium">Display Name</Label>
+                        <div className="relative">
+                          <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                          <Input
+                            value={displayName}
+                            onChange={e => setDisplayName(e.target.value)}
+                            placeholder="SolDev"
+                            className="pl-10 bg-background/50 border-border/50 rounded-xl focus:border-primary/40"
+                          />
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <div className="space-y-2">
+                    <Label className="text-foreground text-sm font-medium">Email</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        type="email"
+                        value={email}
+                        onChange={e => setEmail(e.target.value)}
+                        placeholder="dev@solana.com"
+                        required
+                        className="pl-10 bg-background/50 border-border/50 rounded-xl focus:border-primary/40"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-foreground text-sm font-medium">Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        type={showPassword ? 'text' : 'password'}
+                        value={password}
+                        onChange={e => setPassword(e.target.value)}
+                        placeholder="••••••••"
+                        required
+                        minLength={6}
+                        className="pl-10 pr-10 bg-background/50 border-border/50 rounded-xl focus:border-primary/40"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <Button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full bg-solana-gradient text-background hover:opacity-90 font-semibold h-12 rounded-xl gap-2 shadow-lg shadow-primary/20"
+                  >
+                    {submitting ? (
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
+                        className="w-4 h-4 border-2 border-background/30 border-t-background rounded-full"
+                      />
+                    ) : (
+                      <>
+                        {mode === 'login' ? 'Sign In' : 'Create Account'}
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </Button>
+                </form>
+
+                <div className="relative my-8">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full h-px bg-gradient-to-r from-transparent via-border to-transparent" />
+                  </div>
+                  <div className="relative flex justify-center text-xs">
+                    <span className="bg-card px-4 text-muted-foreground">or continue with</span>
                   </div>
                 </div>
 
                 <Button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full bg-solana-gradient text-background hover:opacity-90 font-semibold h-11 rounded-xl gap-2"
+                  type="button"
+                  variant="outline"
+                  className="w-full h-12 rounded-xl gap-3 font-medium border-border/50 hover:border-primary/30 hover:bg-primary/5 transition-all"
+                  onClick={async () => {
+                    const { error } = await lovable.auth.signInWithOAuth('google', {
+                      redirect_uri: window.location.origin,
+                    });
+                    if (error) {
+                      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+                    }
+                  }}
                 >
-                  {submitting ? (
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
-                      className="w-4 h-4 border-2 border-background/30 border-t-background rounded-full"
-                    />
-                  ) : (
-                    <>
-                      {mode === 'login' ? 'Sign In' : 'Create Account'}
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
+                  <svg className="w-5 h-5" viewBox="0 0 24 24">
+                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                  </svg>
+                  Continue with Google
                 </Button>
-              </form>
 
-              <div className="relative my-6">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-border" />
-                </div>
-                <div className="relative flex justify-center text-xs">
-                  <span className="bg-card px-3 text-muted-foreground">or continue with</span>
-                </div>
+                <p className="text-xs text-muted-foreground text-center mt-8">
+                  {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
+                  <button onClick={() => setMode(mode === 'login' ? 'signup' : 'login')} className="text-primary hover:underline font-medium">
+                    {mode === 'login' ? 'Sign up' : 'Sign in'}
+                  </button>
+                </p>
               </div>
-
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full h-11 rounded-xl gap-3 font-medium"
-                onClick={async () => {
-                  const { error } = await lovable.auth.signInWithOAuth('google', {
-                    redirect_uri: window.location.origin,
-                  });
-                  if (error) {
-                    toast({ title: 'Error', description: error.message, variant: 'destructive' });
-                  }
-                }}
-              >
-                <svg className="w-5 h-5" viewBox="0 0 24 24">
-                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
-                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-                </svg>
-                Continue with Google
-              </Button>
-
-              <p className="text-xs text-muted-foreground text-center mt-6">
-                {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
-                <button onClick={() => setMode(mode === 'login' ? 'signup' : 'login')} className="text-primary hover:underline font-medium">
-                  {mode === 'login' ? 'Sign up' : 'Sign in'}
-                </button>
-              </p>
             </div>
           </motion.div>
         </div>
