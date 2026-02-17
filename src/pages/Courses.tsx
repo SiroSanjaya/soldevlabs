@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Search, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { SEO } from '@/components/SEO';
 import { CourseCard } from '@/components/course/CourseCard';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useTranslation } from '@/i18n/LanguageContext';
@@ -30,6 +31,7 @@ const Courses = () => {
 
   return (
     <MainLayout>
+      <SEO title="Course Catalog" description="Browse interactive Solana development courses. Filter by difficulty, topic, and duration. Start learning today." path="/courses" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-2">{t('courses.title')}</h1>

@@ -2,6 +2,7 @@ import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ExternalLink, Download, Share2, CheckCircle2, Shield, Sparkles, Copy } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { SEO } from '@/components/SEO';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { MOCK_CREDENTIALS } from '@/services/mock-data';
 import { Button } from '@/components/ui/button';
@@ -62,6 +63,7 @@ const Certificate = () => {
 
   return (
     <MainLayout>
+      <SEO title={`Certificate: ${credential.courseName}`} description={`On-chain verified certificate for completing ${credential.courseName} on Solana Academy.`} path={`/certificates/${id}`} />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Link to="/profile" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-8 transition-colors">
           <ArrowLeft className="w-4 h-4" /> {t('common.back')}

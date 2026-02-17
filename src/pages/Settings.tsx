@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { User, Shield, Globe, Bell, Wallet, Sun, Moon, Link2, Unlink, CheckCircle2 } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { SEO } from '@/components/SEO';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { useTheme } from '@/hooks/useTheme';
 import { useAuth } from '@/hooks/useAuth';
@@ -110,6 +111,7 @@ const Settings = () => {
 
   return (
     <MainLayout>
+      <SEO title="Settings" description="Manage your Solana Academy account, preferences, connected wallets, and privacy settings." path="/settings" />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="font-display text-3xl font-bold text-foreground mb-8">{t('settings.title')}</h1>
