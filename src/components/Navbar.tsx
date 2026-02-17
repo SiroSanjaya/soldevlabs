@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, LayoutDashboard, Trophy, User, Menu, X, Globe, Sun, Moon } from 'lucide-react';
+import { BookOpen, LayoutDashboard, Trophy, User, Menu, X, Globe, Sun, Moon, LogOut, LogIn } from 'lucide-react';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { useTheme } from '@/hooks/useTheme';
+import { useAuth } from '@/hooks/useAuth';
 import { Language } from '@/i18n/translations';
 import { WalletConnectModal } from '@/components/wallet/WalletConnectModal';
 import { XPBalanceDisplay } from '@/components/wallet/XPBalanceDisplay';
+import { Button } from '@/components/ui/button';
 
 const navItems = [
   { key: 'nav.courses', path: '/courses', icon: BookOpen },
@@ -24,7 +26,9 @@ const languages: { code: Language; label: string; flag: string }[] = [
 export function Navbar() {
   const { t, language, setLanguage } = useTranslation();
   const { theme, toggleTheme } = useTheme();
+  const { user, profile, signOut } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [walletConnected, setWalletConnected] = useState(false);
@@ -71,7 +75,7 @@ export function Navbar() {
 
           {/* Right */}
           <div className="hidden md:flex items-center gap-2">
-            {walletConnected && <XPBalanceDisplay xp={2450} level={4} variant="compact" />}
+            {user && walletConnected && <XPBalanceDisplay xp={profile?.xp || 0} level={profile?.level || 1} variant="compact" />}
 
             {/* Language */}
             <div className="relative">
@@ -119,7 +123,25 @@ export function Navbar() {
               {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
 
-            <WalletConnectModal connected={walletConnected} onConnect={() => setWalletConnected(true)} />
+            {user ? (
+              <>
+                <WalletConnectModal connected={walletConnected} onConnect={() => setWalletConnected(true)} />
+                <button
+                  onClick={() => { signOut(); navigate('/'); }}
+                  className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
+                  aria-label="Sign out"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </>
+            ) : (
+              <Link to="/auth">
+                <Button size="sm" className="gap-2 bg-solana-gradient text-background hover:opacity-90 font-semibold">
+                  <LogIn className="w-4 h-4" />
+                  Sign In
+                </Button>
+              </Link>
+            )}
           </div>
 
           {/* Mobile toggle */}
@@ -169,7 +191,23 @@ export function Navbar() {
                 ))}
               </div>
               <div className="pt-2">
-                <WalletConnectModal connected={walletConnected} onConnect={() => setWalletConnected(true)} />
+                {user ? (
+                  <>
+                    <WalletConnectModal connected={walletConnected} onConnect={() => setWalletConnected(true)} />
+                    <button
+                      onClick={() => { signOut(); navigate('/'); setMobileOpen(false); }}
+                      className="mt-2 w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground transition-all"
+                    >
+                      <LogOut className="w-4 h-4" /> Sign Out
+                    </button>
+                  </>
+                ) : (
+                  <Link to="/auth" onClick={() => setMobileOpen(false)}>
+                    <Button className="w-full gap-2 bg-solana-gradient text-background hover:opacity-90 font-semibold">
+                      <LogIn className="w-4 h-4" /> Sign In
+                    </Button>
+                  </Link>
+                )}
               </div>
             </div>
           </motion.div>
