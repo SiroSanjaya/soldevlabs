@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, LayoutDashboard, Trophy, User, Menu, X, Globe, Sun, Moon, LogOut, LogIn } from 'lucide-react';
+import { BookOpen, LayoutDashboard, Trophy, User, Menu, X, Globe, Sun, Moon, LogOut, LogIn, MessageSquare } from 'lucide-react';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { useTheme } from '@/hooks/useTheme';
 import { useAuth } from '@/hooks/useAuth';
@@ -14,6 +14,7 @@ import logoImg from '@/assets/logo.png';
 const navItems = [
   { key: 'nav.courses', path: '/courses', icon: BookOpen },
   { key: 'nav.dashboard', path: '/dashboard', icon: LayoutDashboard },
+  { key: 'nav.community', path: '/community', icon: MessageSquare },
   { key: 'nav.leaderboard', path: '/leaderboard', icon: Trophy },
   { key: 'nav.profile', path: '/profile', icon: User },
 ];
