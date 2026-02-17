@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Flame, Zap, TrendingUp, Crown, Star } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { SEO } from '@/components/SEO';
 import { useTranslation } from '@/i18n/LanguageContext';
@@ -77,7 +78,7 @@ const Leaderboard = () => {
                   transition={{ delay: i * 0.15, type: 'spring', stiffness: 200 }}
                   className="flex-1 max-w-[180px] group"
                 >
-                  <div className={`text-center mb-3 ${isFirst ? 'scale-105' : ''}`}>
+                  <Link to={`/profile/${entry.user.username}`} className={`block text-center mb-3 ${isFirst ? 'scale-105' : ''}`}>
                     <div className="relative inline-block mb-2">
                       {/* Glow behind avatar */}
                       {isFirst && <div className="absolute -inset-2 rounded-2xl bg-accent/20 blur-lg animate-pulse-glow" />}
@@ -94,13 +95,13 @@ const Leaderboard = () => {
                         </motion.div>
                       )}
                     </div>
-                    <p className="font-display font-bold text-foreground text-sm">{entry.user.displayName}</p>
+                    <p className="font-display font-bold text-foreground text-sm hover:text-primary transition-colors">{entry.user.displayName}</p>
                     <p className="text-[10px] text-muted-foreground">@{entry.user.username}</p>
                     <div className="flex items-center justify-center gap-1 text-xs mt-1">
                       <Zap className="w-3 h-3 text-accent" />
                       <span className="font-bold text-foreground">{entry.xp.toLocaleString()}</span>
                     </div>
-                  </div>
+                  </Link>
                   {/* Podium bar with hover glow */}
                   <div className="relative group/podium">
                     <div className="absolute -inset-1 rounded-t-xl bg-primary/0 group-hover/podium:bg-primary/10 blur-lg transition-all duration-500" />
@@ -130,40 +131,40 @@ const Leaderboard = () => {
               </div>
               {rest.map((entry, i) => {
                 const isCurrentUser = entry.user.id === 'user-1';
-                return (
-                  <motion.div
-                    key={entry.user.id}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 + i * 0.04 }}
-                    className={`grid grid-cols-12 gap-2 px-5 py-3.5 items-center text-sm border-b border-border/50 last:border-0 group/row ${
-                      isCurrentUser ? 'bg-primary/5 relative' : 'hover:bg-secondary/30'
-                    } transition-all duration-300`}
-                  >
-                    {isCurrentUser && <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-primary rounded-r" />}
-                    {/* Hover glow on row */}
-                    {!isCurrentUser && <div className="absolute inset-0 bg-primary/0 group-hover/row:bg-primary/[0.02] transition-colors duration-300 rounded-lg pointer-events-none" />}
-                    <div className="col-span-1 font-mono text-muted-foreground text-xs relative">{entry.rank}</div>
-                    <div className="col-span-5 flex items-center gap-2.5 relative">
-                      <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center text-xs font-bold text-foreground group-hover/row:bg-primary/10 transition-colors">
-                        {entry.user.displayName[0]}
+                  return (
+                  <Link to={`/profile/${entry.user.username}`} key={entry.user.id}>
+                    <motion.div
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.3 + i * 0.04 }}
+                      className={`grid grid-cols-12 gap-2 px-5 py-3.5 items-center text-sm border-b border-border/50 last:border-0 group/row cursor-pointer ${
+                        isCurrentUser ? 'bg-primary/5 relative' : 'hover:bg-secondary/30'
+                      } transition-all duration-300`}
+                    >
+                      {isCurrentUser && <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-primary rounded-r" />}
+                      {!isCurrentUser && <div className="absolute inset-0 bg-primary/0 group-hover/row:bg-primary/[0.02] transition-colors duration-300 rounded-lg pointer-events-none" />}
+                      <div className="col-span-1 font-mono text-muted-foreground text-xs relative">{entry.rank}</div>
+                      <div className="col-span-5 flex items-center gap-2.5 relative">
+                        <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center text-xs font-bold text-foreground group-hover/row:bg-primary/10 transition-colors">
+                          {entry.user.displayName[0]}
+                        </div>
+                        <div>
+                          <span className={`font-medium text-sm group-hover/row:text-primary transition-colors ${isCurrentUser ? 'text-primary' : 'text-foreground'}`}>{entry.user.displayName}</span>
+                          {isCurrentUser && <span className="text-[10px] text-primary ml-1.5">(you)</span>}
+                        </div>
                       </div>
-                      <div>
-                        <span className={`font-medium text-sm ${isCurrentUser ? 'text-primary' : 'text-foreground'}`}>{entry.user.displayName}</span>
-                        {isCurrentUser && <span className="text-[10px] text-primary ml-1.5">(you)</span>}
+                      <div className="col-span-2 text-right flex items-center justify-end gap-1 text-xs relative">
+                        <Zap className="w-3 h-3 text-accent" />
+                        <span className="font-semibold">{entry.xp.toLocaleString()}</span>
                       </div>
-                    </div>
-                    <div className="col-span-2 text-right flex items-center justify-end gap-1 text-xs relative">
-                      <Zap className="w-3 h-3 text-accent" />
-                      <span className="font-semibold">{entry.xp.toLocaleString()}</span>
-                    </div>
-                    <div className="col-span-2 text-right flex items-center justify-end gap-1 text-xs text-muted-foreground relative">
-                      <TrendingUp className="w-3 h-3 text-primary" /> {entry.level}
-                    </div>
-                    <div className="col-span-2 text-right flex items-center justify-end gap-1 text-xs text-muted-foreground relative">
-                      <Flame className="w-3 h-3 text-destructive" /> {entry.streak}
-                    </div>
-                  </motion.div>
+                      <div className="col-span-2 text-right flex items-center justify-end gap-1 text-xs text-muted-foreground relative">
+                        <TrendingUp className="w-3 h-3 text-primary" /> {entry.level}
+                      </div>
+                      <div className="col-span-2 text-right flex items-center justify-end gap-1 text-xs text-muted-foreground relative">
+                        <Flame className="w-3 h-3 text-destructive" /> {entry.streak}
+                      </div>
+                    </motion.div>
+                  </Link>
                 );
               })}
             </div>
