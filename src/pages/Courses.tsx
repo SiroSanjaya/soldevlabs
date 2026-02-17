@@ -6,8 +6,9 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { CourseCard } from '@/components/CourseCard';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useTranslation } from '@/i18n/LanguageContext';
-import { MOCK_COURSES, MOCK_LEARNING_PATHS } from '@/services/mock-data';
+import { useCourses, useLearningPaths } from '@/cms/useCMSContent';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const filters = ['all', 'beginner', 'intermediate', 'advanced'] as const;
 
@@ -15,9 +16,11 @@ const Courses = () => {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<string>('all');
+  const { data: courses = [], isLoading: coursesLoading } = useCourses();
+  const { data: learningPaths = [], isLoading: pathsLoading } = useLearningPaths();
 
   const filtered = useMemo(() => {
-    return MOCK_COURSES.filter(c => {
+    return courses.filter(c => {
       const matchesSearch = c.title.toLowerCase().includes(search.toLowerCase()) ||
         c.tags.some(tag => tag.toLowerCase().includes(search.toLowerCase()));
       const matchesFilter = filter === 'all' || c.difficulty === filter;
@@ -37,7 +40,9 @@ const Courses = () => {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-10">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">Learning Paths</h2>
           <div className="grid sm:grid-cols-3 gap-4">
-            {MOCK_LEARNING_PATHS.map((path, i) => (
+            {pathsLoading ? Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-16 rounded-xl" />
+            )) : learningPaths.map((path, i) => (
               <motion.div
                 key={path.id}
                 initial={{ opacity: 0, y: 10 }}
@@ -59,6 +64,7 @@ const Courses = () => {
               </motion.div>
             ))}
           </div>
+
         </motion.div>
 
         {/* Search & Filters */}
@@ -90,7 +96,13 @@ const Courses = () => {
         </div>
 
         {/* Course Grid */}
-        {filtered.length > 0 ? (
+        {coursesLoading ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-64 rounded-2xl" />
+            ))}
+          </div>
+        ) : filtered.length > 0 ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filtered.map((course, i) => (
               <motion.div

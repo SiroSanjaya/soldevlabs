@@ -1,17 +1,30 @@
-import { useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Clock, Users, BookOpen, CheckCircle2, Circle, Code, FileText, Zap, Star } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useTranslation } from '@/i18n/LanguageContext';
-import { MOCK_COURSES, MOCK_REVIEWS } from '@/services/mock-data';
+import { useCourseBySlug } from '@/cms/useCMSContent';
+import { MOCK_REVIEWS } from '@/services/mock-data';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const CourseDetail = () => {
   const { slug } = useParams();
   const { t } = useTranslation();
-  const course = useMemo(() => MOCK_COURSES.find(c => c.slug === slug), [slug]);
+  const { data: course, isLoading } = useCourseBySlug(slug);
+
+  if (isLoading) {
+    return (
+      <MainLayout>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="h-48 rounded-xl" />
+        </div>
+      </MainLayout>
+    );
+  }
 
   if (!course) {
     return (
