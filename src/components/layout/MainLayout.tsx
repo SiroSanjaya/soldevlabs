@@ -11,7 +11,7 @@ export function MainLayout({ children, hideFooter }: MainLayoutProps) {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-1 pt-16">{children}</main>
+      <main id="main-content" className="flex-1 pt-16" role="main">{children}</main>
       {!hideFooter && <Footer />}
     </div>
   );

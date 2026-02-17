@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Zap, Flame, Trophy, TrendingUp, BookOpen, Award, Clock, Compass, ArrowRight, Sparkles, Target } from 'lucide-react';
+import { DailyChallenges } from '@/components/gamification/DailyChallenges';
 import { Link } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { SEO } from '@/components/SEO';
@@ -301,6 +302,14 @@ const Dashboard = () => {
 
           {/* Sidebar */}
           <div className="space-y-5">
+            {/* Daily Challenges & Seasonal Event */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.38 }}
+            >
+              <DailyChallenges />
+            </motion.div>
             {/* Streak Calendar */}
             {streak && (
               <motion.div

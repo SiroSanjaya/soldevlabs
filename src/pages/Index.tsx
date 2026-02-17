@@ -26,12 +26,24 @@ const features = [
 ];
 
 const partnerLogos = [
-  { name: 'Solana Foundation', icon: '◎' },
-  { name: 'Superteam', icon: '⬡' },
-  { name: 'Metaplex', icon: '◆' },
-  { name: 'Helius', icon: '☀' },
-  { name: 'Dialect', icon: '◈' },
-  { name: 'Anchor', icon: '⚓' },
+  { name: 'Solana Foundation', icon: (
+    <svg viewBox="0 0 397 312" className="w-5 h-5" fill="currentColor"><path d="M64.6 237.9c2.4-2.4 5.7-3.8 9.2-3.8h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1l62.7-62.7z"/><path d="M64.6 3.8C67.1 1.4 70.4 0 73.8 0h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 3.8z"/><path d="M333.1 120.1c-2.4-2.4-5.7-3.8-9.2-3.8H6.5c-5.8 0-8.7 7-4.6 11.1l62.7 62.7c2.4 2.4 5.7 3.8 9.2 3.8h317.4c5.8 0 8.7-7 4.6-11.1l-62.7-62.7z"/></svg>
+  )},
+  { name: 'Superteam', icon: (
+    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+  )},
+  { name: 'Metaplex', icon: (
+    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor"><path d="M12 2l10 6v8l-10 6-10-6V8l10-6zm0 2.18L4 9.09v5.82L12 19.82l8-4.91V9.09L12 4.18z"/><path d="M12 8l4 2.5v5L12 18l-4-2.5v-5L12 8z"/></svg>
+  )},
+  { name: 'Helius', icon: (
+    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor"><circle cx="12" cy="12" r="5"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+  )},
+  { name: 'Dialect', icon: (
+    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z"/></svg>
+  )},
+  { name: 'Anchor', icon: (
+    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor" stroke="currentColor" strokeWidth="0.5"><path d="M12 2a3 3 0 00-3 3c0 1.3.84 2.4 2 2.82V11H9.5a.5.5 0 000 1H11v6.18A5.001 5.001 0 017 13H5a7 7 0 0014 0h-2a5.001 5.001 0 01-4 4.9V12h1.5a.5.5 0 000-1H13V7.82A3.001 3.001 0 0012 2zm0 2a1 1 0 110 2 1 1 0 010-2z"/></svg>
+  )},
 ];
 
 const Index = () => {
@@ -252,6 +264,7 @@ const Index = () => {
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.06 }}
                   className="flex items-center gap-2 text-muted-foreground/30 hover:text-muted-foreground transition-colors whitespace-nowrap"
+                  aria-label={partner.name}
                 >
                   <span className="text-lg">{partner.icon}</span>
                   <span className="text-sm font-medium">{partner.name}</span>
