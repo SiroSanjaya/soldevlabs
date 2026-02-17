@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Zap, Flame, Trophy, TrendingUp, BookOpen, Award, Clock, Compass, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { CourseCard } from '@/components/CourseCard';
+import { CourseCard } from '@/components/course/CourseCard';
 import { XPProgressBar } from '@/components/gamification/XPProgressBar';
 import { LevelBadge } from '@/components/gamification/LevelBadge';
 import { StreakCalendar } from '@/components/gamification/StreakCalendar';

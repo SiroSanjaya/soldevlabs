@@ -2,7 +2,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Code, Award, Flame, Users, BookOpen, Zap, Shield, Star, Mail, ChevronRight, Play } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { CourseCard } from '@/components/CourseCard';
+import { CourseCard } from '@/components/course/CourseCard';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { MOCK_COURSES, MOCK_TESTIMONIALS, MOCK_LEARNING_PATHS } from '@/services/mock-data';
