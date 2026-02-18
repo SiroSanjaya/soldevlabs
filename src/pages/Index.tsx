@@ -272,8 +272,8 @@ const Index = () => {
       <section className="border-y border-border/20 bg-card/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <div className="flex items-center gap-8 sm:gap-12 overflow-hidden">
-            <span className="text-[10px] text-muted-foreground/30 uppercase tracking-[0.25em] font-semibold whitespace-nowrap shrink-0">Ecosystem</span>
-            <div className="w-px h-4 bg-border/20 shrink-0" />
+            <span className="text-[10px] text-muted-foreground/70 uppercase tracking-[0.25em] font-semibold whitespace-nowrap shrink-0">Ecosystem</span>
+            <div className="w-px h-4 bg-border/40 shrink-0" />
             <div className="flex items-center gap-8 sm:gap-12 overflow-x-auto scrollbar-none">
               {partnerLogos.map((partner, i) => (
                 <motion.div
@@ -282,7 +282,7 @@ const Index = () => {
                   whileInView={{ opacity: 1 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.05 }}
-                  className="flex items-center gap-2 text-muted-foreground/25 hover:text-muted-foreground/60 transition-colors duration-300 whitespace-nowrap shrink-0"
+                  className="flex items-center gap-2 text-muted-foreground/60 hover:text-foreground transition-colors duration-300 whitespace-nowrap shrink-0"
                 >
                   <span className="text-lg">{partner.icon}</span>
                   <span className="text-xs font-medium">{partner.name}</span>
