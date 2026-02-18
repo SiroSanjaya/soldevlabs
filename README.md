@@ -123,15 +123,17 @@ npm run dev
 | 14 | **Password Reset** | `/reset-password` | Secure password reset flow via email link |
 | 15 | **Auth** | `/auth` | Sign in / Sign up with email, Google OAuth, wallet linking |
 
+| 16 | **Public Profile** | `/profile/:username` | Public user stats, skills, achievements, credential gallery |
+
 ### How to Access Admin Dashboard
 
-The Admin Dashboard is a protected route at `/admin`. To access it:
+The Admin Dashboard is a protected route at `/admin` with **role-based access control (RBAC)**:
 
-1. Sign in with an authenticated account
-2. Navigate to `/admin` directly in the URL bar
-3. The dashboard displays course management, user analytics, and enrollment trends
+1. User must have the `admin` role assigned in the `user_roles` table
+2. The `AdminRoute` component validates roles server-side via the `has_role()` security definer function
+3. Non-admin authenticated users are redirected to the homepage
 
-> **Note**: In production, you would add role-based access control (RBAC) to restrict admin access to authorized users only.
+> **Note**: Assign admin roles via the database: `INSERT INTO user_roles (user_id, role) VALUES ('<user-uuid>', 'admin');`
 
 ---
 
@@ -276,13 +278,15 @@ Custom events tracked: `lesson_completed`, `course_enrolled`, `challenge_passed`
 
 | Feature | Status | Description |
 |---------|--------|-------------|
-| 🛡️ **Admin Dashboard** | ✅ | Course management, user analytics, enrollment trends at `/admin` |
+| 🛡️ **Admin Dashboard** | ✅ | Course management, user analytics with RBAC (`AdminRoute` + `user_roles`) |
 | 🧪 **Frontend Tests** | ✅ | Vitest tests for mock data, services, i18n, and utilities |
-| 💬 **Community Forum** | ✅ | Discussion threads with voting, Q&A, categories, tags, search |
+| 💬 **Community Forum** | ✅ | Discussion threads with voting, replies, categories, new thread creation |
+| 👤 **Public Profiles** | ✅ | `/profile/:username` — stats, skills, achievements, credential gallery |
 | 🎯 **Onboarding Flow** | ✅ | Skill assessment quiz with personalized learning path |
 | 📱 **PWA Support** | ✅ | Installable, offline-capable with service worker |
 | 🔑 **Password Reset** | ✅ | Secure password reset flow via email |
-| 🤖 **AI Features** | ✅ | AI tutor chat, code review, smart recommendations |
+| 🤖 **AI Features** | ✅ | AI tutor chat, code review, smart recommendations (JWT-authenticated) |
+| 🔐 **Security Hardened** | ✅ | RBAC, JWT-validated edge functions, `public_profiles` view hides wallet addresses |
 
 ---
 

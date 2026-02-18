@@ -44,7 +44,7 @@ Solana Academy is a production-ready learning management system built for Solana
 ```
 src/
 ├── components/           # UI components (domain-based)
-│   ├── auth/             # Authentication (ProtectedRoute)
+│   ├── auth/             # Authentication (ProtectedRoute, AdminRoute)
 │   ├── course/           # Course-related (CourseCard)
 │   ├── editor/           # Code editor (CodeEditor)
 │   ├── gamification/     # XP, levels, streaks, achievements
@@ -74,11 +74,12 @@ Each page is a top-level route component wrapped in `MainLayout`:
 | `Lesson` | `/courses/:slug/lessons/:lessonId` | Split-pane lesson viewer |
 | `Dashboard` | `/dashboard` | User progress hub (protected) |
 | `Profile` | `/profile` | User profile + credentials (protected) |
-| `Leaderboard` | `/leaderboard` | XP rankings |
+| `Leaderboard` | `/leaderboard` | XP rankings (clickable → public profile) |
 | `Settings` | `/settings` | User preferences (protected) |
 | `Certificate` | `/certificates/:id` | Credential viewer + sharing |
-| `Community` | `/community` | Discussion forum with Q&A, voting, categories |
-| `AdminDashboard` | `/admin` | Course management, user analytics (protected) |
+| `Community` | `/community` | Discussion forum with threads, voting, replies |
+| `PublicProfile` | `/profile/:username` | Public user stats, skills, achievements, credentials |
+| `AdminDashboard` | `/admin` | Course management, user analytics (RBAC-protected) |
 | `Onboarding` | `/onboarding` | Skill assessment quiz + learning path recommendation |
 | `Auth` | `/auth` | Login/signup with email + Google OAuth |
 | `ResetPassword` | `/reset-password` | Secure password reset via email |
@@ -231,16 +232,30 @@ Receipt PDA:       [b"achievement_receipt", achievement_pda, learner]
 | `xp` | integer | Cached XP balance |
 | `level` | integer | Derived: floor(sqrt(xp/100)) |
 | `streak` | integer | Current streak days |
-| `wallet_address` | text | Connected Solana wallet |
+| `wallet_address` | text | Connected Solana wallet (**hidden from public view**) |
 | `wallet_connected` | boolean | Wallet link status |
 | `avatar_url` | text | Profile picture URL |
 | `twitter_username` | text | Social link |
 | `github_username` | text | Social link |
 | `profile_public` | boolean | Public visibility toggle |
 
-**RLS Policies**: Users can read/update own profile. Public profiles visible to all.
+**user_roles** — Role-based access control:
 
-**Triggers**:
+| Column | Type | Description |
+|--------|------|-------------|
+| `user_id` | UUID | References auth.users (CASCADE delete) |
+| `role` | app_role | Enum: `admin`, `moderator`, `user` |
+
+**public_profiles** — Secure view (excludes `wallet_address`):
+- Used for public profile pages to prevent wallet address harvesting
+- `SECURITY INVOKER` ensures RLS is respected
+
+**RLS Policies**:
+- profiles: Users can read/update own profile. Public profiles visible to all (via secure view)
+- user_roles: Users can read own roles. Admins can manage all roles via `has_role()` function
+
+**Security Definer Functions**:
+- `has_role(user_id, role)` — Checks user role without RLS recursion
 - `handle_new_user()` — Auto-creates profile on signup
 - `update_updated_at_column()` — Timestamp maintenance
 
@@ -295,8 +310,22 @@ const translations = {
 
 ## Security
 
+### Access Control
+- **RBAC**: `user_roles` table with `has_role()` security definer function
+- **AdminRoute**: Server-side role validation (not just client-side auth check)
+- **ProtectedRoute**: JWT-based auth check for authenticated-only pages
+
+### Data Protection
 - All database access gated by Row Level Security (RLS)
+- `public_profiles` view excludes `wallet_address` to prevent harvesting
 - Auth tokens managed by Supabase (JWT)
 - No private keys stored in frontend code
-- Edge functions use server-side secrets
+
+### Edge Function Security
+- AI assistant edge function validates JWT before processing
+- Server-side secrets (LOVABLE_API_KEY) never exposed to client
+- CORS headers configured for web app access
+
+### Wallet Security
 - Wallet signatures verified client-side via Solana Wallet Adapter
+- Wallet addresses stored privately, not exposed in public queries
