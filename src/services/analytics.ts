@@ -32,6 +32,38 @@ function initGA4() {
   (window as any).gtag = gtag;
 }
 
+// ── Sentry ──────────────────────────────────────────────────────
+
+const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN;
+
+function initSentry() {
+  if (!SENTRY_DSN) return;
+
+  // Dynamically load Sentry SDK
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://browser.sentry-cdn.com/8.0.0/bundle.tracing.min.js';
+  script.crossOrigin = 'anonymous';
+  script.onload = () => {
+    if ((window as any).Sentry) {
+      (window as any).Sentry.init({
+        dsn: SENTRY_DSN,
+        integrations: [
+          (window as any).Sentry.browserTracingIntegration(),
+        ],
+        tracesSampleRate: 0.2,
+        environment: import.meta.env.DEV ? 'development' : 'production',
+        beforeSend(event: any) {
+          // Scrub sensitive data
+          if (event.request?.cookies) delete event.request.cookies;
+          return event;
+        },
+      });
+    }
+  };
+  document.head.appendChild(script);
+}
+
 // ── Custom Events ───────────────────────────────────────────────
 
 type AnalyticsEvent =
@@ -57,11 +89,11 @@ class Analytics {
     this.initialized = true;
 
     initGA4();
+    initSentry();
 
     // PostHog init (if configured)
     const posthogKey = import.meta.env.VITE_POSTHOG_KEY;
     if (posthogKey && typeof window !== 'undefined') {
-      // Dynamically load PostHog if available
       const script = document.createElement('script');
       script.async = true;
       script.src = `https://us-assets.i.posthog.com/static/array.js`;
@@ -79,6 +111,7 @@ class Analytics {
 
     console.log('[Analytics] Initialized', {
       ga4: !!GA4_ID,
+      sentry: !!SENTRY_DSN,
       posthog: !!posthogKey,
     });
   }
@@ -118,6 +151,23 @@ class Analytics {
     // PostHog
     if ((window as any).posthog) {
       (window as any).posthog.identify(userId, traits);
+    }
+
+    // Sentry
+    if ((window as any).Sentry) {
+      (window as any).Sentry.setUser({ id: userId, ...traits });
+    }
+  }
+
+  /**
+   * Report an error to Sentry (and console in dev).
+   */
+  captureError(error: Error, context?: Record<string, any>) {
+    if ((window as any).Sentry) {
+      (window as any).Sentry.captureException(error, { extra: context });
+    }
+    if (import.meta.env.DEV) {
+      console.error('[Analytics] Error captured:', error, context);
     }
   }
 }
