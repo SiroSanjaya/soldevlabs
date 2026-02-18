@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Search, ArrowRight, BookOpen, Sparkles } from 'lucide-react';
+import { Search, ArrowRight, BookOpen, Sparkles, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { SEO } from '@/components/SEO';
@@ -29,11 +29,14 @@ const Courses = () => {
     });
   }, [courses, search, filter]);
 
+  const featuredCourse = filtered[0];
+  const restCourses = filtered.slice(1);
+
   return (
     <MainLayout>
       <SEO title="Course Catalog" description="Browse interactive Solana development courses. Filter by difficulty, topic, and duration. Start learning today." path="/courses" />
 
-      {/* Hero header with mesh gradient */}
+      {/* Hero header */}
       <div className="relative overflow-hidden">
         {/* Animated orbs */}
         <div className="absolute inset-0 pointer-events-none">
@@ -127,25 +130,44 @@ const Courses = () => {
           </div>
         </motion.div>
 
-        {/* Course Grid */}
+        {/* Course Grid — editorial layout with featured */}
         {coursesLoading ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-64 rounded-2xl" />
-            ))}
+          <div className="space-y-6">
+            <Skeleton className="h-56 rounded-2xl" />
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} className="h-64 rounded-2xl" />
+              ))}
+            </div>
           </div>
         ) : filtered.length > 0 ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filtered.map((course, i) => (
-              <motion.div
-                key={course.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
-              >
-                <CourseCard course={course} />
+          <div className="space-y-8">
+            {/* Featured course — large card */}
+            {featuredCourse && (
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+                <div className="flex items-center gap-2 mb-3">
+                  <TrendingUp className="w-3.5 h-3.5 text-accent" />
+                  <span className="text-xs font-semibold text-accent uppercase tracking-[0.15em]">Featured</span>
+                </div>
+                <CourseCard course={featuredCourse} featured />
               </motion.div>
-            ))}
+            )}
+
+            {/* Rest of courses */}
+            {restCourses.length > 0 && (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {restCourses.map((course, i) => (
+                  <motion.div
+                    key={course.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                  >
+                    <CourseCard course={course} />
+                  </motion.div>
+                ))}
+              </div>
+            )}
           </div>
         ) : (
           <EmptyState type="search" message="No courses found matching your criteria. Try adjusting your search or filters." />
