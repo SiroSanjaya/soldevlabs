@@ -9,9 +9,9 @@ interface MainLayoutProps {
 
 export function MainLayout({ children, hideFooter }: MainLayoutProps) {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col overflow-x-hidden">
       <Navbar />
-      <main id="main-content" className="flex-1 pt-16" role="main">{children}</main>
+      <main id="main-content" className="flex-1 pt-14 sm:pt-16" role="main">{children}</main>
       {!hideFooter && <Footer />}
     </div>
   );
