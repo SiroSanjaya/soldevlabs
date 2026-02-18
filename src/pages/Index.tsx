@@ -351,30 +351,168 @@ const Index = () => {
             <p className="text-muted-foreground text-sm leading-relaxed">Everything you need to go from zero to deploying production Solana programs.</p>
           </motion.div>
 
-          <div className="grid sm:grid-cols-3 gap-3 sm:gap-4 auto-rows-[180px] sm:auto-rows-[200px]">
-            {features.map((feature, i) => (
-              <motion.div
-                key={feature.key}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
-                className={`relative group ${feature.span}`}
-              >
-                <div className="relative p-6 sm:p-7 rounded-2xl bg-card/80 border border-border/30 h-full transition-all duration-500 group-hover:border-primary/20 overflow-hidden flex flex-col justify-between">
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.03] via-transparent to-accent/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-primary/[0.04] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  
-                  <div className="relative">
-                    <div className={`w-10 h-10 rounded-xl ${feature.accent} border flex items-center justify-center mb-4 transition-all group-hover:scale-110 group-hover:shadow-lg`}>
-                      <feature.icon className={`w-5 h-5 ${feature.color}`} />
-                    </div>
-                    <h3 className="relative font-display font-semibold text-foreground mb-2 text-sm">{t(feature.key)}</h3>
+          <div className="grid sm:grid-cols-3 gap-3 sm:gap-4">
+            {/* Interactive Coding — Large card with mini code preview */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="relative group sm:col-span-2 sm:row-span-2"
+            >
+              <div className="relative p-6 sm:p-7 rounded-2xl bg-card/80 border border-border/30 h-full transition-all duration-500 group-hover:border-primary/20 overflow-hidden flex flex-col">
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.03] via-transparent to-accent/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+                
+                <div className="relative mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-4 transition-all group-hover:scale-110 group-hover:shadow-lg">
+                    <Terminal className="w-5 h-5 text-primary" />
                   </div>
-                  <p className="relative text-xs text-muted-foreground leading-relaxed">{t(feature.descKey)}</p>
+                  <h3 className="font-display font-semibold text-foreground mb-1.5 text-sm">{t('features.interactive')}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed max-w-sm">{t('features.interactive_desc')}</p>
                 </div>
-              </motion.div>
-            ))}
+
+                {/* Mini code editor preview */}
+                <div className="relative mt-auto rounded-xl overflow-hidden border border-border/30 bg-background/60">
+                  <div className="flex items-center gap-1.5 px-3 py-2 border-b border-border/30 bg-secondary/20">
+                    <div className="flex gap-1">
+                      <div className="w-2 h-2 rounded-full bg-destructive/40" />
+                      <div className="w-2 h-2 rounded-full bg-accent/25" />
+                      <div className="w-2 h-2 rounded-full bg-accent/40" />
+                    </div>
+                    <span className="text-[9px] font-mono text-muted-foreground/50 ml-2">transfer.rs</span>
+                  </div>
+                  <pre className="px-3 py-3 text-[11px] font-mono leading-[1.7] overflow-hidden">
+                    <code>
+                      <span className="text-muted-foreground/25 select-none mr-2">1</span><span className="text-primary">pub fn</span> <span className="text-foreground">transfer</span>(ctx: <span className="text-accent">Context</span>&lt;Transfer&gt;,{'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-2">2</span>{'  '}amount: <span className="text-accent">u64</span>) -&gt; <span className="text-primary">Result</span>&lt;()&gt; {'{\n'}
+                      <span className="text-muted-foreground/25 select-none mr-2">3</span>{'  '}<span className="text-primary">let</span> from = &amp;ctx.accounts.from;{'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-2">4</span>{'  '}<span className="text-primary">let</span> to = &amp;ctx.accounts.to;{'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-2">5</span>{'  '}token::transfer(ctx.accounts{'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-2">6</span>{'    '}.into_transfer_ctx(), amount)?;{'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-2">7</span>{'  '}Ok(())  {'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-2">8</span>{'}'}
+                    </code>
+                  </pre>
+                  <div className="px-3 py-2 border-t border-border/30 bg-secondary/10 flex items-center justify-between">
+                    <span className="text-[9px] font-mono text-accent flex items-center gap-1"><CheckCircle className="w-3 h-3" /> 3/3 tests passed</span>
+                    <span className="text-[9px] font-mono text-primary font-bold flex items-center gap-1"><Sparkles className="w-3 h-3" /> +75 XP</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* On-Chain Credentials */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.08 }}
+              className="relative group"
+            >
+              <div className="relative p-6 sm:p-7 rounded-2xl bg-card/80 border border-border/30 h-full transition-all duration-500 group-hover:border-accent/20 overflow-hidden flex flex-col">
+                <div className="absolute inset-0 bg-gradient-to-br from-accent/[0.03] via-transparent to-primary/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+                
+                <div className="relative mb-3">
+                  <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mb-4 transition-all group-hover:scale-110">
+                    <Award className="w-5 h-5 text-accent" />
+                  </div>
+                  <h3 className="font-display font-semibold text-foreground mb-1.5 text-sm">{t('features.credentials')}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{t('features.credentials_desc')}</p>
+                </div>
+
+                {/* Mini credential card */}
+                <div className="relative mt-auto p-3 rounded-lg border border-accent/15 bg-accent/[0.03]">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-solana-gradient flex items-center justify-center shrink-0">
+                      <GraduationCap className="w-4 h-4 text-background" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-bold text-foreground truncate">Anchor Developer</p>
+                      <p className="text-[9px] text-accent font-mono">Soulbound NFT</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Gamified Learning */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.16 }}
+              className="relative group"
+            >
+              <div className="relative p-6 sm:p-7 rounded-2xl bg-card/80 border border-border/30 h-full transition-all duration-500 group-hover:border-destructive/20 overflow-hidden flex flex-col">
+                <div className="absolute inset-0 bg-gradient-to-br from-destructive/[0.03] via-transparent to-primary/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+                
+                <div className="relative mb-3">
+                  <div className="w-10 h-10 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-center mb-4 transition-all group-hover:scale-110">
+                    <Flame className="w-5 h-5 text-destructive" />
+                  </div>
+                  <h3 className="font-display font-semibold text-foreground mb-1.5 text-sm">{t('features.gamification')}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{t('features.gamification_desc')}</p>
+                </div>
+
+                {/* Mini gamification preview */}
+                <div className="relative mt-auto space-y-2">
+                  <div className="flex items-center justify-between text-[10px]">
+                    <span className="text-muted-foreground">Level 12</span>
+                    <span className="text-primary font-bold">2,450 / 3,000 XP</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
+                    <motion.div 
+                      initial={{ width: 0 }}
+                      whileInView={{ width: '82%' }}
+                      viewport={{ once: true }}
+                      transition={{ delay: 0.5, duration: 1.2, ease: 'easeOut' }}
+                      className="h-full rounded-full bg-solana-gradient"
+                    />
+                  </div>
+                  <div className="flex gap-1.5 mt-1">
+                    {['🔥', '⚡', '🏆', '💎'].map((emoji, j) => (
+                      <div key={j} className="w-6 h-6 rounded bg-secondary/60 flex items-center justify-center text-[10px]">{emoji}</div>
+                    ))}
+                    <div className="w-6 h-6 rounded bg-secondary/30 flex items-center justify-center text-[8px] text-muted-foreground/40">+8</div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Community Driven — Wide card */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.24 }}
+              className="relative group sm:col-span-3"
+            >
+              <div className="relative p-6 sm:p-7 rounded-2xl bg-card/80 border border-border/30 h-full transition-all duration-500 group-hover:border-accent/20 overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-r from-accent/[0.03] via-transparent to-primary/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+                
+                <div className="relative flex flex-col sm:flex-row sm:items-center gap-5">
+                  <div className="shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mb-3 sm:mb-0 transition-all group-hover:scale-110">
+                      <Users className="w-5 h-5 text-accent" />
+                    </div>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-display font-semibold text-foreground mb-1.5 text-sm">{t('features.community')}</h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed max-w-lg">{t('features.community_desc')}</p>
+                  </div>
+                  {/* Community avatars */}
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex -space-x-2">
+                      {['A', 'M', 'K', 'S', 'R'].map((letter, j) => (
+                        <div key={j} className="w-7 h-7 rounded-full bg-solana-gradient flex items-center justify-center text-background text-[9px] font-bold border-2 border-card">
+                          {letter}
+                        </div>
+                      ))}
+                    </div>
+                    <span className="text-[10px] text-muted-foreground">+5K devs</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
