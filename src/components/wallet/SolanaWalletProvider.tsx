@@ -1,13 +1,26 @@
-import { type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
+import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react';
+import { PhantomWalletAdapter, SolflareWalletAdapter } from '@solana/wallet-adapter-wallets';
+import { clusterApiUrl } from '@solana/web3.js';
 
-// Solana wallet provider disabled to prevent duplicate React instance errors.
-// The @solana/wallet-adapter-react package bundles its own React copy which
-// conflicts with the project's React, causing "Cannot read properties of null 
-// (reading 'useEffect')" errors.
-// 
-// To re-enable: dynamically import the wallet adapter packages only on pages
-// that need wallet functionality.
+const SOLANA_NETWORK = 'devnet';
 
 export function SolanaWalletProvider({ children }: { children: ReactNode }) {
-  return <>{children}</>;
+  const endpoint = useMemo(() => clusterApiUrl(SOLANA_NETWORK), []);
+
+  const wallets = useMemo(
+    () => [
+      new PhantomWalletAdapter(),
+      new SolflareWalletAdapter(),
+    ],
+    []
+  );
+
+  return (
+    <ConnectionProvider endpoint={endpoint}>
+      <WalletProvider wallets={wallets} autoConnect>
+        {children}
+      </WalletProvider>
+    </ConnectionProvider>
+  );
 }
