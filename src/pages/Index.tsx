@@ -108,7 +108,7 @@ const Index = () => {
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.7, delay: 0.1 }}
-              className="font-display text-5xl sm:text-6xl lg:text-[4.5rem] font-bold tracking-tight leading-[1.05] mb-6"
+              className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] font-bold tracking-tight leading-[1.05] mb-6"
             >
               <span className="text-foreground">Master Solana.</span>
               <br />
@@ -148,14 +148,14 @@ const Index = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.5 }}
-              className="flex gap-8 mt-12 pt-8 border-t border-border/40"
+              className="flex flex-wrap gap-6 sm:gap-8 mt-12 pt-8 border-t border-border/40"
             >
               {stats.map((stat) => (
-                <div key={stat.key}>
-                  <div className="text-2xl font-display font-bold text-foreground">
+                <div key={stat.key} className="min-w-[70px]">
+                  <div className="text-xl sm:text-2xl font-display font-bold text-foreground">
                     <AnimatedCounter value={stat.value} suffix={stat.suffix} format={stat.format || 'number'} duration={2} />
                   </div>
-                  <div className="text-xs text-muted-foreground mt-0.5">{t(stat.key)}</div>
+                  <div className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">{t(stat.key)}</div>
                 </div>
               ))}
             </motion.div>
