@@ -73,7 +73,60 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_profiles: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          display_name: string | null
+          github_username: string | null
+          id: string | null
+          joined_at: string | null
+          level: number | null
+          profile_public: boolean | null
+          streak: number | null
+          twitter_username: string | null
+          updated_at: string | null
+          user_id: string | null
+          username: string | null
+          wallet_connected: boolean | null
+          xp: number | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          display_name?: string | null
+          github_username?: string | null
+          id?: string | null
+          joined_at?: string | null
+          level?: number | null
+          profile_public?: boolean | null
+          streak?: number | null
+          twitter_username?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          username?: string | null
+          wallet_connected?: boolean | null
+          xp?: number | null
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          display_name?: string | null
+          github_username?: string | null
+          id?: string | null
+          joined_at?: string | null
+          level?: number | null
+          profile_public?: boolean | null
+          streak?: number | null
+          twitter_username?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          username?: string | null
+          wallet_connected?: boolean | null
+          xp?: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
