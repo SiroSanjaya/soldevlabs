@@ -362,16 +362,18 @@ const Index = () => {
               <div className="relative p-6 sm:p-7 rounded-2xl bg-card/80 border border-border/30 h-full transition-all duration-500 group-hover:border-primary/20 overflow-hidden flex flex-col">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.03] via-transparent to-accent/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
                 
-                <div className="relative mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-4 transition-all group-hover:scale-110 group-hover:shadow-lg">
+                <div className="relative flex items-start gap-4 mb-5">
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 transition-all group-hover:scale-110 group-hover:shadow-lg">
                     <Terminal className="w-5 h-5 text-primary" />
                   </div>
-                  <h3 className="font-display font-semibold text-foreground mb-1.5 text-sm">{t('features.interactive')}</h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed max-w-sm">{t('features.interactive_desc')}</p>
+                  <div>
+                    <h3 className="font-display font-semibold text-foreground mb-1 text-sm">{t('features.interactive')}</h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{t('features.interactive_desc')}</p>
+                  </div>
                 </div>
 
-                {/* Mini code editor preview */}
-                <div className="relative mt-auto rounded-xl overflow-hidden border border-border/30 bg-background/60">
+                {/* Mini code editor preview — fills remaining space */}
+                <div className="relative flex-1 rounded-xl overflow-hidden border border-border/30 bg-background/60 flex flex-col">
                   <div className="flex items-center gap-1.5 px-3 py-2 border-b border-border/30 bg-secondary/20">
                     <div className="flex gap-1">
                       <div className="w-2 h-2 rounded-full bg-destructive/40" />
@@ -379,17 +381,24 @@ const Index = () => {
                       <div className="w-2 h-2 rounded-full bg-accent/40" />
                     </div>
                     <span className="text-[9px] font-mono text-muted-foreground/50 ml-2">transfer.rs</span>
+                    <span className="text-[9px] font-mono text-muted-foreground/30 ml-1">|</span>
+                    <span className="text-[9px] font-mono text-muted-foreground/30 ml-1">test.ts</span>
                   </div>
-                  <pre className="px-3 py-3 text-[11px] font-mono leading-[1.7] overflow-hidden">
+                  <pre className="px-3 py-3 text-[11px] font-mono leading-[1.7] overflow-hidden flex-1">
                     <code>
-                      <span className="text-muted-foreground/25 select-none mr-2">1</span><span className="text-primary">pub fn</span> <span className="text-foreground">transfer</span>(ctx: <span className="text-accent">Context</span>&lt;Transfer&gt;,{'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-2">2</span>{'  '}amount: <span className="text-accent">u64</span>) -&gt; <span className="text-primary">Result</span>&lt;()&gt; {'{\n'}
-                      <span className="text-muted-foreground/25 select-none mr-2">3</span>{'  '}<span className="text-primary">let</span> from = &amp;ctx.accounts.from;{'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-2">4</span>{'  '}<span className="text-primary">let</span> to = &amp;ctx.accounts.to;{'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-2">5</span>{'  '}token::transfer(ctx.accounts{'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-2">6</span>{'    '}.into_transfer_ctx(), amount)?;{'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-2">7</span>{'  '}Ok(())  {'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-2">8</span>{'}'}
+                      <span className="text-muted-foreground/25 select-none mr-2">1</span><span className="text-primary">use</span> <span className="text-accent">anchor_lang</span>::prelude::*;{'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-2">2</span>{'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-2">3</span><span className="text-primary">pub fn</span> <span className="text-foreground">transfer</span>(ctx: <span className="text-accent">Context</span>&lt;Transfer&gt;,{'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-2">4</span>{'  '}amount: <span className="text-accent">u64</span>) -&gt; <span className="text-primary">Result</span>&lt;()&gt; {'{\n'}
+                      <span className="text-muted-foreground/25 select-none mr-2">5</span>{'  '}<span className="text-primary">require!</span>(amount &gt; <span className="text-accent">0</span>, <span className="text-destructive">ErrorCode</span>::InvalidAmount);{'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-2">6</span>{'  '}<span className="text-primary">let</span> from = &amp;ctx.accounts.from;{'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-2">7</span>{'  '}<span className="text-primary">let</span> to = &amp;ctx.accounts.to;{'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-2">8</span>{'  '}token::transfer({'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-2">9</span>{'    '}ctx.accounts.into_transfer_ctx(),{'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-3">10</span>{'    '}amount{'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-3">11</span>{'  '})?;{'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-3">12</span>{'  '}Ok(())  {'\n'}
+                      <span className="text-muted-foreground/25 select-none mr-3">13</span>{'}'}
                     </code>
                   </pre>
                   <div className="px-3 py-2 border-t border-border/30 bg-secondary/10 flex items-center justify-between">
