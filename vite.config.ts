@@ -22,5 +22,9 @@ export default defineConfig(({ mode }) => ({
   optimizeDeps: {
     include: ["react", "react-dom", "react/jsx-runtime", "@tanstack/react-query"],
     force: true,
+    esbuildOptions: {
+      target: "esnext",
+    },
   },
+  cacheDir: "node_modules/.vite_clean",
 }));
