@@ -351,59 +351,114 @@ const Index = () => {
             <p className="text-muted-foreground text-sm leading-relaxed">Everything you need to go from zero to deploying production Solana programs.</p>
           </motion.div>
 
-          <div className="grid sm:grid-cols-3 gap-3 sm:gap-4">
-            {/* Interactive Coding — Large card with mini code preview */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {/* Interactive Coding — Large card */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="relative group sm:col-span-2 sm:row-span-2"
+              className="relative group lg:col-span-2"
             >
-              <div className="relative p-6 sm:p-7 rounded-2xl bg-card/80 border border-border/30 h-full transition-all duration-500 group-hover:border-primary/20 overflow-hidden flex flex-col">
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.03] via-transparent to-accent/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+              <div className="relative rounded-2xl bg-card/80 border border-border/30 overflow-hidden transition-all duration-500 group-hover:border-primary/30 group-hover:shadow-xl group-hover:shadow-primary/5">
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.04] via-transparent to-accent/[0.03] opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
                 
-                <div className="relative flex items-start gap-4 mb-5">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 transition-all group-hover:scale-110 group-hover:shadow-lg">
-                    <Terminal className="w-5 h-5 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="font-display font-semibold text-foreground mb-1 text-sm">{t('features.interactive')}</h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{t('features.interactive_desc')}</p>
+                {/* Header */}
+                <div className="relative p-5 pb-0">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center transition-all group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-primary/20">
+                        <Terminal className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="font-display font-semibold text-foreground text-sm">{t('features.interactive')}</h3>
+                        <p className="text-[11px] text-muted-foreground">{t('features.interactive_desc')}</p>
+                      </div>
+                    </div>
+                    <div className="hidden sm:flex items-center gap-2">
+                      <span className="px-2.5 py-1 rounded-md bg-accent/10 border border-accent/20 text-accent text-[10px] font-mono font-bold flex items-center gap-1">
+                        <Play className="w-3 h-3" /> Run
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                {/* Mini code editor preview — fills remaining space */}
-                <div className="relative flex-1 rounded-xl overflow-hidden border border-border/30 bg-background/60 flex flex-col">
-                  <div className="flex items-center gap-1.5 px-3 py-2 border-b border-border/30 bg-secondary/20">
-                    <div className="flex gap-1">
-                      <div className="w-2 h-2 rounded-full bg-destructive/40" />
-                      <div className="w-2 h-2 rounded-full bg-accent/25" />
-                      <div className="w-2 h-2 rounded-full bg-accent/40" />
+                {/* Code editor mock */}
+                <div className="relative mx-5 mb-5 rounded-xl overflow-hidden border border-border/40 bg-[hsl(228,20%,5%)]">
+                  {/* Editor tabs */}
+                  <div className="flex items-center px-3 py-2 border-b border-border/30 bg-[hsl(228,18%,8%)]">
+                    <div className="flex gap-1.5 mr-4">
+                      <div className="w-2.5 h-2.5 rounded-full bg-destructive/50" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-accent/30" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-accent/50" />
                     </div>
-                    <span className="text-[9px] font-mono text-muted-foreground/50 ml-2">transfer.rs</span>
-                    <span className="text-[9px] font-mono text-muted-foreground/30 ml-1">|</span>
-                    <span className="text-[9px] font-mono text-muted-foreground/30 ml-1">test.ts</span>
+                    <div className="flex gap-0.5">
+                      <div className="px-3 py-1 rounded-t-md bg-[hsl(228,20%,5%)] text-[10px] text-foreground/80 font-mono border-t border-x border-primary/20">transfer.rs</div>
+                      <div className="px-3 py-1 text-[10px] text-muted-foreground/40 font-mono">test.ts</div>
+                      <div className="px-3 py-1 text-[10px] text-muted-foreground/30 font-mono">Cargo.toml</div>
+                    </div>
                   </div>
-                  <pre className="px-3 py-3 text-[11px] font-mono leading-[1.7] overflow-hidden flex-1">
-                    <code>
-                      <span className="text-muted-foreground/25 select-none mr-2">1</span><span className="text-primary">use</span> <span className="text-accent">anchor_lang</span>::prelude::*;{'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-2">2</span>{'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-2">3</span><span className="text-primary">pub fn</span> <span className="text-foreground">transfer</span>(ctx: <span className="text-accent">Context</span>&lt;Transfer&gt;,{'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-2">4</span>{'  '}amount: <span className="text-accent">u64</span>) -&gt; <span className="text-primary">Result</span>&lt;()&gt; {'{\n'}
-                      <span className="text-muted-foreground/25 select-none mr-2">5</span>{'  '}<span className="text-primary">require!</span>(amount &gt; <span className="text-accent">0</span>, <span className="text-destructive">ErrorCode</span>::InvalidAmount);{'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-2">6</span>{'  '}<span className="text-primary">let</span> from = &amp;ctx.accounts.from;{'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-2">7</span>{'  '}<span className="text-primary">let</span> to = &amp;ctx.accounts.to;{'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-2">8</span>{'  '}token::transfer({'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-2">9</span>{'    '}ctx.accounts.into_transfer_ctx(),{'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-3">10</span>{'    '}amount{'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-3">11</span>{'  '})?;{'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-3">12</span>{'  '}Ok(())  {'\n'}
-                      <span className="text-muted-foreground/25 select-none mr-3">13</span>{'}'}
-                    </code>
-                  </pre>
-                  <div className="px-3 py-2 border-t border-border/30 bg-secondary/10 flex items-center justify-between">
-                    <span className="text-[9px] font-mono text-accent flex items-center gap-1"><CheckCircle className="w-3 h-3" /> 3/3 tests passed</span>
-                    <span className="text-[9px] font-mono text-primary font-bold flex items-center gap-1"><Sparkles className="w-3 h-3" /> +75 XP</span>
+
+                  {/* Code with sidebar */}
+                  <div className="flex">
+                    {/* Line numbers gutter */}
+                    <div className="px-3 py-3 text-right select-none border-r border-border/20 bg-[hsl(228,18%,6%)]">
+                      {Array.from({length: 15}, (_, i) => (
+                        <div key={i} className={`text-[11px] font-mono leading-[1.65] ${i === 4 ? 'text-muted-foreground/60' : 'text-muted-foreground/20'}`}>{i + 1}</div>
+                      ))}
+                    </div>
+                    
+                    {/* Code content */}
+                    <div className="flex-1 py-3 px-4 overflow-hidden">
+                      <pre className="text-[11px] font-mono leading-[1.65]">
+                        <code>
+                          <span className="text-primary">use</span> <span className="text-accent">anchor_lang</span>::prelude::*;{'\n'}
+                          {'\n'}
+                          <span className="text-muted-foreground/40">#[program]</span>{'\n'}
+                          <span className="text-primary">pub mod</span> <span className="text-accent">sol_transfer</span> {'{\n'}
+                          {'  '}<span className="text-primary">pub fn</span> <span className="text-foreground">transfer</span>({'\n'}
+                          {'    '}ctx: <span className="text-accent">Context</span>&lt;Transfer&gt;,{'\n'}
+                          {'    '}amount: <span className="text-accent">u64</span>{'\n'}
+                          {'  '}) -&gt; <span className="text-primary">Result</span>&lt;()&gt; {'{\n'}
+                          {'    '}<span className="text-primary">require!</span>(amount &gt; <span className="text-accent">0</span>, <span className="text-destructive">Err</span>::Zero);{'\n'}
+                          {'    '}anchor_lang::system_program{'\n'}
+                          {'      '}::transfer(ctx.accounts{'\n'}
+                          {'        '}.into_ctx(), amount)?;{'\n'}
+                          {'    '}<span className="text-primary">msg!</span>(<span className="text-accent/70">"Sent {} lamports"</span>, amount);{'\n'}
+                          {'    '}Ok(())  {'\n'}
+                          {'  }'}{'\n'}
+                          {'}'}
+                        </code>
+                      </pre>
+                      {/* Blinking cursor */}
+                      <motion.span
+                        animate={{ opacity: [1, 0] }}
+                        transition={{ duration: 0.8, repeat: Infinity, repeatType: 'reverse' }}
+                        className="inline-block w-[2px] h-[14px] bg-accent ml-0.5 -mb-0.5"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Terminal output bar */}
+                  <div className="border-t border-border/30 bg-[hsl(228,18%,7%)]">
+                    <div className="px-3 py-1.5 border-b border-border/20 flex items-center gap-2">
+                      <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-wider">Terminal</span>
+                    </div>
+                    <div className="px-3 py-2 text-[10px] font-mono space-y-1">
+                      <div className="text-muted-foreground/50">$ anchor test</div>
+                      <div className="text-accent flex items-center gap-1.5">
+                        <CheckCircle className="w-3 h-3" /> <span>test_transfer ... <span className="font-bold">ok</span></span>
+                      </div>
+                      <div className="text-accent flex items-center gap-1.5">
+                        <CheckCircle className="w-3 h-3" /> <span>test_zero_amount ... <span className="font-bold">ok</span></span>
+                      </div>
+                      <div className="text-accent flex items-center gap-1.5">
+                        <CheckCircle className="w-3 h-3" /> <span>test_insufficient ... <span className="font-bold">ok</span></span>
+                      </div>
+                      <div className="flex items-center justify-between pt-1">
+                        <span className="text-accent font-bold">3 passed · 0 failed</span>
+                        <span className="text-primary font-bold flex items-center gap-1"><Sparkles className="w-3 h-3" /> +75 XP earned!</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -417,26 +472,40 @@ const Index = () => {
               transition={{ delay: 0.08 }}
               className="relative group"
             >
-              <div className="relative p-6 sm:p-7 rounded-2xl bg-card/80 border border-border/30 h-full transition-all duration-500 group-hover:border-accent/20 overflow-hidden flex flex-col">
-                <div className="absolute inset-0 bg-gradient-to-br from-accent/[0.03] via-transparent to-primary/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+              <div className="relative p-6 rounded-2xl bg-card/80 border border-border/30 h-full transition-all duration-500 group-hover:border-accent/30 group-hover:shadow-xl group-hover:shadow-accent/5 overflow-hidden flex flex-col">
+                <div className="absolute inset-0 bg-gradient-to-br from-accent/[0.04] via-transparent to-primary/[0.03] opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
                 
-                <div className="relative mb-3">
-                  <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mb-4 transition-all group-hover:scale-110">
+                <div className="relative mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mb-4 transition-all group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-accent/20">
                     <Award className="w-5 h-5 text-accent" />
                   </div>
                   <h3 className="font-display font-semibold text-foreground mb-1.5 text-sm">{t('features.credentials')}</h3>
                   <p className="text-xs text-muted-foreground leading-relaxed">{t('features.credentials_desc')}</p>
                 </div>
 
-                {/* Mini credential card */}
-                <div className="relative mt-auto p-3 rounded-lg border border-accent/15 bg-accent/[0.03]">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-solana-gradient flex items-center justify-center shrink-0">
-                      <GraduationCap className="w-4 h-4 text-background" />
+                {/* Stacked credential cards */}
+                <div className="relative mt-auto space-y-2">
+                  {/* Background card */}
+                  <div className="absolute -top-1 left-2 right-2 h-full rounded-lg border border-accent/10 bg-accent/[0.02] -z-10" />
+                  
+                  <div className="p-3 rounded-lg border border-accent/20 bg-gradient-to-br from-accent/[0.06] to-primary/[0.04]">
+                    <div className="flex items-center gap-3 mb-2.5">
+                      <div className="w-9 h-9 rounded-lg bg-solana-gradient flex items-center justify-center shrink-0 shadow-lg shadow-primary/20">
+                        <GraduationCap className="w-4.5 h-4.5 text-background" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[11px] font-bold text-foreground truncate">Anchor Developer</p>
+                        <p className="text-[9px] text-accent font-mono">Soulbound NFT · Verified</p>
+                      </div>
+                      <CheckCircle className="w-4 h-4 text-accent shrink-0" />
                     </div>
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-bold text-foreground truncate">Anchor Developer</p>
-                      <p className="text-[9px] text-accent font-mono">Soulbound NFT</p>
+                    <div className="flex items-center gap-2 pt-2 border-t border-accent/10">
+                      <div className="flex gap-1">
+                        {[...Array(5)].map((_, j) => (
+                          <Star key={j} className="w-3 h-3 text-accent fill-accent" />
+                        ))}
+                      </div>
+                      <span className="text-[9px] text-muted-foreground ml-auto font-mono">Level 5</span>
                     </div>
                   </div>
                 </div>
@@ -448,40 +517,71 @@ const Index = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.16 }}
+              transition={{ delay: 0.12 }}
               className="relative group"
             >
-              <div className="relative p-6 sm:p-7 rounded-2xl bg-card/80 border border-border/30 h-full transition-all duration-500 group-hover:border-destructive/20 overflow-hidden flex flex-col">
-                <div className="absolute inset-0 bg-gradient-to-br from-destructive/[0.03] via-transparent to-primary/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+              <div className="relative p-6 rounded-2xl bg-card/80 border border-border/30 h-full transition-all duration-500 group-hover:border-primary/30 group-hover:shadow-xl group-hover:shadow-primary/5 overflow-hidden flex flex-col">
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.04] via-transparent to-destructive/[0.03] opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
                 
-                <div className="relative mb-3">
-                  <div className="w-10 h-10 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-center mb-4 transition-all group-hover:scale-110">
+                <div className="relative mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-center mb-4 transition-all group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-destructive/20">
                     <Flame className="w-5 h-5 text-destructive" />
                   </div>
                   <h3 className="font-display font-semibold text-foreground mb-1.5 text-sm">{t('features.gamification')}</h3>
                   <p className="text-xs text-muted-foreground leading-relaxed">{t('features.gamification_desc')}</p>
                 </div>
 
-                {/* Mini gamification preview */}
-                <div className="relative mt-auto space-y-2">
-                  <div className="flex items-center justify-between text-[10px]">
-                    <span className="text-muted-foreground">Level 12</span>
-                    <span className="text-primary font-bold">2,450 / 3,000 XP</span>
+                {/* Gamification preview */}
+                <div className="relative mt-auto space-y-3">
+                  {/* XP Bar */}
+                  <div>
+                    <div className="flex items-center justify-between text-[10px] mb-1.5">
+                      <span className="text-foreground font-semibold flex items-center gap-1.5">
+                        <span className="w-5 h-5 rounded bg-solana-gradient flex items-center justify-center text-[8px] text-background font-bold">12</span>
+                        Level 12
+                      </span>
+                      <span className="text-primary font-bold font-mono">2,450 / 3,000</span>
+                    </div>
+                    <div className="h-2 rounded-full bg-secondary overflow-hidden">
+                      <motion.div 
+                        initial={{ width: 0 }}
+                        whileInView={{ width: '82%' }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.5, duration: 1.2, ease: 'easeOut' }}
+                        className="h-full rounded-full bg-solana-gradient relative"
+                      >
+                        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-primary border-2 border-background shadow-lg" />
+                      </motion.div>
+                    </div>
                   </div>
-                  <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
-                    <motion.div 
-                      initial={{ width: 0 }}
-                      whileInView={{ width: '82%' }}
-                      viewport={{ once: true }}
-                      transition={{ delay: 0.5, duration: 1.2, ease: 'easeOut' }}
-                      className="h-full rounded-full bg-solana-gradient"
-                    />
-                  </div>
-                  <div className="flex gap-1.5 mt-1">
-                    {['🔥', '⚡', '🏆', '💎'].map((emoji, j) => (
-                      <div key={j} className="w-6 h-6 rounded bg-secondary/60 flex items-center justify-center text-[10px]">{emoji}</div>
+
+                  {/* Achievement badges */}
+                  <div className="flex items-center gap-1.5">
+                    {[
+                      { emoji: '🔥', label: '12 streak' },
+                      { emoji: '⚡', label: 'Speed' },
+                      { emoji: '🏆', label: 'Top 10' },
+                      { emoji: '💎', label: 'Perfect' },
+                    ].map((badge, j) => (
+                      <div key={j} className="flex-1 py-1.5 rounded-lg bg-secondary/50 border border-border/20 flex flex-col items-center gap-0.5 transition-all hover:bg-secondary/80">
+                        <span className="text-xs">{badge.emoji}</span>
+                        <span className="text-[7px] text-muted-foreground/60 font-medium">{badge.label}</span>
+                      </div>
                     ))}
-                    <div className="w-6 h-6 rounded bg-secondary/30 flex items-center justify-center text-[8px] text-muted-foreground/40">+8</div>
+                  </div>
+
+                  {/* Daily streak */}
+                  <div className="flex items-center gap-2 p-2 rounded-lg bg-destructive/[0.06] border border-destructive/15">
+                    <div className="text-base">🔥</div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] font-bold text-foreground">12-Day Streak!</p>
+                      <p className="text-[8px] text-muted-foreground">Don't break the chain</p>
+                    </div>
+                    <div className="flex gap-0.5">
+                      {[...Array(7)].map((_, d) => (
+                        <div key={d} className={`w-1.5 h-3 rounded-sm ${d < 5 ? 'bg-accent' : 'bg-secondary/60'}`} />
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -492,32 +592,49 @@ const Index = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.24 }}
-              className="relative group sm:col-span-3"
+              transition={{ delay: 0.2 }}
+              className="relative group lg:col-span-2"
             >
-              <div className="relative p-6 sm:p-7 rounded-2xl bg-card/80 border border-border/30 h-full transition-all duration-500 group-hover:border-accent/20 overflow-hidden">
+              <div className="relative p-6 rounded-2xl bg-card/80 border border-border/30 h-full transition-all duration-500 group-hover:border-accent/30 group-hover:shadow-xl group-hover:shadow-accent/5 overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-r from-accent/[0.03] via-transparent to-primary/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
                 
                 <div className="relative flex flex-col sm:flex-row sm:items-center gap-5">
-                  <div className="shrink-0">
-                    <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mb-3 sm:mb-0 transition-all group-hover:scale-110">
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0 transition-all group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-accent/20">
                       <Users className="w-5 h-5 text-accent" />
                     </div>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-display font-semibold text-foreground mb-1.5 text-sm">{t('features.community')}</h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed max-w-lg">{t('features.community_desc')}</p>
-                  </div>
-                  {/* Community avatars */}
-                  <div className="flex items-center gap-3 shrink-0">
-                    <div className="flex -space-x-2">
-                      {['A', 'M', 'K', 'S', 'R'].map((letter, j) => (
-                        <div key={j} className="w-7 h-7 rounded-full bg-solana-gradient flex items-center justify-center text-background text-[9px] font-bold border-2 border-card">
-                          {letter}
-                        </div>
-                      ))}
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-display font-semibold text-foreground mb-1 text-sm">{t('features.community')}</h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{t('features.community_desc')}</p>
                     </div>
-                    <span className="text-[10px] text-muted-foreground">+5K devs</span>
+                  </div>
+
+                  {/* Community stats */}
+                  <div className="flex items-center gap-6 shrink-0">
+                    <div className="flex -space-x-2.5">
+                      {['A', 'M', 'K', 'S', 'R', 'J'].map((letter, j) => (
+                        <motion.div
+                          key={j}
+                          initial={{ opacity: 0, scale: 0 }}
+                          whileInView={{ opacity: 1, scale: 1 }}
+                          viewport={{ once: true }}
+                          transition={{ delay: 0.3 + j * 0.05 }}
+                          className="w-8 h-8 rounded-full bg-solana-gradient flex items-center justify-center text-background text-[10px] font-bold border-2 border-card shadow-md"
+                        >
+                          {letter}
+                        </motion.div>
+                      ))}
+                      <div className="w-8 h-8 rounded-full bg-secondary border-2 border-card flex items-center justify-center text-[9px] text-muted-foreground font-bold shadow-md">
+                        +5K
+                      </div>
+                    </div>
+                    <div className="hidden sm:flex flex-col gap-1">
+                      <div className="flex items-center gap-2 text-[10px]">
+                        <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                        <span className="text-foreground font-semibold">142 online now</span>
+                      </div>
+                      <span className="text-[9px] text-muted-foreground">Discord · GitHub · Forum</span>
+                    </div>
                   </div>
                 </div>
               </div>
