@@ -71,7 +71,7 @@ const Index = () => {
       />
 
       {/* ═══ HERO ═══ */}
-      <section ref={heroRef} className="relative overflow-hidden min-h-[90vh] flex items-center">
+      <section ref={heroRef} className="relative overflow-hidden min-h-[80vh] sm:min-h-[90vh] flex items-center">
         {/* Animated gradient orbs */}
         <div className="absolute inset-0 pointer-events-none">
           <motion.div
@@ -94,7 +94,7 @@ const Index = () => {
         {/* Dot grid */}
         <div className="absolute inset-0 dot-grid opacity-25 pointer-events-none" />
 
-        <motion.div style={{ y: heroY, opacity: heroOpacity }} className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 grid lg:grid-cols-2 gap-16 items-center">
+        <motion.div style={{ y: heroY, opacity: heroOpacity }} className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           {/* Left */}
           <div>
             <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="mb-8">
@@ -108,7 +108,7 @@ const Index = () => {
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.7, delay: 0.1 }}
-              className="font-display text-5xl sm:text-6xl lg:text-[4.5rem] font-bold tracking-tight leading-[1.05] mb-6"
+              className="font-display text-4xl sm:text-5xl lg:text-[4.5rem] font-bold tracking-tight leading-[1.05] mb-6"
             >
               <span className="text-foreground">Master Solana.</span>
               <br />
@@ -148,7 +148,7 @@ const Index = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.5 }}
-              className="flex gap-8 mt-12 pt-8 border-t border-border/40"
+              className="flex flex-wrap gap-6 sm:gap-8 mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-border/40"
             >
               {stats.map((stat) => (
                 <div key={stat.key}>
@@ -251,11 +251,11 @@ const Index = () => {
       </section>
 
       {/* ═══ PARTNERS ═══ */}
-      <section className="border-y border-border/30 bg-card/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between gap-8 overflow-x-auto">
+      <section className="border-y border-border/30 bg-card/20 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-8">
             <span className="text-[10px] text-muted-foreground/40 uppercase tracking-[0.2em] font-semibold whitespace-nowrap">Trusted by</span>
-            <div className="flex items-center gap-10">
+            <div className="flex items-center gap-6 sm:gap-10 flex-wrap justify-center">
               {partnerLogos.map((partner, i) => (
                 <motion.div
                   key={partner.name}
@@ -276,7 +276,7 @@ const Index = () => {
       </section>
 
       {/* ═══ FEATURES ═══ */}
-      <section className="py-28 relative overflow-hidden">
+      <section className="py-16 sm:py-28 relative overflow-hidden">
         {/* Background orb */}
         <div className="absolute inset-0 pointer-events-none">
           <motion.div
@@ -322,7 +322,7 @@ const Index = () => {
       </section>
 
       {/* ═══ LEARNING PATHS ═══ */}
-      <section className="py-28 relative overflow-hidden">
+      <section className="py-16 sm:py-28 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-card/40 via-transparent to-card/40" />
         <div className="absolute inset-0 dot-grid opacity-15 pointer-events-none" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -369,7 +369,7 @@ const Index = () => {
       </section>
 
       {/* ═══ COURSES ═══ */}
-      <section className="py-28 relative overflow-hidden">
+      <section className="py-16 sm:py-28 relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <motion.div
             animate={{ scale: [1, 1.05, 1] }}
@@ -400,7 +400,7 @@ const Index = () => {
       </section>
 
       {/* ═══ TESTIMONIALS ═══ */}
-      <section className="py-28 relative overflow-hidden">
+      <section className="py-16 sm:py-28 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-card/30 via-transparent to-card/30" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-16">
@@ -450,7 +450,7 @@ const Index = () => {
       </section>
 
       {/* ═══ CTA ═══ */}
-      <section className="py-28">
+      <section className="py-16 sm:py-28">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="relative rounded-3xl overflow-hidden">
             {/* Multi-layer gradient bg */}
