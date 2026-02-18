@@ -395,7 +395,45 @@ const Settings = () => {
                       </div>
                     ))}
                     <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-                    <Button variant="outline" className="border-border/50 text-foreground rounded-xl">Export My Data</Button>
+                    <Button
+                      variant="outline"
+                      className="border-border/50 text-foreground rounded-xl"
+                      onClick={() => {
+                        if (!profile) return;
+                        const exportData = {
+                          profile: {
+                            display_name: profile.display_name,
+                            username: profile.username,
+                            bio: profile.bio,
+                            xp: profile.xp,
+                            level: profile.level,
+                            streak: profile.streak,
+                            joined_at: profile.joined_at,
+                            github_username: profile.github_username,
+                            twitter_username: profile.twitter_username,
+                            profile_public: profile.profile_public,
+                            wallet_connected: profile.wallet_connected,
+                          },
+                          account: {
+                            email: user?.email,
+                            created_at: user?.created_at,
+                            providers: user?.app_metadata?.providers || [],
+                          },
+                          exported_at: new Date().toISOString(),
+                          platform: 'SolDev Labs',
+                        };
+                        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `soldev-labs-data-${new Date().toISOString().split('T')[0]}.json`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                        toast({ title: 'Data exported!', description: 'Your data has been downloaded as a JSON file.' });
+                      }}
+                    >
+                      Export My Data
+                    </Button>
                   </PremiumCard>
                 )}
               </motion.div>
