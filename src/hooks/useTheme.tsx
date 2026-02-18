@@ -27,6 +27,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
+    root.style.setProperty('transition', 'background-color 0.3s ease, color 0.2s ease');
     if (theme === 'dark') {
       root.classList.add('dark');
       root.classList.remove('light');
@@ -34,6 +35,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       root.classList.add('light');
       root.classList.remove('dark');
     }
+    // Clean up transition after it completes
+    const timer = setTimeout(() => root.style.removeProperty('transition'), 400);
+    return () => clearTimeout(timer);
   }, [theme]);
 
   return (
