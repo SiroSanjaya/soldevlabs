@@ -159,7 +159,7 @@ export const MOCK_LEADERBOARD: LeaderboardEntry[] = [
 export const MOCK_CREDENTIALS: Credential[] = [
   { id: 'cred-1', courseId: 'solana-fundamentals', courseName: 'Solana Fundamentals', track: 'Solana Core', level: 2, mintAddress: 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr', imageUrl: '', issuedAt: '2025-02-01', verified: true },
   { id: 'cred-2', courseId: 'anchor-development', courseName: 'Anchor Framework Mastery', track: 'Program Development', level: 3, mintAddress: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', imageUrl: '', issuedAt: '2025-02-15', verified: true },
-  { id: 'cred-3', courseId: 'nft-compressed', courseName: 'Compressed NFTs & Digital Assets', track: 'Digital Assets', level: 2, mintAddress: '9mBxYq...rP5v', imageUrl: '', issuedAt: '2025-03-01', verified: false },
+  { id: 'cred-3', courseId: 'nft-compressed', courseName: 'Compressed NFTs & Digital Assets', track: 'Digital Assets', level: 2, mintAddress: 'BGUMAp9Gq7iTEuizy4pqaxsTyUCBK68MDfK752kRSfkm', imageUrl: '', issuedAt: '2025-03-01', verified: false },
 ];
 
 export const MOCK_REVIEWS = [
