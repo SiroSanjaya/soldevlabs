@@ -55,9 +55,9 @@ export function Footer() {
           <div>
             <h4 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-3">Resources</h4>
             <div className="space-y-2">
-              <a href="https://solana.com/docs" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Solana Docs</a>
-              <a href="https://www.anchor-lang.com/" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Anchor</a>
-              <a href="https://solanacookbook.com/" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Cookbook</a>
+              <a href="https://solana.com/docs" target="_blank" rel="noopener noreferrer" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Solana Docs</a>
+              <a href="https://www.anchor-lang.com/" target="_blank" rel="noopener noreferrer" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Anchor</a>
+              <a href="https://solanacookbook.com/" target="_blank" rel="noopener noreferrer" className="block text-xs text-muted-foreground hover:text-foreground transition-colors">Cookbook</a>
             </div>
           </div>
           <div>
