@@ -64,6 +64,42 @@ function initSentry() {
   document.head.appendChild(script);
 }
 
+// ── Microsoft Clarity (Heatmaps) ────────────────────────────────
+
+const CLARITY_ID = import.meta.env.VITE_CLARITY_ID;
+
+function initClarity() {
+  if (!CLARITY_ID) return;
+
+  // Clarity snippet
+  (function(c: any, l: any, a: any, r: any, i: any) {
+    c[a] = c[a] || function() { (c[a].q = c[a].q || []).push(arguments); };
+    const t = l.createElement(r) as HTMLScriptElement;
+    t.async = true;
+    t.src = 'https://www.clarity.ms/tag/' + i;
+    const y = l.getElementsByTagName(r)[0] as HTMLElement;
+    y.parentNode?.insertBefore(t, y);
+  })(window, document, 'clarity', 'script', CLARITY_ID);
+}
+
+// ── Hotjar (Heatmaps) ──────────────────────────────────────────
+
+const HOTJAR_ID = import.meta.env.VITE_HOTJAR_ID;
+
+function initHotjar() {
+  if (!HOTJAR_ID) return;
+
+  (function(h: any, o: any, t: any, j: any) {
+    h.hj = h.hj || function() { (h.hj.q = h.hj.q || []).push(arguments); };
+    h._hjSettings = { hjid: HOTJAR_ID, hjsv: 6 };
+    const a = o.getElementsByTagName('head')[0] as HTMLElement;
+    const r = o.createElement('script') as HTMLScriptElement;
+    r.async = true;
+    r.src = t + h._hjSettings.hjid + j;
+    a.appendChild(r);
+  })(window, document, 'https://static.hotjar.com/c/hotjar-', '.js?sv=6');
+}
+
 // ── Custom Events ───────────────────────────────────────────────
 
 type AnalyticsEvent =
@@ -71,7 +107,7 @@ type AnalyticsEvent =
   | { name: 'lesson_started'; params: { course_id: string; lesson_id: string; lesson_type: string } }
   | { name: 'lesson_completed'; params: { course_id: string; lesson_id: string; xp_earned: number } }
   | { name: 'challenge_run'; params: { course_id: string; lesson_id: string; passed: boolean } }
-  | { name: 'course_enrolled'; params: { course_id: string } }
+  | { name: 'course_enrolled'; params: { courseId: string; method: string; txSignature?: string; wallet?: string } }
   | { name: 'course_completed'; params: { course_id: string; xp_earned: number } }
   | { name: 'wallet_connected'; params: { wallet_name: string } }
   | { name: 'wallet_disconnected'; params: Record<string, never> }
@@ -90,6 +126,8 @@ class Analytics {
 
     initGA4();
     initSentry();
+    initClarity();
+    initHotjar();
 
     // PostHog init (if configured)
     const posthogKey = import.meta.env.VITE_POSTHOG_KEY;
@@ -113,6 +151,8 @@ class Analytics {
       ga4: !!GA4_ID,
       sentry: !!SENTRY_DSN,
       posthog: !!posthogKey,
+      clarity: !!CLARITY_ID,
+      hotjar: !!HOTJAR_ID,
     });
   }
 
