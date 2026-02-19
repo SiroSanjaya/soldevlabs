@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowLeft, Clock, Users, BookOpen, CheckCircle2, Circle, Code, FileText, Zap, Star } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, Clock, Users, BookOpen, CheckCircle2, Circle, Code, FileText, Zap, Star, Wallet, Loader2, ExternalLink, AlertCircle } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { SEO } from '@/components/SEO';
 import { useTranslation } from '@/i18n/LanguageContext';
@@ -9,11 +10,24 @@ import { MOCK_REVIEWS } from '@/services/mock-data';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEnrollCourse } from '@/hooks/useEnrollCourse';
+import { useWallet } from '@solana/wallet-adapter-react';
+import { useAuth } from '@/hooks/useAuth';
 
 const CourseDetail = () => {
   const { slug } = useParams();
   const { t } = useTranslation();
   const { data: course, isLoading } = useCourseBySlug(slug);
+  const { enroll, status, txSignature, error, reset } = useEnrollCourse();
+  const { connected } = useWallet();
+  const { user } = useAuth();
+  const [enrolled, setEnrolled] = useState(false);
+
+  const handleEnroll = async () => {
+    if (!course) return;
+    const success = await enroll(course.id, course.title);
+    if (success) setEnrolled(true);
+  };
 
   if (isLoading) {
     return (
@@ -171,14 +185,88 @@ const CourseDetail = () => {
           {/* Sidebar */}
           <div className="lg:col-span-1">
             <div className="sticky top-24 space-y-6">
+              {/* Enrollment CTA Card */}
               <div className="rounded-xl border border-border bg-card p-6 space-y-4">
                 <div className="text-center">
                   <div className="text-3xl font-display font-bold text-gradient mb-1">+{course.xpReward}</div>
                   <p className="text-sm text-muted-foreground">XP upon completion</p>
                 </div>
-                <Button className="w-full bg-solana-gradient text-background hover:opacity-90 font-semibold">
-                  {t('courses.continue')}
-                </Button>
+
+                <AnimatePresence mode="wait">
+                  {status === 'success' || enrolled ? (
+                    <motion.div
+                      key="success"
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="space-y-3"
+                    >
+                      <div className="p-3 rounded-lg bg-accent/10 border border-accent/20 text-center">
+                        <CheckCircle2 className="w-5 h-5 text-accent mx-auto mb-1" />
+                        <p className="text-sm font-medium text-accent">Enrolled!</p>
+                        {txSignature && (
+                          <a
+                            href={`https://explorer.solana.com/tx/${txSignature}?cluster=devnet`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[10px] text-primary hover:underline mt-1 font-mono"
+                          >
+                            View on Explorer <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
+                      <Link to={`/courses/${slug}/lessons/${course.modules[0]?.lessons[0]?.id}`}>
+                        <Button className="w-full bg-solana-gradient text-background hover:opacity-90 font-semibold">
+                          Start Learning
+                        </Button>
+                      </Link>
+                    </motion.div>
+                  ) : status === 'error' ? (
+                    <motion.div
+                      key="error"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="space-y-3"
+                    >
+                      <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-center">
+                        <AlertCircle className="w-5 h-5 text-destructive mx-auto mb-1" />
+                        <p className="text-xs text-destructive">{error}</p>
+                      </div>
+                      <Button onClick={() => { reset(); handleEnroll(); }} className="w-full bg-solana-gradient text-background hover:opacity-90 font-semibold">
+                        Try Again
+                      </Button>
+                    </motion.div>
+                  ) : (
+                    <motion.div key="cta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
+                      <Button
+                        onClick={handleEnroll}
+                        disabled={status === 'signing' || status === 'confirming'}
+                        className="w-full bg-solana-gradient text-background hover:opacity-90 font-semibold h-11 gap-2"
+                      >
+                        {status === 'signing' ? (
+                          <><Loader2 className="w-4 h-4 animate-spin" /> Sign in Wallet...</>
+                        ) : status === 'confirming' ? (
+                          <><Loader2 className="w-4 h-4 animate-spin" /> Confirming...</>
+                        ) : connected ? (
+                          <><Wallet className="w-4 h-4" /> Enroll (Sign Transaction)</>
+                        ) : user ? (
+                          <>Enroll Now</>
+                        ) : (
+                          <>{t('courses.continue')}</>
+                        )}
+                      </Button>
+                      {connected && (status === 'idle') && (
+                        <p className="text-[10px] text-center text-muted-foreground">
+                          Your wallet will sign a memo transaction on Devnet (no SOL cost)
+                        </p>
+                      )}
+                      {!connected && user && (
+                        <p className="text-[10px] text-center text-muted-foreground">
+                          Connect wallet for on-chain enrollment, or enroll off-chain
+                        </p>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               {/* Instructor */}

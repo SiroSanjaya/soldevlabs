@@ -71,9 +71,11 @@ npm run dev
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | ✅ | Supabase anon/public key |
 | `VITE_SANITY_PROJECT_ID` | ❌ | Sanity CMS project ID (falls back to mock data) |
 | `VITE_SANITY_DATASET` | ❌ | Sanity dataset name (default: `production`) |
-| `VITE_GA_ID` | ❌ | Google Analytics 4 measurement ID |
-| `VITE_POSTHOG_KEY` | ❌ | PostHog project key for heatmaps |
+| `VITE_GA4_MEASUREMENT_ID` | ❌ | Google Analytics 4 measurement ID |
+| `VITE_POSTHOG_KEY` | ❌ | PostHog project key for session replay & heatmaps |
 | `VITE_SENTRY_DSN` | ❌ | Sentry DSN for error monitoring |
+| `VITE_CLARITY_ID` | ❌ | Microsoft Clarity project ID for heatmaps |
+| `VITE_HOTJAR_ID` | ❌ | Hotjar site ID for heatmaps & recordings |
 
 > **Zero-config development**: The app runs without any optional variables — CMS falls back to built-in mock data, analytics are silently skipped.
 
@@ -173,7 +175,10 @@ One evolving NFT per learning track that upgrades in place as the learner progre
 - ✅ XP balance display from Token-2022 accounts
 - ✅ Credential NFT display and verification
 - ✅ Leaderboard via XP balance indexing
-- ✅ Course enrollment (learner-signed transactions)
+- ✅ Course enrollment via wallet-signed transactions (Memo program on Devnet)
+  - Learner signs a memo transaction recording enrollment intent on-chain
+  - Transaction viewable on Solana Explorer
+  - Falls back to off-chain enrollment when wallet not connected
 
 ### Stubbed (Clean Abstractions)
 
@@ -212,16 +217,17 @@ Receipt PDA:       [b"achievement_receipt", achievement_pda, learner]
 
 ### Supported Methods
 
-| Method | Status |
-|--------|--------|
-| Email/Password | ✅ Implemented |
-| Google OAuth | ✅ Implemented |
-| Apple Sign-In | 🔲 Not Available | Platform only supports Google & Apple managed auth |
-| Solana Wallet | ✅ Implemented |
+| Method | Status | Notes |
+|--------|--------|-------|
+| Email/Password | ✅ Implemented | Full signup/login/reset flow |
+| Google OAuth | ✅ Implemented | Managed via Lovable Cloud |
+| Solana Wallet | ✅ Implemented | Multi-wallet adapter (Phantom, Solflare, etc.) |
+| GitHub OAuth | ❌ Not Available | Platform limitation — GitHub OAuth is not supported by the managed auth provider. Can be added when self-hosting with custom Supabase. See [ARCHITECTURE.md](ARCHITECTURE.md) for details. |
+| Apple Sign-In | ❌ Not Available | Not implemented in current deployment |
 
 ### Account Linking
 
-Users can sign up with any method and link additional auth methods later via Settings. Wallet linking is required to finalize courses and receive on-chain credentials.
+Users can sign up with any supported method and link additional auth methods later via Settings. Wallet linking is required to finalize courses and receive on-chain credentials.
 
 ---
 
@@ -245,6 +251,8 @@ See [CUSTOMIZATION.md](CUSTOMIZATION.md) for adding new languages.
 |----------|---------|
 | GA4 | Page views, custom events (lesson_completed, course_enrolled, etc.) |
 | PostHog | Session replay, heatmaps, feature flags |
+| Clarity | Heatmaps, session recordings, user behavior insights |
+| Hotjar | Heatmaps, recordings, feedback widgets (alternative to Clarity) |
 | Sentry | Error monitoring, performance tracking |
 
 Custom events tracked: `lesson_completed`, `course_enrolled`, `challenge_passed`, `wallet_connected`, `achievement_unlocked`.

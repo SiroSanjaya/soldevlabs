@@ -265,11 +265,55 @@ Receipt PDA:       [b"achievement_receipt", achievement_pda, learner]
 User Event → analytics.track(event, properties)
                   │
                   ├── GA4 (gtag) — Page views, custom events
-                  ├── PostHog — Session replay, heatmaps
-                  └── Sentry — Error monitoring, performance
+                  ├── PostHog — Session replay, heatmaps, feature flags
+                  ├── Clarity — Heatmaps, session recordings, user insights
+                  ├── Hotjar — Heatmaps, recordings, feedback (alternative)
+                  └── Sentry — Error monitoring, performance tracing
 ```
 
 Custom events tracked: `lesson_completed`, `course_enrolled`, `challenge_passed`, `wallet_connected`, `achievement_unlocked`.
+
+### Heatmap Configuration
+
+Configure one or both heatmap providers via environment variables:
+- `VITE_CLARITY_ID` — Microsoft Clarity (free, recommended)
+- `VITE_HOTJAR_ID` — Hotjar (freemium, richer feedback tools)
+
+Both integrate automatically via `analytics.init()` — no code changes needed.
+
+## Authentication Limitations
+
+### GitHub OAuth
+
+GitHub OAuth is **not supported** by the managed authentication provider (Lovable Cloud). The bounty requirement for GitHub sign-in cannot be fulfilled in the current deployment environment.
+
+**Workaround for self-hosted deployments:**
+1. Deploy with your own Supabase project
+2. Configure GitHub OAuth in Supabase Auth settings
+3. Replace `lovable.auth.signInWithOAuth` calls with `supabase.auth.signInWithOAuth`
+4. Add GitHub to the Account Linking section in Settings
+
+The codebase is designed to make this swap trivial — all OAuth calls are centralized in `Auth.tsx` and `Settings.tsx`.
+
+## Course Enrollment — On-Chain Flow
+
+```
+User clicks "Enroll" on CourseDetail
+        │
+        ├── Wallet connected?
+        │     ├── YES → Build Memo transaction with enrollment data
+        │     │         → User signs in wallet (Phantom/Solflare)
+        │     │         → Transaction confirmed on Devnet
+        │     │         → Signature stored, viewable on Explorer
+        │     │         → Local progress also persisted
+        │     └── NO  → Off-chain enrollment via LearningProgressService
+        │
+        └── Not signed in? → Prompt to sign in
+```
+
+**Current implementation**: Uses Solana Memo Program to record enrollment intent on-chain. The learner signs directly — no backend needed.
+
+**Future**: Replace Memo instruction with Anchor program's `enroll` instruction that creates an Enrollment PDA.
 
 ## Performance Optimizations
 
