@@ -294,8 +294,9 @@ const Auth = () => {
                     variant="outline"
                     className="w-full h-12 rounded-xl gap-3 font-medium border-border/50 hover:border-[#6e40c9]/40 hover:bg-[#6e40c9]/5 transition-all"
                     onClick={async () => {
-                      const { error } = await lovable.auth.signInWithOAuth("github", {
-                        redirect_uri: window.location.origin,
+                      const { error } = await supabase.auth.signInWithOAuth({
+                        provider: "github",
+                        options: { redirectTo: window.location.origin },
                       });
                       if (error) {
                         toast({ title: "Error", description: error.message, variant: "destructive" });
