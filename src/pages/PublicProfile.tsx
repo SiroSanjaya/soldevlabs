@@ -6,12 +6,14 @@ import { SEO } from '@/components/SEO';
 import { XPProgressBar } from '@/components/gamification/XPProgressBar';
 import { LevelBadge } from '@/components/gamification/LevelBadge';
 import { AchievementGrid } from '@/components/gamification/AchievementGrid';
-import { MOCK_LEADERBOARD, MOCK_ACHIEVEMENTS, MOCK_COURSES, MOCK_CREDENTIALS } from '@/services/mock-data';
+import { MOCK_LEADERBOARD, MOCK_ACHIEVEMENTS, MOCK_CREDENTIALS } from '@/services/mock-data';
+import { useCourses } from '@/cms/useCMSContent';
 import { NFTCredentialGallery } from '@/components/wallet/NFTCredentialGallery';
 import { Button } from '@/components/ui/button';
 
 const PublicProfile = () => {
   const { username } = useParams<{ username: string }>();
+  const { data: allCourses = [] } = useCourses();
   const entry = MOCK_LEADERBOARD.find(e => e.user.username === username);
 
   if (!entry) {
@@ -186,7 +188,7 @@ const PublicProfile = () => {
                   <h3 className="font-display font-semibold text-foreground">Completed Courses</h3>
                 </div>
                 <div className="space-y-2">
-                  {MOCK_COURSES.slice(0, entry.xp > 5000 ? 3 : 1).map(c => (
+                  {allCourses.slice(0, entry.xp > 5000 ? 3 : 1).map(c => (
                     <Link key={c.id} to={`/courses/${c.slug}`} className="block p-3 rounded-xl bg-secondary/30 hover:bg-secondary/50 transition-all group border border-border/20 hover:border-primary/20">
                       <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{c.title}</p>
                       <p className="text-[10px] text-accent mt-0.5 font-medium">+{c.xpReward} XP earned</p>

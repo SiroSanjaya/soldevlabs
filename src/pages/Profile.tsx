@@ -8,13 +8,15 @@ import { AchievementGrid } from '@/components/gamification/AchievementGrid';
 import { NFTCredentialGallery } from '@/components/wallet/NFTCredentialGallery';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
-import { MOCK_ACHIEVEMENTS, MOCK_CREDENTIALS, MOCK_COURSES } from '@/services/mock-data';
+import { MOCK_ACHIEVEMENTS, MOCK_CREDENTIALS } from '@/services/mock-data';
+import { useCourses } from '@/cms/useCMSContent';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 
 const Profile = () => {
   const { t } = useTranslation();
   const { profile } = useAuth();
+  const { data: allCourses = [] } = useCourses();
 
   const displayName = profile?.display_name || 'Developer';
   const username = profile?.username || 'user';
@@ -193,7 +195,7 @@ const Profile = () => {
                   <h3 className="font-display font-semibold text-foreground">{t('profile.completed')}</h3>
                 </div>
                 <div className="space-y-2">
-                  {MOCK_COURSES.slice(0, 2).map(c => (
+                  {allCourses.slice(0, 2).map(c => (
                     <Link key={c.id} to={`/courses/${c.slug}`} className="block p-3 rounded-xl bg-secondary/30 hover:bg-secondary/50 transition-all group border border-border/20 hover:border-primary/20">
                       <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{c.title}</p>
                       <p className="text-[10px] text-accent mt-0.5 font-medium">+{c.xpReward} XP earned</p>

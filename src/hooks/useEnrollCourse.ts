@@ -9,6 +9,7 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 import { useLearningService } from '@/services/ServiceProvider';
 import { analytics } from '@/services/analytics';
+import { supabase } from '@/integrations/supabase/client';
 
 /**
  * Memo Program ID on Solana — used to log enrollment intent on-chain.
@@ -63,11 +64,22 @@ export function useEnrollCourse(): UseEnrollCourseReturn {
     setError(null);
   }, []);
 
+  // Helper: persist enrollment to database
+  const persistEnrollment = useCallback(async (courseId: string) => {
+    if (!user?.id) return;
+    await supabase.from('enrollments').upsert(
+      { user_id: user.id, course_id: courseId },
+      { onConflict: 'user_id,course_id' }
+    );
+    // Also call local service for streak etc.
+    await learningService.enrollCourse(user.id, courseId);
+  }, [user?.id, learningService]);
+
   const enroll = useCallback(async (courseId: string, courseTitle: string): Promise<boolean> => {
     // If no wallet connected, fall back to off-chain enrollment
     if (!connected || !publicKey) {
       if (user?.id) {
-        await learningService.enrollCourse(user.id, courseId);
+        await persistEnrollment(courseId);
         analytics.track({ name: 'course_enrolled', params: { courseId, method: 'off-chain' } });
         setStatus('success');
         return true;
@@ -127,10 +139,8 @@ export function useEnrollCourse(): UseEnrollCourseReturn {
 
       setTxSignature(signature);
 
-      // Also persist locally via learning service
-      if (user?.id) {
-        await learningService.enrollCourse(user.id, courseId);
-      }
+      // Persist to database
+      await persistEnrollment(courseId);
 
       // Track analytics
       analytics.track({
