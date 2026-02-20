@@ -14,6 +14,195 @@ export type Database = {
   }
   public: {
     Tables: {
+      course_modules: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_modules_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      courses: {
+        Row: {
+          created_at: string
+          description: string
+          difficulty: string
+          duration: string
+          enrolled_count: number
+          id: string
+          instructor_avatar: string
+          instructor_bio: string
+          instructor_name: string
+          published: boolean
+          short_description: string
+          slug: string
+          tags: string[]
+          thumbnail: string
+          title: string
+          track: string
+          updated_at: string
+          xp_reward: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          difficulty?: string
+          duration?: string
+          enrolled_count?: number
+          id?: string
+          instructor_avatar?: string
+          instructor_bio?: string
+          instructor_name?: string
+          published?: boolean
+          short_description?: string
+          slug: string
+          tags?: string[]
+          thumbnail?: string
+          title: string
+          track?: string
+          updated_at?: string
+          xp_reward?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          difficulty?: string
+          duration?: string
+          enrolled_count?: number
+          id?: string
+          instructor_avatar?: string
+          instructor_bio?: string
+          instructor_name?: string
+          published?: boolean
+          short_description?: string
+          slug?: string
+          tags?: string[]
+          thumbnail?: string
+          title?: string
+          track?: string
+          updated_at?: string
+          xp_reward?: number
+        }
+        Relationships: []
+      }
+      lesson_test_cases: {
+        Row: {
+          expected: string
+          id: string
+          input: string
+          lesson_id: string
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          expected?: string
+          id?: string
+          input?: string
+          lesson_id: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          expected?: string
+          id?: string
+          input?: string
+          lesson_id?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_test_cases_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lessons: {
+        Row: {
+          challenge_expected_output: string | null
+          challenge_instructions: string | null
+          challenge_language: string | null
+          challenge_starter_code: string | null
+          content: string
+          created_at: string
+          id: string
+          module_id: string
+          sort_order: number
+          title: string
+          type: string
+          updated_at: string
+          xp_reward: number
+        }
+        Insert: {
+          challenge_expected_output?: string | null
+          challenge_instructions?: string | null
+          challenge_language?: string | null
+          challenge_starter_code?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          module_id: string
+          sort_order?: number
+          title: string
+          type?: string
+          updated_at?: string
+          xp_reward?: number
+        }
+        Update: {
+          challenge_expected_output?: string | null
+          challenge_instructions?: string | null
+          challenge_language?: string | null
+          challenge_starter_code?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          module_id?: string
+          sort_order?: number
+          title?: string
+          type?: string
+          updated_at?: string
+          xp_reward?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lessons_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "course_modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
