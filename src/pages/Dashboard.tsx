@@ -15,18 +15,23 @@ import { DashboardStatSkeleton } from '@/components/ui/loading-states';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
 import { useLearningService } from '@/services/ServiceProvider';
-import { MOCK_COURSES, MOCK_ACHIEVEMENTS } from '@/services/mock-data';
+import { MOCK_ACHIEVEMENTS } from '@/services/mock-data';
 import { AIRecommender } from '@/components/ai/AIRecommender';
+import { useCourses } from '@/cms/useCMSContent';
+import { supabase } from '@/integrations/supabase/client';
 import type { StreakData } from '@/services/types';
+import type { Course } from '@/services/types';
 
 const Dashboard = () => {
   const { t } = useTranslation();
   const { user, profile } = useAuth();
   const learningService = useLearningService();
+  const { data: allCourses = [] } = useCourses();
   const [xp, setXp] = useState(0);
   const [level, setLevel] = useState(0);
   const [streak, setStreak] = useState<StreakData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [enrolledCourses, setEnrolledCourses] = useState<Course[]>([]);
 
   const userId = user?.id || 'anonymous';
   const displayName = profile?.display_name || user?.email?.split('@')[0] || 'Developer';
@@ -46,9 +51,26 @@ const Dashboard = () => {
     load();
   }, [userId, profile]);
 
-  const enrolledCourses = MOCK_COURSES.slice(0, 2);
-  const recommendedCourses = MOCK_COURSES.slice(2, 4);
+  // Fetch enrolled courses from database
+  useEffect(() => {
+    if (!user?.id || allCourses.length === 0) return;
+    const fetchEnrolled = async () => {
+      const { data } = await supabase
+        .from('enrollments')
+        .select('course_id')
+        .eq('user_id', user.id);
+      if (data && data.length > 0) {
+        const enrolledIds = new Set(data.map(e => e.course_id));
+        setEnrolledCourses(allCourses.filter(c => enrolledIds.has(c.id)));
+      }
+    };
+    fetchEnrolled();
+  }, [user?.id, allCourses]);
+
+  const recommendedCourses = allCourses.filter(c => !enrolledCourses.find(e => e.id === c.id)).slice(0, 2);
+  const displayEnrolled = enrolledCourses.length > 0 ? enrolledCourses.slice(0, 2) : allCourses.slice(0, 2);
   const currentStreak = profile?.streak ?? streak?.current ?? 0;
+
 
   const greeting = (() => {
     const h = new Date().getHours();
@@ -258,8 +280,8 @@ const Dashboard = () => {
                 </Link>
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
-                {enrolledCourses.map(c => (
-                  <CourseCard key={c.id} course={c} progress={c.id === 'solana-fundamentals' ? 40 : 10} />
+                {displayEnrolled.map(c => (
+                   <CourseCard key={c.id} course={c} />
                 ))}
               </div>
             </motion.div>
@@ -282,7 +304,7 @@ const Dashboard = () => {
             {/* AI Recommender */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}>
               <AIRecommender
-                completedCourses={enrolledCourses.map(c => c.title)}
+                completedCourses={displayEnrolled.map(c => c.title)}
                 currentLevel={profile?.level ?? 1}
                 skills={{ Rust: 30, Anchor: 20, Frontend: 60, Security: 10 }}
               />

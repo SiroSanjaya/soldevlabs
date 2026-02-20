@@ -7,21 +7,22 @@ import { SEO } from '@/components/SEO';
 import { CodeEditor } from '@/components/editor/CodeEditor';
 import { SuccessCelebration } from '@/components/gamification/SuccessCelebration';
 import { useTranslation } from '@/i18n/LanguageContext';
-import { MOCK_COURSES } from '@/services/mock-data';
-import { useLearningService } from '@/services/ServiceProvider';
+import { useCourseBySlug } from '@/cms/useCMSContent';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { analytics } from '@/services/analytics';
 import { AITutorChat } from '@/components/ai/AITutorChat';
 import { AICodeReview } from '@/components/ai/AICodeReview';
+import { Skeleton } from '@/components/ui/skeleton';
+import { supabase } from '@/integrations/supabase/client';
 import type { TestCase } from '@/services/types';
 
 const Lesson = () => {
   const { slug, lessonId } = useParams();
   const { t } = useTranslation();
   const { user } = useAuth();
-  const learningService = useLearningService();
+  const { data: course, isLoading } = useCourseBySlug(slug);
   const [code, setCode] = useState('');
   const [output, setOutput] = useState('');
   const [running, setRunning] = useState(false);
@@ -33,7 +34,6 @@ const Lesson = () => {
   const [activeTab, setActiveTab] = useState<'output' | 'tests'>('output');
   const [testResults, setTestResults] = useState<TestCase[]>([]);
 
-  const course = useMemo(() => MOCK_COURSES.find(c => c.slug === slug), [slug]);
   const allLessons = useMemo(() => course?.modules.flatMap(m => m.lessons) || [], [course]);
   const lessonIndex = useMemo(() => allLessons.findIndex(l => l.id === lessonId), [allLessons, lessonId]);
   const lesson = allLessons[lessonIndex];
@@ -56,6 +56,31 @@ const Lesson = () => {
     setShowCelebration(false);
   }, []);
 
+  // Complete lesson in database
+  const recordCompletion = useCallback(async (xpEarned: number) => {
+    if (!user?.id || !course?.id || !lessonId) return;
+    try {
+      await supabase.from('lesson_completions').upsert({
+        user_id: user.id,
+        lesson_id: lessonId,
+        course_id: course.id,
+        xp_earned: xpEarned,
+      }, { onConflict: 'user_id,lesson_id' });
+    } catch (err) {
+      console.warn('[LMS] Failed to record completion:', err);
+    }
+  }, [user?.id, course?.id, lessonId]);
+
+  if (isLoading) {
+    return (
+      <MainLayout hideFooter>
+        <div className="h-[calc(100vh-4rem)] flex items-center justify-center">
+          <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+        </div>
+      </MainLayout>
+    );
+  }
+
   if (!course || !lesson) {
     return (
       <MainLayout>
@@ -75,28 +100,23 @@ const Lesson = () => {
     const tests = lesson.challenge?.testCases || [];
     const results: TestCase[] = [];
 
-    // Simulate running each test case with a delay
     for (let i = 0; i < tests.length; i++) {
       await new Promise(r => setTimeout(r, 600));
-      const passed = code.trim().length > lesson.challenge!.starterCode.trim().length;
+      const passed = code.trim().length > (lesson.challenge!.starterCode?.trim().length || 0);
       results.push({ ...tests[i], passed });
       setTestResults([...results]);
     }
 
-    // Small delay for final result
     await new Promise(r => setTimeout(r, 400));
 
     const allPassed = results.every(r => r.passed);
-    analytics.track({ name: 'challenge_run', params: { course_id: course!.id, lesson_id: lesson.id, passed: allPassed } });
+    analytics.track({ name: 'challenge_run', params: { course_id: course.id, lesson_id: lesson.id, passed: allPassed } });
 
     if (allPassed) {
       setOutput(`✅ All ${results.length} test cases passed!\n\n📋 Output:\n${lesson.challenge?.expectedOutput || 'Success'}\n\n⚡ +${lesson.xpReward} XP earned!`);
       setCompleted(true);
-
-      const userId = user?.id || 'anonymous';
-      await learningService.completeLesson(userId, course!.id, lessonIndex);
-      analytics.track({ name: 'lesson_completed', params: { course_id: course!.id, lesson_id: lesson.id, xp_earned: lesson.xpReward } });
-
+      await recordCompletion(lesson.xpReward);
+      analytics.track({ name: 'lesson_completed', params: { course_id: course.id, lesson_id: lesson.id, xp_earned: lesson.xpReward } });
       setTimeout(() => setShowCelebration(true), 300);
     } else {
       const failed = results.filter(r => !r.passed);
@@ -107,9 +127,8 @@ const Lesson = () => {
 
   const handleContentComplete = async () => {
     setCompleted(true);
-    const userId = user?.id || 'anonymous';
-    await learningService.completeLesson(userId, course!.id, lessonIndex);
-    analytics.track({ name: 'lesson_completed', params: { course_id: course!.id, lesson_id: lesson.id, xp_earned: lesson.xpReward } });
+    await recordCompletion(lesson.xpReward);
+    analytics.track({ name: 'lesson_completed', params: { course_id: course.id, lesson_id: lesson.id, xp_earned: lesson.xpReward } });
     setShowCelebration(true);
   };
 
@@ -118,7 +137,6 @@ const Lesson = () => {
   const contentPanel = (
     <div className="h-full overflow-y-auto">
       <div className="p-6">
-        {/* Lesson type indicator */}
         <div className="flex items-center gap-2 mb-4">
           {isChallenge ? (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
@@ -152,7 +170,6 @@ const Lesson = () => {
             </h3>
             <p className="text-sm text-muted-foreground">{lesson.challenge.instructions}</p>
 
-            {/* Test cases */}
             {lesson.challenge.testCases.length > 0 && (
               <div className="space-y-2">
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{t('lesson.tests')}</p>
@@ -162,25 +179,13 @@ const Lesson = () => {
                   const isFailed = result?.passed === false;
                   return (
                     <div key={i} className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-xs transition-colors ${
-                      isPassed
-                        ? 'border-accent/20 bg-accent/5'
-                        : isFailed
-                        ? 'border-destructive/20 bg-destructive/5'
-                        : 'border-border bg-secondary/20'
+                      isPassed ? 'border-accent/20 bg-accent/5' : isFailed ? 'border-destructive/20 bg-destructive/5' : 'border-border bg-secondary/20'
                     }`}>
-                      {isPassed ? (
-                        <CheckCircle2 className="w-4 h-4 text-accent flex-shrink-0" />
-                      ) : isFailed ? (
-                        <XCircle className="w-4 h-4 text-destructive flex-shrink-0" />
-                      ) : running && testResults.length === i ? (
-                        <motion.div
-                          animate={{ rotate: 360 }}
-                          transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
-                          className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full flex-shrink-0"
-                        />
-                      ) : (
-                        <div className="w-4 h-4 rounded-full border-2 border-muted-foreground/30 flex-shrink-0" />
-                      )}
+                      {isPassed ? <CheckCircle2 className="w-4 h-4 text-accent flex-shrink-0" />
+                        : isFailed ? <XCircle className="w-4 h-4 text-destructive flex-shrink-0" />
+                        : running && testResults.length === i ? (
+                          <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: 'linear' }} className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full flex-shrink-0" />
+                        ) : <div className="w-4 h-4 rounded-full border-2 border-muted-foreground/30 flex-shrink-0" />}
                       <span className="text-foreground font-medium">{tc.name}</span>
                       {isPassed && <span className="ml-auto text-accent">Passed</span>}
                       {isFailed && <span className="ml-auto text-destructive">Failed</span>}
@@ -229,11 +234,7 @@ const Lesson = () => {
   return (
     <MainLayout hideFooter>
       <SEO title={`${lesson.title} — ${course.title}`} description={`Learn ${lesson.title} in the ${course.title} course on SolDev Labs.`} path={`/courses/${slug}/lessons/${lessonId}`} />
-      <SuccessCelebration 
-        show={showCelebration} 
-        xpEarned={lesson.xpReward}
-        onComplete={handleCelebrationComplete}
-      />
+      <SuccessCelebration show={showCelebration} xpEarned={lesson.xpReward} onComplete={handleCelebrationComplete} />
 
       <div className="h-[calc(100vh-4rem)] flex flex-col">
         {/* Top bar */}
@@ -251,26 +252,14 @@ const Lesson = () => {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            {/* Progress dots */}
             <div className="hidden sm:flex items-center gap-1">
               {allLessons.map((l, i) => (
-                <Link
-                  key={l.id}
-                  to={`/courses/${slug}/lessons/${l.id}`}
-                  className={`w-2 h-2 rounded-full transition-all ${
-                    i === lessonIndex
-                      ? 'bg-primary scale-125'
-                      : i < lessonIndex
-                      ? 'bg-accent/60'
-                      : 'bg-secondary'
-                  }`}
+                <Link key={l.id} to={`/courses/${slug}/lessons/${l.id}`}
+                  className={`w-2 h-2 rounded-full transition-all ${i === lessonIndex ? 'bg-primary scale-125' : i < lessonIndex ? 'bg-accent/60' : 'bg-secondary'}`}
                 />
               ))}
             </div>
-            <button
-              onClick={() => setShowModules(!showModules)}
-              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-secondary transition-all"
-            >
+            <button onClick={() => setShowModules(!showModules)} className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-secondary transition-all">
               {lessonIndex + 1}/{allLessons.length}
               {showModules ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
             </button>
@@ -279,22 +268,13 @@ const Lesson = () => {
 
         {/* Module dropdown */}
         {showModules && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="absolute top-[7.5rem] right-4 z-40 w-80 bg-card border border-border rounded-xl shadow-xl max-h-80 overflow-y-auto"
-          >
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="absolute top-[7.5rem] right-4 z-40 w-80 bg-card border border-border rounded-xl shadow-xl max-h-80 overflow-y-auto">
             {course.modules.map(mod => (
               <div key={mod.id}>
                 <div className="px-4 py-2 text-xs font-semibold text-muted-foreground bg-secondary/30 sticky top-0">{mod.title}</div>
                 {mod.lessons.map(l => (
-                  <Link
-                    key={l.id}
-                    to={`/courses/${slug}/lessons/${l.id}`}
-                    onClick={() => setShowModules(false)}
-                    className={`flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-secondary/50 transition-colors ${
-                      l.id === lessonId ? 'text-primary bg-primary/5' : 'text-foreground'
-                    }`}
+                  <Link key={l.id} to={`/courses/${slug}/lessons/${l.id}`} onClick={() => setShowModules(false)}
+                    className={`flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-secondary/50 transition-colors ${l.id === lessonId ? 'text-primary bg-primary/5' : 'text-foreground'}`}
                   >
                     {l.type === 'challenge' ? <FileCode className="w-3.5 h-3.5 text-primary flex-shrink-0" /> : <BookOpen className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />}
                     <span className="truncate">{l.title}</span>
@@ -310,13 +290,10 @@ const Lesson = () => {
         <div className="flex-1 overflow-hidden">
           {isChallenge ? (
             <ResizablePanelGroup direction="horizontal" className="h-full">
-              <ResizablePanel defaultSize={42} minSize={25}>
-                {contentPanel}
-              </ResizablePanel>
+              <ResizablePanel defaultSize={42} minSize={25}>{contentPanel}</ResizablePanel>
               <ResizableHandle withHandle />
               <ResizablePanel defaultSize={58} minSize={30}>
                 <div className="h-full flex flex-col">
-                  {/* Editor header */}
                   <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-card/50">
                     <div className="flex items-center gap-2">
                       <div className="flex gap-1">
@@ -325,117 +302,77 @@ const Lesson = () => {
                         <div className="w-2.5 h-2.5 rounded-full bg-accent/50" />
                       </div>
                       <span className="text-xs font-mono text-muted-foreground ml-1">
-                        {lesson.challenge?.language === 'rust' ? 'solution.rs' : 'solution.ts'}
+                        {lesson.challenge?.language === 'rust' ? 'solution.rs' : lesson.challenge?.language === 'json' ? 'solution.json' : 'solution.ts'}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <AICodeReview
-                        code={code}
-                        language={lesson.challenge?.language || 'typescript'}
-                        challengeInstructions={lesson.challenge?.instructions || ''}
-                      />
-                      <Button
-                      size="sm"
-                      onClick={handleRun}
-                      disabled={running || completed}
-                      className={`gap-2 font-medium ${
-                        completed 
-                          ? 'bg-accent/20 text-accent border border-accent/30' 
-                          : 'bg-accent text-accent-foreground hover:bg-accent/90'
-                      }`}
-                    >
-                      {running ? (
-                        <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: 'linear' }} className="w-3.5 h-3.5 border-2 border-accent-foreground/30 border-t-accent-foreground rounded-full" />
-                      ) : completed ? (
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                      ) : (
-                        <Play className="w-3.5 h-3.5" />
-                      )}
-                      {running ? 'Running...' : completed ? 'Passed' : t('lesson.run')}
+                      <AICodeReview code={code} language={lesson.challenge?.language || 'typescript'} challengeInstructions={lesson.challenge?.instructions || ''} />
+                      <Button size="sm" onClick={handleRun} disabled={running || completed}
+                        className={`gap-2 font-medium ${completed ? 'bg-accent/20 text-accent border border-accent/30' : 'bg-accent text-accent-foreground hover:bg-accent/90'}`}
+                      >
+                        {running ? <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: 'linear' }} className="w-3.5 h-3.5 border-2 border-accent-foreground/30 border-t-accent-foreground rounded-full" />
+                          : completed ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                        {running ? 'Running...' : completed ? 'Passed' : t('lesson.run')}
                       </Button>
                     </div>
                   </div>
 
-                  {/* Monaco Editor */}
                   <div className="flex-1 min-h-0">
-                    <CodeEditor
-                      value={code}
-                      onChange={setCode}
-                      language={lesson.challenge?.language || 'typescript'}
-                    />
+                    <CodeEditor value={code} onChange={setCode} language={lesson.challenge?.language || 'typescript'} />
                   </div>
 
                   {/* Output panel */}
-                  <div className="h-40 border-t border-border flex flex-col">
-                    <div className="flex items-center gap-1 px-2 border-b border-border bg-card/30">
+                  <div className="border-t border-border bg-card/30">
+                    <div className="flex items-center gap-1 px-4 pt-2">
                       {(['output', 'tests'] as const).map(tab => (
-                        <button
-                          key={tab}
-                          onClick={() => setActiveTab(tab)}
-                          className={`px-3 py-2 text-xs font-medium transition-colors border-b-2 -mb-px ${
-                            activeTab === tab
-                              ? 'text-foreground border-primary'
-                              : 'text-muted-foreground border-transparent hover:text-foreground'
-                          }`}
+                        <button key={tab} onClick={() => setActiveTab(tab)}
+                          className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors capitalize ${activeTab === tab ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                         >
-                          {tab === 'output' ? <span className="flex items-center gap-1"><Terminal className="w-3 h-3" /> Output</span> : t('lesson.tests')}
+                          {tab === 'tests' ? `Tests (${testResults.filter(r => r.passed).length}/${testResults.length})` : tab}
                         </button>
                       ))}
+                      <Terminal className="w-3.5 h-3.5 text-muted-foreground ml-auto" />
                     </div>
-                    <div className="flex-1 p-3 font-mono text-sm overflow-y-auto bg-background">
-                      {output ? (
-                        <pre className={`whitespace-pre-wrap ${completed ? 'text-accent' : 'text-destructive'}`}>{output}</pre>
-                      ) : (
-                        <span className="text-muted-foreground/40 text-xs italic">Click "Run Code" to execute your solution...</span>
+                    <pre className="p-4 text-xs font-mono text-foreground/80 min-h-[80px] max-h-40 overflow-y-auto whitespace-pre-wrap">
+                      {activeTab === 'output' ? (output || <span className="text-muted-foreground">Run your code to see output...</span>) : (
+                        testResults.length === 0
+                          ? <span className="text-muted-foreground">Run your code to execute tests...</span>
+                          : testResults.map((r, i) => (
+                            <span key={i} className={r.passed ? 'text-accent' : 'text-destructive'}>
+                              {r.passed ? '✓' : '✗'} {r.name}{'\n'}
+                            </span>
+                          ))
                       )}
-                    </div>
+                    </pre>
                   </div>
                 </div>
               </ResizablePanel>
             </ResizablePanelGroup>
           ) : (
-            <div className="max-w-4xl mx-auto w-full h-full">
-              {contentPanel}
-            </div>
+            <ResizablePanelGroup direction="horizontal" className="h-full">
+              <ResizablePanel defaultSize={65} minSize={40}>{contentPanel}</ResizablePanel>
+              <ResizableHandle withHandle />
+              <ResizablePanel defaultSize={35} minSize={25}>
+                <AITutorChat lessonTitle={lesson.title} lessonContent={lesson.content} courseTitle={course.title} />
+              </ResizablePanel>
+            </ResizablePanelGroup>
           )}
         </div>
 
-        {/* Bottom nav */}
-        <div className="flex items-center justify-between px-4 py-3 border-t border-border bg-card/80 backdrop-blur-sm">
+        {/* Bottom navigation */}
+        <div className="flex items-center justify-between px-4 py-2.5 border-t border-border bg-card/80 backdrop-blur-sm">
           {prevLesson ? (
-            <Link to={`/courses/${slug}/lessons/${prevLesson.id}`}>
-              <Button variant="outline" size="sm" className="gap-2 border-border text-foreground">
-                <ArrowLeft className="w-3 h-3" /> {t('lesson.previous')}
-              </Button>
+            <Link to={`/courses/${slug}/lessons/${prevLesson.id}`} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+              <ArrowLeft className="w-4 h-4" /> {prevLesson.title}
             </Link>
           ) : <div />}
-
-          {completed && (
-            <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="flex items-center gap-2 text-sm text-accent font-medium">
-              <CheckCircle2 className="w-4 h-4" /> +{lesson.xpReward} XP earned
-            </motion.div>
-          )}
-
-          {nextLesson ? (
-            <Link to={`/courses/${slug}/lessons/${nextLesson.id}`}>
-              <Button size="sm" className="gap-2 bg-solana-gradient text-background hover:opacity-90 font-semibold">
-                {t('lesson.next')} <ArrowRight className="w-3 h-3" />
-              </Button>
-            </Link>
-          ) : (
-            <Link to={`/courses/${slug}`}>
-              <Button size="sm" className="gap-2 bg-accent text-accent-foreground font-semibold">
-                <CheckCircle2 className="w-3 h-3" /> Complete Course
-              </Button>
+          {nextLesson && (
+            <Link to={`/courses/${slug}/lessons/${nextLesson.id}`} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+              {nextLesson.title} <ArrowRight className="w-4 h-4" />
             </Link>
           )}
         </div>
       </div>
-      <AITutorChat
-        lessonTitle={lesson.title}
-        lessonContent={lesson.content}
-        courseTitle={course.title}
-      />
     </MainLayout>
   );
 };

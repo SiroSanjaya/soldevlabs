@@ -6,7 +6,8 @@ import { SEO } from '@/components/SEO';
 import { CourseCard } from '@/components/course/CourseCard';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { useTranslation } from '@/i18n/LanguageContext';
-import { MOCK_COURSES, MOCK_TESTIMONIALS, MOCK_LEARNING_PATHS } from '@/services/mock-data';
+import { MOCK_TESTIMONIALS, MOCK_LEARNING_PATHS } from '@/services/mock-data';
+import { useCourses } from '@/cms/useCMSContent';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useState, useRef } from 'react';
@@ -69,6 +70,7 @@ const Index = () => {
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 150]);
+  const { data: dbCourses = [] } = useCourses();
   const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
   return (
@@ -768,7 +770,7 @@ const Index = () => {
             </Link>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {MOCK_COURSES.map((course, i) => (
+            {dbCourses.slice(0, 4).map((course, i) => (
               <motion.div key={course.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06 }}>
                 <CourseCard course={course} />
               </motion.div>
