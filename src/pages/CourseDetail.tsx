@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEnrollCourse } from '@/hooks/useEnrollCourse';
+import { useCourseProgress } from '@/hooks/useCourseProgress';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -22,11 +23,15 @@ const CourseDetail = () => {
   const { connected } = useWallet();
   const { user } = useAuth();
   const [enrolled, setEnrolled] = useState(false);
+  const { completedLessonIds, refetch: refetchProgress } = useCourseProgress(course?.id);
 
   const handleEnroll = async () => {
     if (!course) return;
     const success = await enroll(course.id, course.title);
-    if (success) setEnrolled(true);
+    if (success) {
+      setEnrolled(true);
+      refetchProgress();
+    }
   };
 
   if (isLoading) {
@@ -53,9 +58,11 @@ const CourseDetail = () => {
   }
 
   const totalLessons = course.modules.reduce((sum, m) => sum + m.lessons.length, 0);
-  const completedLessons = 2;
-  const progress = (completedLessons / totalLessons) * 100;
-  let lessonGlobalIndex = 0;
+  const completedCount = course.modules.reduce(
+    (sum, m) => sum + m.lessons.filter((l) => completedLessonIds.has(l.id)).length,
+    0
+  );
+  const progress = totalLessons > 0 ? (completedCount / totalLessons) * 100 : 0;
 
   return (
     <MainLayout>
@@ -86,7 +93,7 @@ const CourseDetail = () => {
               <div className="mb-8 p-4 rounded-xl border border-border bg-card">
                 <div className="flex justify-between text-sm mb-2">
                   <span className="text-muted-foreground">Progress</span>
-                  <span className="text-primary font-medium">{completedLessons}/{totalLessons} lessons</span>
+                  <span className="text-primary font-medium">{completedCount}/{totalLessons} lessons</span>
                 </div>
                 <div className="h-2 rounded-full bg-secondary overflow-hidden">
                   <motion.div
@@ -108,8 +115,7 @@ const CourseDetail = () => {
                     </div>
                     <div className="divide-y divide-border">
                       {module.lessons.map((lesson) => {
-                        const idx = lessonGlobalIndex++;
-                        const isCompleted = idx < completedLessons;
+                        const isCompleted = completedLessonIds.has(lesson.id);
                         return (
                           <Link
                             key={lesson.id}
