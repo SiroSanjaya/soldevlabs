@@ -13,6 +13,9 @@ export function AdminRoute({ children }: AdminRouteProps) {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
   useEffect(() => {
+    // Wait for auth to finish loading before checking role
+    if (loading) return;
+
     if (!user) {
       setIsAdmin(false);
       return;
@@ -29,7 +32,7 @@ export function AdminRoute({ children }: AdminRouteProps) {
     };
 
     checkRole();
-  }, [user]);
+  }, [user, loading]);
 
   if (loading || isAdmin === null) {
     return (
