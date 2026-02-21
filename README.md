@@ -127,15 +127,34 @@ npm run dev
 
 | 16 | **Public Profile** | `/profile/:username` | Public user stats, skills, achievements, credential gallery |
 
-### How to Access Admin Dashboard
+### Accounts & Access
 
-The Admin Dashboard is a protected route at `/admin` with **role-based access control (RBAC)**:
+#### Regular User (Learner)
+1. Go to `/auth` and sign up with **email/password** or **Google OAuth**
+2. Verify your email (check inbox for confirmation link)
+3. Complete the **onboarding quiz** at `/onboarding` to get personalized course recommendations
+4. Connect your **Solana wallet** (Phantom/Solflare) via the navbar to enable on-chain features
+5. Browse courses at `/courses`, enroll, and start learning!
 
-1. User must have the `admin` role assigned in the `user_roles` table
-2. The `AdminRoute` component validates roles server-side via the `has_role()` security definer function
-3. Non-admin authenticated users are redirected to the homepage
+#### Admin User
+The Admin Dashboard at `/admin` is protected with **role-based access control (RBAC)**:
 
-> **Note**: Assign admin roles via the database: `INSERT INTO user_roles (user_id, role) VALUES ('<user-uuid>', 'admin');`
+1. First, create a regular account (sign up at `/auth`)
+2. Assign admin role via the database:
+   ```sql
+   INSERT INTO user_roles (user_id, role) VALUES ('<your-user-uuid>', 'admin');
+   ```
+   > You can find your `user_id` in the `profiles` table after signing up.
+3. Refresh the page — the **Admin** link (🛡️ Shield icon) will appear in the navbar
+4. Access the Admin Dashboard at `/admin` to manage courses, modules, lessons, and view analytics
+
+The `AdminRoute` component validates roles server-side via the `has_role()` security definer function. Non-admin users are redirected to the homepage.
+
+#### Testing on Devnet
+- Install [Phantom](https://phantom.app) or [Solflare](https://solflare.com) browser extension
+- Switch to **Devnet** in wallet settings
+- Get free SOL from [Solana Faucet](https://faucet.solana.com) for testing transactions
+- Enroll in a course to see the on-chain memo transaction on [Solana Explorer](https://explorer.solana.com/?cluster=devnet)
 
 ---
 
