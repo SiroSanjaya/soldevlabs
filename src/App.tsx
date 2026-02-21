@@ -30,6 +30,7 @@ const Onboarding = lazy(() => import("./pages/Onboarding"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const Community = lazy(() => import("./pages/Community"));
 const PublicProfile = lazy(() => import("./pages/PublicProfile"));
+const StablecoinAdmin = lazy(() => import("./pages/StablecoinAdmin"));
 
 const queryClient = new QueryClient();
 
@@ -71,6 +72,7 @@ const App = () => (
                   <Route path="/leaderboard" element={<Leaderboard />} />
                   <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
                   <Route path="/certificates/:id" element={<Certificate />} />
+                  <Route path="/stablecoin" element={<StablecoinAdmin />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
