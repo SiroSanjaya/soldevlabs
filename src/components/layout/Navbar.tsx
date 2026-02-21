@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, LayoutDashboard, Trophy, User, Menu, X, Globe, Sun, Moon, LogOut, LogIn, MessageSquare } from 'lucide-react';
+import { BookOpen, LayoutDashboard, Trophy, User, Menu, X, Globe, Sun, Moon, LogOut, LogIn, MessageSquare, Shield } from 'lucide-react';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { useTheme } from '@/hooks/useTheme';
 import { useAuth } from '@/hooks/useAuth';
@@ -9,6 +9,7 @@ import { Language } from '@/i18n/translations';
 import { WalletConnectModal } from '@/components/wallet/WalletConnectModal';
 import { XPBalanceDisplay } from '@/components/wallet/XPBalanceDisplay';
 import { Button } from '@/components/ui/button';
+import { supabase } from '@/integrations/supabase/client';
 import logoImg from '@/assets/logo.png';
 
 const navItems = [
@@ -33,7 +34,23 @@ export function Navbar() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
-  
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    if (!user) { setIsAdmin(false); return; }
+    supabase
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', user.id)
+      .eq('role', 'admin')
+      .maybeSingle()
+      .then(({ data }) => setIsAdmin(!!data));
+  }, [user]);
+
+  const dynamicNavItems = [
+    ...navItems,
+    ...(isAdmin ? [{ key: 'Admin', path: '/admin', icon: Shield }] : []),
+  ];
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 glass-strong" role="navigation" aria-label="Main navigation">
@@ -49,7 +66,7 @@ export function Navbar() {
 
           {/* Desktop nav */}
           <div className="hidden md:flex items-center gap-0.5">
-            {navItems.map(item => {
+            {dynamicNavItems.map(item => {
               const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
               return (
                 <Link
@@ -163,7 +180,7 @@ export function Navbar() {
             className="md:hidden border-t border-border bg-card"
           >
             <div className="px-4 py-3 space-y-1">
-              {navItems.map(item => {
+              {dynamicNavItems.map(item => {
                 const isActive = location.pathname === item.path;
                 return (
                   <Link
