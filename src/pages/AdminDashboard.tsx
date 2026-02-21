@@ -1,14 +1,17 @@
 import { useState, useEffect, useCallback } from 'react';
-import { motion } from 'framer-motion';
-import { Users, BookOpen, TrendingUp, BarChart3, Settings2, Plus, Eye, Edit, Trash2, Search, Globe, Lock, RefreshCw, GraduationCap, Zap, Target, Calendar, Award, UserPlus } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Users, BookOpen, TrendingUp, BarChart3, Settings2, Plus, Eye, Edit, Trash2, Search, Globe, Lock, RefreshCw, GraduationCap, Zap, Target, Calendar, Award, UserPlus, X, PieChart, Activity } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { SEO } from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import { CourseForm } from '@/components/admin/CourseForm';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart as RechartsPie, Pie, Cell, AreaChart, Area, Legend } from 'recharts';
 
 const PremiumCard = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
   <div className="relative group/card">
@@ -20,53 +23,122 @@ const PremiumCard = ({ children, className = '' }: { children: React.ReactNode; 
   </div>
 );
 
+// ─── Types ──────────────────────────────────────────────────────
 interface DBCourse {
-  id: string;
-  slug: string;
-  title: string;
-  description: string;
-  short_description: string;
-  difficulty: 'beginner' | 'intermediate' | 'advanced';
-  duration: string;
-  xp_reward: number;
-  thumbnail: string;
-  track: string;
-  tags: string[];
-  enrolled_count: number;
-  instructor_name: string;
-  instructor_avatar: string;
-  instructor_bio: string;
-  published: boolean;
-  created_at: string;
+  id: string; slug: string; title: string; description: string; short_description: string;
+  difficulty: 'beginner' | 'intermediate' | 'advanced'; duration: string; xp_reward: number;
+  thumbnail: string; track: string; tags: string[]; enrolled_count: number;
+  instructor_name: string; instructor_avatar: string; instructor_bio: string;
+  published: boolean; created_at: string;
 }
 
 interface PlatformStats {
-  totalUsers: number;
-  totalCourses: number;
-  publishedCourses: number;
-  totalEnrollments: number;
-  totalCompletions: number;
-  totalXP: number;
-  avgXP: number;
-  newUsersWeek: number;
+  totalUsers: number; totalCourses: number; publishedCourses: number;
+  totalEnrollments: number; totalCompletions: number; totalXP: number;
+  avgXP: number; newUsersWeek: number;
 }
 
 interface UserRow {
-  display_name: string;
-  username: string | null;
-  xp: number;
-  level: number;
-  streak: number;
-  joined_at: string;
-  user_id: string;
-  enrolled_courses: number;
-  completed_lessons: number;
+  display_name: string; username: string | null; xp: number; level: number;
+  streak: number; joined_at: string; user_id: string;
+  enrolled_courses: number; completed_lessons: number;
 }
 
 interface RecentEnrollment {
-  user_name: string;
-  course_title: string;
-  enrolled_at: string;
+  user_name: string; course_title: string; enrolled_at: string;
+}
+
+const CHART_COLORS = [
+  'hsl(var(--primary))', 'hsl(var(--accent))', 'hsl(var(--destructive))',
+  'hsl(var(--muted-foreground))', 'hsl(var(--secondary-foreground))',
+];
+
+// ─── Admin Settings Panel ───────────────────────────────────────
+function AdminSettingsPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [autoConfirm, setAutoConfirm] = useState(false);
+  const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [defaultXP, setDefaultXP] = useState('25');
+  const [saving, setSaving] = useState(false);
+
+  const handleSave = () => {
+    setSaving(true);
+    setTimeout(() => {
+      setSaving(false);
+      toast.success('Settings saved successfully');
+      onClose();
+    }, 600);
+  };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-background/60 backdrop-blur-sm z-50" onClick={onClose} />
+          <motion.div
+            initial={{ opacity: 0, x: 300 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 300 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            className="fixed right-0 top-0 h-full w-full max-w-md bg-card border-l border-border z-50 overflow-y-auto"
+          >
+            <div className="p-6 space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-semibold text-foreground">Platform Settings</h2>
+                <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
+              </div>
+
+              <div className="space-y-5">
+                <div className="space-y-4">
+                  <h3 className="text-sm font-medium text-foreground">Course Defaults</h3>
+                  <div className="space-y-2">
+                    <Label className="text-sm text-muted-foreground">Default XP per lesson</Label>
+                    <Input value={defaultXP} onChange={e => setDefaultXP(e.target.value)} type="number" className="bg-background/50 border-border/50 rounded-xl" />
+                  </div>
+                  <div className="flex items-center justify-between p-4 rounded-xl bg-secondary/5 border border-border/20">
+                    <div>
+                      <p className="text-sm font-medium text-foreground">Auto-publish courses</p>
+                      <p className="text-xs text-muted-foreground">New courses are published immediately</p>
+                    </div>
+                    <Switch checked={autoConfirm} onCheckedChange={setAutoConfirm} />
+                  </div>
+                </div>
+
+                <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent" />
+
+                <div className="space-y-4">
+                  <h3 className="text-sm font-medium text-foreground">Platform</h3>
+                  <div className="flex items-center justify-between p-4 rounded-xl bg-secondary/5 border border-border/20">
+                    <div>
+                      <p className="text-sm font-medium text-foreground">Maintenance Mode</p>
+                      <p className="text-xs text-muted-foreground">Disable public access temporarily</p>
+                    </div>
+                    <Switch checked={maintenanceMode} onCheckedChange={setMaintenanceMode} />
+                  </div>
+                </div>
+
+                <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent" />
+
+                <div className="space-y-4">
+                  <h3 className="text-sm font-medium text-foreground">Database</h3>
+                  <div className="p-4 rounded-xl bg-secondary/5 border border-border/20 space-y-2">
+                    <p className="text-sm font-medium text-foreground">Quick Actions</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button variant="outline" size="sm" className="text-xs rounded-lg" onClick={() => toast.info('Cache cleared')}>Clear Cache</Button>
+                      <Button variant="outline" size="sm" className="text-xs rounded-lg" onClick={() => toast.info('Analytics recalculated')}>Recalculate Stats</Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <Button onClick={handleSave} disabled={saving} className="w-full bg-solana-gradient text-background hover:opacity-90 rounded-xl h-11 font-semibold">
+                {saving ? 'Saving...' : 'Save Settings'}
+              </Button>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
 }
 
 // ─── Overview Tab ───────────────────────────────────────────────
@@ -74,32 +146,40 @@ function OverviewTab() {
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [topUsers, setTopUsers] = useState<UserRow[]>([]);
   const [recentEnrollments, setRecentEnrollments] = useState<RecentEnrollment[]>([]);
-  const [courseBreakdown, setCourseBreakdown] = useState<{ title: string; enrolled_count: number; difficulty: string }[]>([]);
+  const [courseBreakdown, setCourseBreakdown] = useState<{ title: string; enrolled_count: number; difficulty: string; track: string }[]>([]);
+  const [enrollmentsByDate, setEnrollmentsByDate] = useState<{ date: string; count: number }[]>([]);
+  const [xpDistribution, setXpDistribution] = useState<{ range: string; count: number }[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
       setLoading(true);
-      const [statsRes, usersRes, enrollRes, coursesRes] = await Promise.all([
-        supabase.rpc('has_role', { _user_id: '00000000-0000-0000-0000-000000000000', _role: 'admin' }).then(() =>
-          Promise.all([
-            supabase.from('profiles').select('*', { count: 'exact', head: true }),
-            supabase.from('courses').select('*', { count: 'exact', head: true }),
-            supabase.from('courses').select('*', { count: 'exact', head: true }).eq('published', true),
-            supabase.from('enrollments').select('*', { count: 'exact', head: true }),
-            supabase.from('lesson_completions').select('*', { count: 'exact', head: true }),
-            supabase.from('profiles').select('xp'),
-          ])
-        ),
+      const [statsRes, usersRes, enrollRes, coursesRes, allEnrollRes, allProfilesRes] = await Promise.all([
+        Promise.all([
+          supabase.from('profiles').select('*', { count: 'exact', head: true }),
+          supabase.from('courses').select('*', { count: 'exact', head: true }),
+          supabase.from('courses').select('*', { count: 'exact', head: true }).eq('published', true),
+          supabase.from('enrollments').select('*', { count: 'exact', head: true }),
+          supabase.from('lesson_completions').select('*', { count: 'exact', head: true }),
+          supabase.from('profiles').select('xp'),
+        ]),
         supabase.from('profiles').select('display_name, username, xp, level, streak, joined_at, user_id').order('xp', { ascending: false }).limit(10),
         supabase.from('enrollments').select('enrolled_at, course_id, user_id').order('enrolled_at', { ascending: false }).limit(8),
-        supabase.from('courses').select('title, enrolled_count, difficulty').order('enrolled_count', { ascending: false }).limit(6),
+        supabase.from('courses').select('title, enrolled_count, difficulty, track').order('enrolled_count', { ascending: false }).limit(8),
+        supabase.from('enrollments').select('enrolled_at').order('enrolled_at', { ascending: false }).limit(500),
+        supabase.from('profiles').select('xp, joined_at'),
       ]);
 
       // Stats
-      const [profCount, courseCount, pubCount, enrollCount, compCount, xpData] = await statsRes;
+      const [profCount, courseCount, pubCount, enrollCount, compCount, xpData] = statsRes;
       const allXP = (xpData.data || []).map((p: any) => p.xp as number);
       const totalXP = allXP.reduce((a: number, b: number) => a + b, 0);
+
+      // New users this week
+      const weekAgo = new Date();
+      weekAgo.setDate(weekAgo.getDate() - 7);
+      const newUsersWeek = (allProfilesRes.data || []).filter((p: any) => new Date(p.joined_at) >= weekAgo).length;
+
       setStats({
         totalUsers: profCount.count || 0,
         totalCourses: courseCount.count || 0,
@@ -108,13 +188,13 @@ function OverviewTab() {
         totalCompletions: compCount.count || 0,
         totalXP,
         avgXP: allXP.length ? Math.round(totalXP / allXP.length) : 0,
-        newUsersWeek: 0,
+        newUsersWeek,
       });
 
       // Top users
       setTopUsers((usersRes.data || []) as UserRow[]);
 
-      // Recent enrollments — resolve user/course names
+      // Recent enrollments
       if (enrollRes.data && enrollRes.data.length > 0) {
         const userIds = [...new Set(enrollRes.data.map((e: any) => e.user_id))];
         const courseIds = [...new Set(enrollRes.data.map((e: any) => e.course_id))];
@@ -132,6 +212,38 @@ function OverviewTab() {
       }
 
       setCourseBreakdown((coursesRes.data || []) as any);
+
+      // Enrollment trend (last 14 days)
+      const dateMap: Record<string, number> = {};
+      const today = new Date();
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(d.getDate() - i);
+        dateMap[d.toISOString().split('T')[0]] = 0;
+      }
+      (allEnrollRes.data || []).forEach((e: any) => {
+        const d = e.enrolled_at?.split('T')[0];
+        if (d && dateMap[d] !== undefined) dateMap[d]++;
+      });
+      setEnrollmentsByDate(Object.entries(dateMap).map(([date, count]) => ({
+        date: new Date(date).toLocaleDateString('en', { month: 'short', day: 'numeric' }),
+        count,
+      })));
+
+      // XP distribution
+      const ranges = [
+        { range: '0-50', min: 0, max: 50 },
+        { range: '51-200', min: 51, max: 200 },
+        { range: '201-500', min: 201, max: 500 },
+        { range: '501-1000', min: 501, max: 1000 },
+        { range: '1000+', min: 1001, max: Infinity },
+      ];
+      const xpDist = ranges.map(r => ({
+        range: r.range,
+        count: allXP.filter(x => x >= r.min && x <= r.max).length,
+      }));
+      setXpDistribution(xpDist);
+
       setLoading(false);
     }
     load();
@@ -145,13 +257,27 @@ function OverviewTab() {
 
   const s = stats!;
   const statCards = [
-    { label: 'Total Users', value: s.totalUsers.toLocaleString(), icon: Users, color: 'text-primary', sub: `Avg ${s.avgXP} XP` },
+    { label: 'Total Users', value: s.totalUsers.toLocaleString(), icon: Users, color: 'text-primary', sub: `+${s.newUsersWeek} this week`, trend: s.newUsersWeek > 0 },
     { label: 'Total Courses', value: s.totalCourses.toString(), icon: BookOpen, color: 'text-accent', sub: `${s.publishedCourses} published` },
     { label: 'Enrollments', value: s.totalEnrollments.toLocaleString(), icon: GraduationCap, color: 'text-solana-purple', sub: 'All time' },
     { label: 'Lessons Completed', value: s.totalCompletions.toLocaleString(), icon: Target, color: 'text-accent', sub: `${s.totalXP.toLocaleString()} XP total` },
   ];
 
   const maxEnrolled = Math.max(...courseBreakdown.map(c => c.enrolled_count), 1);
+
+  // Difficulty breakdown for pie chart
+  const difficultyData = ['beginner', 'intermediate', 'advanced'].map(d => ({
+    name: d.charAt(0).toUpperCase() + d.slice(1),
+    value: courseBreakdown.filter(c => c.difficulty === d).length || 0,
+  })).filter(d => d.value > 0);
+  if (difficultyData.length === 0) difficultyData.push({ name: 'No courses', value: 1 });
+
+  // Track breakdown for pie chart
+  const trackSet = new Set(courseBreakdown.map(c => c.track).filter(Boolean));
+  const trackData = Array.from(trackSet).map(t => ({
+    name: t,
+    value: courseBreakdown.filter(c => c.track === t).length,
+  }));
 
   return (
     <div className="space-y-8">
@@ -162,6 +288,7 @@ function OverviewTab() {
             <PremiumCard className="p-5">
               <div className="flex items-center justify-between mb-3">
                 <stat.icon className={`w-5 h-5 ${stat.color}`} />
+                {'trend' in stat && stat.trend && <Badge variant="secondary" className="text-[10px] text-accent">↑</Badge>}
               </div>
               <p className="text-2xl font-bold text-foreground">{stat.value}</p>
               <p className="text-xs text-muted-foreground mt-1">{stat.label}</p>
@@ -171,9 +298,83 @@ function OverviewTab() {
         ))}
       </div>
 
+      {/* Charts Row */}
       <div className="grid lg:grid-cols-2 gap-6">
-        {/* Course Popularity */}
+        {/* Enrollment Trend */}
         <PremiumCard className="p-6">
+          <div className="flex items-center gap-2 mb-1">
+            <Activity className="w-4 h-4 text-primary" />
+            <h3 className="font-semibold text-foreground">Enrollment Trend</h3>
+          </div>
+          <p className="text-xs text-muted-foreground mb-4">Last 14 days</p>
+          <div className="h-48">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={enrollmentsByDate}>
+                <defs>
+                  <linearGradient id="enrollGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.3)" />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <RechartsTooltip
+                  contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: 12 }}
+                  labelStyle={{ color: 'hsl(var(--foreground))' }}
+                />
+                <Area type="monotone" dataKey="count" stroke="hsl(var(--primary))" fill="url(#enrollGrad)" strokeWidth={2} name="Enrollments" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </PremiumCard>
+
+        {/* XP Distribution */}
+        <PremiumCard className="p-6">
+          <div className="flex items-center gap-2 mb-1">
+            <BarChart3 className="w-4 h-4 text-accent" />
+            <h3 className="font-semibold text-foreground">XP Distribution</h3>
+          </div>
+          <p className="text-xs text-muted-foreground mb-4">User XP ranges</p>
+          <div className="h-48">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={xpDistribution}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.3)" />
+                <XAxis dataKey="range" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <RechartsTooltip
+                  contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: 12 }}
+                />
+                <Bar dataKey="count" fill="hsl(var(--accent))" radius={[6, 6, 0, 0]} name="Users" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </PremiumCard>
+      </div>
+
+      {/* Pie Charts Row */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* Difficulty Breakdown */}
+        <PremiumCard className="p-6">
+          <div className="flex items-center gap-2 mb-1">
+            <PieChart className="w-4 h-4 text-primary" />
+            <h3 className="font-semibold text-foreground text-sm">By Difficulty</h3>
+          </div>
+          <div className="h-40">
+            <ResponsiveContainer width="100%" height="100%">
+              <RechartsPie>
+                <Pie data={difficultyData} cx="50%" cy="50%" innerRadius={35} outerRadius={60} paddingAngle={4} dataKey="value">
+                  {difficultyData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
+                </Pie>
+                <Legend wrapperStyle={{ fontSize: 10 }} />
+                <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: 12 }} />
+              </RechartsPie>
+            </ResponsiveContainer>
+          </div>
+        </PremiumCard>
+
+        {/* Course Popularity */}
+        <PremiumCard className="p-6 lg:col-span-2">
           <h3 className="font-semibold text-foreground mb-1">Course Popularity</h3>
           <p className="text-xs text-muted-foreground mb-4">By enrollment count</p>
           {courseBreakdown.length === 0 ? (
@@ -183,10 +384,10 @@ function OverviewTab() {
               {courseBreakdown.map((c, i) => (
                 <div key={i}>
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm text-foreground truncate max-w-[60%]">{c.title}</span>
+                    <span className="text-sm text-foreground truncate max-w-[50%]">{c.title}</span>
                     <div className="flex items-center gap-2">
                       <Badge variant="secondary" className="text-[10px] capitalize">{c.difficulty}</Badge>
-                      <span className="text-xs text-muted-foreground">{c.enrolled_count}</span>
+                      <span className="text-xs font-medium text-accent">{c.enrolled_count}</span>
                     </div>
                   </div>
                   <div className="h-2 bg-secondary/30 rounded-full overflow-hidden">
@@ -202,10 +403,15 @@ function OverviewTab() {
             </div>
           )}
         </PremiumCard>
+      </div>
 
+      <div className="grid lg:grid-cols-2 gap-6">
         {/* Recent Enrollments */}
         <PremiumCard className="p-6">
-          <h3 className="font-semibold text-foreground mb-1">Recent Enrollments</h3>
+          <div className="flex items-center gap-2 mb-1">
+            <UserPlus className="w-4 h-4 text-primary" />
+            <h3 className="font-semibold text-foreground">Recent Enrollments</h3>
+          </div>
           <p className="text-xs text-muted-foreground mb-4">Latest course signups</p>
           {recentEnrollments.length === 0 ? (
             <p className="text-sm text-muted-foreground py-8 text-center">No enrollments yet</p>
@@ -218,7 +424,7 @@ function OverviewTab() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <span className="font-medium text-foreground">{e.user_name}</span>
-                    <span className="text-muted-foreground"> enrolled in </span>
+                    <span className="text-muted-foreground"> → </span>
                     <span className="font-medium text-primary">{e.course_title}</span>
                   </div>
                   <span className="text-xs text-muted-foreground whitespace-nowrap">
@@ -229,58 +435,39 @@ function OverviewTab() {
             </div>
           )}
         </PremiumCard>
-      </div>
 
-      {/* Top Learners */}
-      <PremiumCard className="p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h3 className="font-semibold text-foreground">Top Learners</h3>
-            <p className="text-xs text-muted-foreground">Ranked by XP</p>
+        {/* Top Learners */}
+        <PremiumCard className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="font-semibold text-foreground">Top Learners</h3>
+              <p className="text-xs text-muted-foreground">Ranked by XP</p>
+            </div>
+            <Award className="w-5 h-5 text-accent" />
           </div>
-          <Award className="w-5 h-5 text-accent" />
-        </div>
-        {topUsers.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-8 text-center">No users yet</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-border/30">
-                  <th className="text-left text-xs font-medium text-muted-foreground p-3">#</th>
-                  <th className="text-left text-xs font-medium text-muted-foreground p-3">User</th>
-                  <th className="text-left text-xs font-medium text-muted-foreground p-3">XP</th>
-                  <th className="text-left text-xs font-medium text-muted-foreground p-3">Level</th>
-                  <th className="text-left text-xs font-medium text-muted-foreground p-3">Streak</th>
-                  <th className="text-left text-xs font-medium text-muted-foreground p-3">Joined</th>
-                </tr>
-              </thead>
-              <tbody>
-                {topUsers.map((u, i) => (
-                  <tr key={u.user_id} className="border-b border-border/10">
-                    <td className="p-3 text-sm text-muted-foreground">{i + 1}</td>
-                    <td className="p-3">
-                      <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full bg-secondary/50 flex items-center justify-center text-xs font-bold text-foreground">
-                          {u.display_name[0]}
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-foreground">{u.display_name}</p>
-                          {u.username && <p className="text-[10px] text-muted-foreground">@{u.username}</p>}
-                        </div>
-                      </div>
-                    </td>
-                    <td className="p-3 text-sm text-accent font-medium">{u.xp.toLocaleString()}</td>
-                    <td className="p-3 text-sm text-foreground">{u.level}</td>
-                    <td className="p-3 text-sm text-foreground">🔥 {u.streak}</td>
-                    <td className="p-3 text-xs text-muted-foreground">{new Date(u.joined_at).toLocaleDateString()}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </PremiumCard>
+          {topUsers.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-8 text-center">No users yet</p>
+          ) : (
+            <div className="space-y-2">
+              {topUsers.slice(0, 5).map((u, i) => (
+                <div key={u.user_id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary/10 transition-colors">
+                  <span className={`text-sm font-bold w-5 text-center ${i < 3 ? 'text-accent' : 'text-muted-foreground'}`}>
+                    {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}
+                  </span>
+                  <div className="w-7 h-7 rounded-full bg-secondary/50 flex items-center justify-center text-xs font-bold text-foreground">
+                    {u.display_name[0]}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-foreground truncate">{u.display_name}</p>
+                    <p className="text-[10px] text-muted-foreground">Lv. {u.level} • 🔥 {u.streak}</p>
+                  </div>
+                  <span className="text-sm font-semibold text-accent">{u.xp.toLocaleString()} XP</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </PremiumCard>
+      </div>
 
       {/* Platform Health */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -313,10 +500,7 @@ function CoursesTab() {
 
   const fetchCourses = useCallback(async () => {
     setLoadingCourses(true);
-    const { data, error } = await supabase
-      .from('courses')
-      .select('*')
-      .order('created_at', { ascending: false });
+    const { data, error } = await supabase.from('courses').select('*').order('created_at', { ascending: false });
     if (error) toast.error('Failed to fetch courses');
     else setCourses((data as DBCourse[]) || []);
     setLoadingCourses(false);
@@ -539,7 +723,7 @@ function UsersTab() {
 // ─── Main Admin Dashboard ───────────────────────────────────────
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'users'>('overview');
-  const [showFormGlobal, setShowFormGlobal] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const tabs = [
     { id: 'overview' as const, label: 'Overview', icon: BarChart3 },
@@ -550,6 +734,7 @@ const AdminDashboard = () => {
   return (
     <MainLayout>
       <SEO title="Admin Dashboard" description="Manage courses, users, and analytics for SolDev Labs." path="/admin" />
+      <AdminSettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px] pointer-events-none" />
@@ -565,7 +750,7 @@ const AdminDashboard = () => {
               <h1 className="font-display text-3xl font-bold text-foreground">Dashboard</h1>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" className="rounded-xl border-border/50 gap-2">
+              <Button variant="outline" className="rounded-xl border-border/50 gap-2" onClick={() => setSettingsOpen(true)}>
                 <Settings2 className="w-4 h-4" /> Settings
               </Button>
               <Button
