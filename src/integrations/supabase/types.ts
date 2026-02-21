@@ -235,6 +235,7 @@ export type Database = {
           title: string
           type: string
           updated_at: string
+          video_url: string | null
           xp_reward: number
         }
         Insert: {
@@ -250,6 +251,7 @@ export type Database = {
           title: string
           type?: string
           updated_at?: string
+          video_url?: string | null
           xp_reward?: number
         }
         Update: {
@@ -265,6 +267,7 @@ export type Database = {
           title?: string
           type?: string
           updated_at?: string
+          video_url?: string | null
           xp_reward?: number
         }
         Relationships: [

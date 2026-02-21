@@ -30,9 +30,10 @@ export interface Module {
 export interface Lesson {
   id: string;
   title: string;
-  type: 'content' | 'challenge';
+  type: 'content' | 'challenge' | 'video';
   content: string;
   xpReward: number;
+  videoUrl?: string;
   challenge?: Challenge;
 }
 

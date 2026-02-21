@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { X, Plus, Trash2, ChevronDown, ChevronUp, BookOpen, FileCode, GripVertical, Loader2 } from 'lucide-react';
+import { X, Plus, Trash2, ChevronDown, ChevronUp, BookOpen, FileCode, GripVertical, Loader2, Video } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -17,9 +17,10 @@ interface TestCaseForm {
 interface LessonForm {
   id?: string;
   title: string;
-  type: 'content' | 'challenge';
+  type: 'content' | 'challenge' | 'video';
   content: string;
   xp_reward: number;
+  video_url: string;
   challenge_instructions: string;
   challenge_starter_code: string;
   challenge_expected_output: string;
@@ -63,6 +64,7 @@ const defaultLesson = (): LessonForm => ({
   type: 'content',
   content: '',
   xp_reward: 20,
+  video_url: '',
   challenge_instructions: '',
   challenge_starter_code: '',
   challenge_expected_output: '',
@@ -220,6 +222,7 @@ export function CourseForm({ initial, onClose, onSaved }: CourseFormProps) {
               content: les.content,
               xp_reward: Number(les.xp_reward),
               sort_order: lesIdx,
+              video_url: les.type === 'video' ? les.video_url : null,
               challenge_instructions: les.type === 'challenge' ? les.challenge_instructions : null,
               challenge_starter_code: les.type === 'challenge' ? les.challenge_starter_code : null,
               challenge_expected_output: les.type === 'challenge' ? les.challenge_expected_output : null,
@@ -456,6 +459,8 @@ export function CourseForm({ initial, onClose, onSaved }: CourseFormProps) {
                         >
                           {les.type === 'challenge' ? (
                             <FileCode className="w-3.5 h-3.5 flex-shrink-0" />
+                          ) : les.type === 'video' ? (
+                            <Video className="w-3.5 h-3.5 text-solana-purple flex-shrink-0" />
                           ) : (
                             <BookOpen className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
                           )}
@@ -534,7 +539,7 @@ export function CourseForm({ initial, onClose, onSaved }: CourseFormProps) {
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1 block">Lesson Type</label>
               <div className="flex gap-2">
-                {(['content', 'challenge'] as const).map(t => (
+                {(['content', 'video', 'challenge'] as const).map(t => (
                   <button
                     key={t}
                     onClick={() => updateLesson(activeLesson.modIdx, activeLesson.lesIdx, 'type', t)}
@@ -544,7 +549,7 @@ export function CourseForm({ initial, onClose, onSaved }: CourseFormProps) {
                         : 'border-border text-muted-foreground hover:border-primary/50'
                     }`}
                   >
-                    {t === 'challenge' ? <FileCode className="w-4 h-4" /> : <BookOpen className="w-4 h-4" />}
+                    {t === 'challenge' ? <FileCode className="w-4 h-4" /> : t === 'video' ? <Video className="w-4 h-4" /> : <BookOpen className="w-4 h-4" />}
                     {t.charAt(0).toUpperCase() + t.slice(1)}
                   </button>
                 ))}
@@ -570,6 +575,35 @@ export function CourseForm({ initial, onClose, onSaved }: CourseFormProps) {
                 className="bg-card border-border/50 resize-none font-mono text-sm"
               />
             </div>
+
+            {currentLesson.type === 'video' && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground mb-1 block">Video URL</label>
+                  <Input
+                    placeholder="https://youtube.com/watch?v=... or direct .mp4 URL"
+                    value={currentLesson.video_url}
+                    onChange={e => updateLesson(activeLesson.modIdx, activeLesson.lesIdx, 'video_url', e.target.value)}
+                    className="bg-card border-border/50 font-mono text-sm"
+                  />
+                  <p className="text-[10px] text-muted-foreground mt-1">Supports YouTube URLs and direct video links (.mp4, .webm)</p>
+                </div>
+                {currentLesson.video_url && (
+                  <div className="rounded-lg overflow-hidden border border-border aspect-video bg-black">
+                    {currentLesson.video_url.includes('youtube.com') || currentLesson.video_url.includes('youtu.be') ? (
+                      <iframe
+                        src={currentLesson.video_url.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube.com/embed/')}
+                        className="w-full h-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    ) : (
+                      <video src={currentLesson.video_url} controls className="w-full h-full" />
+                    )}
+                  </div>
+                )}
+              </motion.div>
+            )}
 
             {currentLesson.type === 'challenge' && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">

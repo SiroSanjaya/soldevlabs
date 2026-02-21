@@ -348,6 +348,7 @@ function CoursesTab() {
       id: m.id, title: m.title, expanded: true,
       lessons: (m.lessons || []).sort((a: any, b: any) => a.sort_order - b.sort_order).map((l: any) => ({
         id: l.id, title: l.title, type: l.type, content: l.content, xp_reward: l.xp_reward,
+        video_url: l.video_url || '',
         challenge_instructions: l.challenge_instructions || '', challenge_starter_code: l.challenge_starter_code || '',
         challenge_expected_output: l.challenge_expected_output || '', challenge_language: l.challenge_language || 'typescript',
         test_cases: (l.lesson_test_cases || []).sort((a: any, b: any) => a.sort_order - b.sort_order).map((tc: any) => ({
