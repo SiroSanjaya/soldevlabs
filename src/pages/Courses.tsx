@@ -11,23 +11,45 @@ import { useCourses, useLearningPaths } from '@/cms/useCMSContent';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const filters = ['all', 'beginner', 'intermediate', 'advanced'] as const;
+const difficultyFilters = ['all', 'beginner', 'intermediate', 'advanced'] as const;
+const durationFilters = ['all', '< 2h', '2-5h', '5h+'] as const;
 
 const Courses = () => {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<string>('all');
+  const [difficultyFilter, setDifficultyFilter] = useState<string>('all');
+  const [durationFilter, setDurationFilter] = useState<string>('all');
   const { data: courses = [], isLoading: coursesLoading } = useCourses();
   const { data: learningPaths = [], isLoading: pathsLoading } = useLearningPaths();
 
   const filtered = useMemo(() => {
     return courses.filter(c => {
-      const matchesSearch = c.title.toLowerCase().includes(search.toLowerCase()) ||
-        c.tags.some(tag => tag.toLowerCase().includes(search.toLowerCase()));
-      const matchesFilter = filter === 'all' || c.difficulty === filter;
-      return matchesSearch && matchesFilter;
+      const q = search.toLowerCase();
+      const matchesSearch = !q || c.title.toLowerCase().includes(q) ||
+        c.description.toLowerCase().includes(q) ||
+        c.shortDescription.toLowerCase().includes(q) ||
+        c.tags.some(tag => tag.toLowerCase().includes(q));
+      const matchesDifficulty = difficultyFilter === 'all' || c.difficulty === difficultyFilter;
+      // Parse duration string like "3 hours", "1.5 hours", "45 min"
+      let matchesDuration = true;
+      if (durationFilter !== 'all') {
+        const hours = parseDurationHours(c.duration);
+        if (durationFilter === '< 2h') matchesDuration = hours < 2;
+        else if (durationFilter === '2-5h') matchesDuration = hours >= 2 && hours <= 5;
+        else if (durationFilter === '5h+') matchesDuration = hours > 5;
+      }
+      return matchesSearch && matchesDifficulty && matchesDuration;
     });
-  }, [courses, search, filter]);
+  }, [courses, search, difficultyFilter, durationFilter]);
+
+function parseDurationHours(duration: string): number {
+  const h = duration.match(/(\d+\.?\d*)\s*h/i);
+  if (h) return parseFloat(h[1]);
+  const m = duration.match(/(\d+)\s*min/i);
+  if (m) return parseInt(m[1]) / 60;
+  const num = parseFloat(duration);
+  return isNaN(num) ? 0 : num;
+}
 
   return (
     <MainLayout>
@@ -100,28 +122,46 @@ const Courses = () => {
         </motion.div>
 
         {/* Search & Filters */}
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="flex flex-col sm:flex-row gap-4 mb-8">
-          <div className="relative flex-1 max-w-md group">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-            <Input
-              placeholder={t('courses.search')}
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="pl-10 bg-card border-border/50 focus:border-primary/30 rounded-xl"
-            />
+        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="space-y-3 mb-8">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="relative flex-1 max-w-md group">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+              <Input
+                placeholder={t('courses.search')}
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                className="pl-10 bg-card border-border/50 focus:border-primary/30 rounded-xl"
+              />
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              {difficultyFilters.map(f => (
+                <button
+                  key={f}
+                  onClick={() => setDifficultyFilter(f)}
+                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
+                    difficultyFilter === f
+                      ? 'bg-primary/10 text-primary border border-primary/20 shadow-sm shadow-primary/5'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-card border border-transparent hover:border-border/50'
+                  }`}
+                >
+                  {t(`courses.${f}`)}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="flex gap-2">
-            {filters.map(f => (
+          <div className="flex gap-2 flex-wrap">
+            <span className="text-xs text-muted-foreground self-center mr-1">Duration:</span>
+            {durationFilters.map(f => (
               <button
                 key={f}
-                onClick={() => setFilter(f)}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
-                  filter === f
-                    ? 'bg-primary/10 text-primary border border-primary/20 shadow-sm shadow-primary/5'
+                onClick={() => setDurationFilter(f)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
+                  durationFilter === f
+                    ? 'bg-accent/10 text-accent border border-accent/20'
                     : 'text-muted-foreground hover:text-foreground hover:bg-card border border-transparent hover:border-border/50'
                 }`}
               >
-                {t(`courses.${f}`)}
+                {f === 'all' ? 'All' : f}
               </button>
             ))}
           </div>
