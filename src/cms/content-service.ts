@@ -109,6 +109,7 @@ function transformDBCourse(raw: any): Course {
             type: lesson.type || 'content',
             content: lesson.content || '',
             xpReward: lesson.xp_reward || 20,
+            videoUrl: lesson.video_url || undefined,
             challenge: lesson.type === 'challenge' ? {
               instructions: lesson.challenge_instructions || '',
               starterCode: lesson.challenge_starter_code || '',
@@ -138,7 +139,7 @@ export const contentService = {
           course_modules (
             id, title, sort_order,
             lessons (
-              id, title, type, content, xp_reward, sort_order,
+              id, title, type, content, xp_reward, sort_order, video_url,
               challenge_instructions, challenge_starter_code,
               challenge_expected_output, challenge_language,
               lesson_test_cases (id, name, input, expected, sort_order)
@@ -182,7 +183,7 @@ export const contentService = {
           course_modules (
             id, title, sort_order,
             lessons (
-              id, title, type, content, xp_reward, sort_order,
+              id, title, type, content, xp_reward, sort_order, video_url,
               challenge_instructions, challenge_starter_code,
               challenge_expected_output, challenge_language,
               lesson_test_cases (id, name, input, expected, sort_order)

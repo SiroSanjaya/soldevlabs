@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Play, CheckCircle2, Lightbulb, Eye, ChevronDown, ChevronUp, Terminal, FileCode, Zap, BookOpen, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Play, CheckCircle2, Lightbulb, Eye, ChevronDown, ChevronUp, Terminal, FileCode, Zap, BookOpen, XCircle, Video } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { SEO } from '@/components/SEO';
 import { CodeEditor } from '@/components/editor/CodeEditor';
@@ -133,6 +133,7 @@ const Lesson = () => {
   };
 
   const isChallenge = lesson.type === 'challenge';
+  const isVideo = lesson.type === 'video';
 
   const contentPanel = (
     <div className="h-full overflow-y-auto">
@@ -142,12 +143,32 @@ const Lesson = () => {
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
               <FileCode className="w-3 h-3" /> Challenge
             </span>
+          ) : isVideo ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-solana-purple/10 text-solana-purple text-xs font-medium">
+              <Video className="w-3 h-3" /> Video
+            </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary text-muted-foreground text-xs font-medium">
               <BookOpen className="w-3 h-3" /> Reading
             </span>
           )}
         </div>
+
+        {isVideo && lesson.videoUrl && (
+          <div className="mb-6 rounded-xl overflow-hidden border border-border bg-black aspect-video">
+            {lesson.videoUrl.includes('youtube.com') || lesson.videoUrl.includes('youtu.be') ? (
+              <iframe
+                src={lesson.videoUrl.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube.com/embed/')}
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                title={lesson.title}
+              />
+            ) : (
+              <video src={lesson.videoUrl} controls className="w-full h-full" />
+            )}
+          </div>
+        )}
 
         <div className="prose prose-invert max-w-none">
           {lesson.content.split('\n').map((line, i) => {
@@ -244,7 +265,9 @@ const Lesson = () => {
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <div className="flex items-center gap-2 min-w-0">
-              {isChallenge ? <FileCode className="w-4 h-4 text-primary flex-shrink-0" /> : <BookOpen className="w-4 h-4 text-muted-foreground flex-shrink-0" />}
+              {isChallenge ? <FileCode className="w-4 h-4 text-primary flex-shrink-0" /> 
+                : isVideo ? <Video className="w-4 h-4 text-solana-purple flex-shrink-0" />
+                : <BookOpen className="w-4 h-4 text-muted-foreground flex-shrink-0" />}
               <span className="text-sm font-medium text-foreground truncate">{lesson.title}</span>
             </div>
             <span className="flex items-center gap-1 text-xs text-accent bg-accent/10 px-2 py-0.5 rounded-full flex-shrink-0">
@@ -276,7 +299,7 @@ const Lesson = () => {
                   <Link key={l.id} to={`/courses/${slug}/lessons/${l.id}`} onClick={() => setShowModules(false)}
                     className={`flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-secondary/50 transition-colors ${l.id === lessonId ? 'text-primary bg-primary/5' : 'text-foreground'}`}
                   >
-                    {l.type === 'challenge' ? <FileCode className="w-3.5 h-3.5 text-primary flex-shrink-0" /> : <BookOpen className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />}
+                    {l.type === 'challenge' ? <FileCode className="w-3.5 h-3.5 text-primary flex-shrink-0" /> : l.type === 'video' ? <Video className="w-3.5 h-3.5 text-solana-purple flex-shrink-0" /> : <BookOpen className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />}
                     <span className="truncate">{l.title}</span>
                     <span className="text-[10px] text-accent ml-auto font-mono">+{l.xpReward}</span>
                   </Link>
