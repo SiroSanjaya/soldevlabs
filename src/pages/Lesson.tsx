@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Play, CheckCircle2, Lightbulb, Eye, ChevronDown, ChevronUp, Terminal, FileCode, Zap, BookOpen, XCircle, Video } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { SEO } from '@/components/SEO';
 import { CodeEditor } from '@/components/editor/CodeEditor';
@@ -170,18 +171,8 @@ const Lesson = () => {
           </div>
         )}
 
-        <div className="prose prose-invert max-w-none">
-          {lesson.content.split('\n').map((line, i) => {
-            if (line.startsWith('# ')) return <h1 key={i} className="font-display text-2xl font-bold text-foreground mb-4">{line.slice(2)}</h1>;
-            if (line.startsWith('## ')) return <h2 key={i} className="font-display text-xl font-semibold text-foreground mt-6 mb-3">{line.slice(3)}</h2>;
-            if (line.startsWith('```')) return null;
-            if (line.startsWith('- **')) {
-              const parts = line.slice(2).split('**');
-              return <li key={i} className="text-muted-foreground mb-1.5"><strong className="text-foreground">{parts[1]}</strong>{parts[2]}</li>;
-            }
-            if (line.trim() === '') return <br key={i} />;
-            return <p key={i} className="text-muted-foreground mb-2 leading-relaxed">{line}</p>;
-          })}
+        <div className="prose prose-invert max-w-none prose-headings:font-display prose-headings:text-foreground prose-h1:text-2xl prose-h1:font-bold prose-h1:mb-4 prose-h2:text-xl prose-h2:font-semibold prose-h2:mt-6 prose-h2:mb-3 prose-h3:text-lg prose-h3:font-semibold prose-h3:mt-4 prose-h3:mb-2 prose-p:text-muted-foreground prose-p:mb-3 prose-p:leading-relaxed prose-strong:text-foreground prose-code:text-primary prose-code:bg-primary/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:before:content-none prose-code:after:content-none prose-pre:bg-secondary prose-pre:border prose-pre:border-border prose-pre:rounded-xl prose-a:text-primary prose-a:underline prose-li:text-muted-foreground prose-ul:my-3 prose-ol:my-3">
+          <ReactMarkdown>{lesson.content}</ReactMarkdown>
         </div>
 
         {isChallenge && lesson.challenge && (
