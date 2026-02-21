@@ -129,6 +129,15 @@ npm run dev
 
 ### Accounts & Access
 
+#### Demo Accounts (Pre-configured)
+
+| Role | Email | Password |
+|------|-------|----------|
+| 🛡️ **Admin** | `admin@soldevlabs.com` | `Admin@SolDev2024!` |
+| 👤 **User** | `user@soldevlabs.com` | `User@SolDev2024!` |
+
+> These accounts are pre-configured for testing. The admin account has full access to the Admin Dashboard at `/admin`.
+
 #### Regular User (Learner)
 1. Go to `/auth` and sign up with **email/password** or **Google OAuth**
 2. Verify your email (check inbox for confirmation link)
