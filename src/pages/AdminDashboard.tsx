@@ -1,13 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Users, BookOpen, TrendingUp, BarChart3, Settings2, Plus, Eye, Edit, Trash2, Search, Globe, Lock, RefreshCw } from 'lucide-react';
+import { Users, BookOpen, TrendingUp, BarChart3, Settings2, Plus, Eye, Edit, Trash2, Search, Globe, Lock, RefreshCw, GraduationCap, Zap, Target, Calendar, Award, UserPlus } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { SEO } from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { CourseForm } from '@/components/admin/CourseForm';
-import { MOCK_LEADERBOARD } from '@/services/mock-data';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -20,21 +19,6 @@ const PremiumCard = ({ children, className = '' }: { children: React.ReactNode; 
     </div>
   </div>
 );
-
-const statCards = [
-  { label: 'Total Users', value: '5,247', change: '+12%', icon: Users, color: 'text-primary' },
-  { label: 'Active Courses', value: '12', change: '+3', icon: BookOpen, color: 'text-accent' },
-  { label: 'Completion Rate', value: '68%', change: '+5%', icon: TrendingUp, color: 'text-solana-purple' },
-  { label: 'XP Distributed', value: '1.2M', change: '+18%', icon: BarChart3, color: 'text-accent' },
-];
-
-const recentActivity = [
-  { user: 'CryptoMaster', action: 'completed', target: 'Solana Fundamentals', time: '2m ago' },
-  { user: 'RustLord', action: 'enrolled in', target: 'Anchor Framework Mastery', time: '5m ago' },
-  { user: 'Web3Noob', action: 'earned badge', target: 'First Steps', time: '12m ago' },
-  { user: 'DeFiBuilder', action: 'completed', target: 'DeFi on Solana', time: '18m ago' },
-  { user: 'SolanaQueen', action: 'reached level', target: '8', time: '25m ago' },
-];
 
 interface DBCourse {
   id: string;
@@ -56,19 +40,276 @@ interface DBCourse {
   created_at: string;
 }
 
-const AdminDashboard = () => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'users'>('overview');
+interface PlatformStats {
+  totalUsers: number;
+  totalCourses: number;
+  publishedCourses: number;
+  totalEnrollments: number;
+  totalCompletions: number;
+  totalXP: number;
+  avgXP: number;
+  newUsersWeek: number;
+}
+
+interface UserRow {
+  display_name: string;
+  username: string | null;
+  xp: number;
+  level: number;
+  streak: number;
+  joined_at: string;
+  user_id: string;
+  enrolled_courses: number;
+  completed_lessons: number;
+}
+
+interface RecentEnrollment {
+  user_name: string;
+  course_title: string;
+  enrolled_at: string;
+}
+
+// ─── Overview Tab ───────────────────────────────────────────────
+function OverviewTab() {
+  const [stats, setStats] = useState<PlatformStats | null>(null);
+  const [topUsers, setTopUsers] = useState<UserRow[]>([]);
+  const [recentEnrollments, setRecentEnrollments] = useState<RecentEnrollment[]>([]);
+  const [courseBreakdown, setCourseBreakdown] = useState<{ title: string; enrolled_count: number; difficulty: string }[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      setLoading(true);
+      const [statsRes, usersRes, enrollRes, coursesRes] = await Promise.all([
+        supabase.rpc('has_role', { _user_id: '00000000-0000-0000-0000-000000000000', _role: 'admin' }).then(() =>
+          Promise.all([
+            supabase.from('profiles').select('*', { count: 'exact', head: true }),
+            supabase.from('courses').select('*', { count: 'exact', head: true }),
+            supabase.from('courses').select('*', { count: 'exact', head: true }).eq('published', true),
+            supabase.from('enrollments').select('*', { count: 'exact', head: true }),
+            supabase.from('lesson_completions').select('*', { count: 'exact', head: true }),
+            supabase.from('profiles').select('xp'),
+          ])
+        ),
+        supabase.from('profiles').select('display_name, username, xp, level, streak, joined_at, user_id').order('xp', { ascending: false }).limit(10),
+        supabase.from('enrollments').select('enrolled_at, course_id, user_id').order('enrolled_at', { ascending: false }).limit(8),
+        supabase.from('courses').select('title, enrolled_count, difficulty').order('enrolled_count', { ascending: false }).limit(6),
+      ]);
+
+      // Stats
+      const [profCount, courseCount, pubCount, enrollCount, compCount, xpData] = await statsRes;
+      const allXP = (xpData.data || []).map((p: any) => p.xp as number);
+      const totalXP = allXP.reduce((a: number, b: number) => a + b, 0);
+      setStats({
+        totalUsers: profCount.count || 0,
+        totalCourses: courseCount.count || 0,
+        publishedCourses: pubCount.count || 0,
+        totalEnrollments: enrollCount.count || 0,
+        totalCompletions: compCount.count || 0,
+        totalXP,
+        avgXP: allXP.length ? Math.round(totalXP / allXP.length) : 0,
+        newUsersWeek: 0,
+      });
+
+      // Top users
+      setTopUsers((usersRes.data || []) as UserRow[]);
+
+      // Recent enrollments — resolve user/course names
+      if (enrollRes.data && enrollRes.data.length > 0) {
+        const userIds = [...new Set(enrollRes.data.map((e: any) => e.user_id))];
+        const courseIds = [...new Set(enrollRes.data.map((e: any) => e.course_id))];
+        const [usersLookup, coursesLookup] = await Promise.all([
+          supabase.from('profiles').select('user_id, display_name').in('user_id', userIds),
+          supabase.from('courses').select('id, title').in('id', courseIds),
+        ]);
+        const uMap = Object.fromEntries((usersLookup.data || []).map((u: any) => [u.user_id, u.display_name]));
+        const cMap = Object.fromEntries((coursesLookup.data || []).map((c: any) => [c.id, c.title]));
+        setRecentEnrollments(enrollRes.data.map((e: any) => ({
+          user_name: uMap[e.user_id] || 'Unknown',
+          course_title: cMap[e.course_id] || 'Unknown',
+          enrolled_at: e.enrolled_at,
+        })));
+      }
+
+      setCourseBreakdown((coursesRes.data || []) as any);
+      setLoading(false);
+    }
+    load();
+  }, []);
+
+  if (loading) return (
+    <div className="flex items-center justify-center py-24">
+      <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+
+  const s = stats!;
+  const statCards = [
+    { label: 'Total Users', value: s.totalUsers.toLocaleString(), icon: Users, color: 'text-primary', sub: `Avg ${s.avgXP} XP` },
+    { label: 'Total Courses', value: s.totalCourses.toString(), icon: BookOpen, color: 'text-accent', sub: `${s.publishedCourses} published` },
+    { label: 'Enrollments', value: s.totalEnrollments.toLocaleString(), icon: GraduationCap, color: 'text-solana-purple', sub: 'All time' },
+    { label: 'Lessons Completed', value: s.totalCompletions.toLocaleString(), icon: Target, color: 'text-accent', sub: `${s.totalXP.toLocaleString()} XP total` },
+  ];
+
+  const maxEnrolled = Math.max(...courseBreakdown.map(c => c.enrolled_count), 1);
+
+  return (
+    <div className="space-y-8">
+      {/* Stat Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {statCards.map((stat, i) => (
+          <motion.div key={stat.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
+            <PremiumCard className="p-5">
+              <div className="flex items-center justify-between mb-3">
+                <stat.icon className={`w-5 h-5 ${stat.color}`} />
+              </div>
+              <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+              <p className="text-xs text-muted-foreground mt-1">{stat.label}</p>
+              <p className="text-[10px] text-muted-foreground/60 mt-0.5">{stat.sub}</p>
+            </PremiumCard>
+          </motion.div>
+        ))}
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-6">
+        {/* Course Popularity */}
+        <PremiumCard className="p-6">
+          <h3 className="font-semibold text-foreground mb-1">Course Popularity</h3>
+          <p className="text-xs text-muted-foreground mb-4">By enrollment count</p>
+          {courseBreakdown.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-8 text-center">No courses yet</p>
+          ) : (
+            <div className="space-y-3">
+              {courseBreakdown.map((c, i) => (
+                <div key={i}>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-sm text-foreground truncate max-w-[60%]">{c.title}</span>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="text-[10px] capitalize">{c.difficulty}</Badge>
+                      <span className="text-xs text-muted-foreground">{c.enrolled_count}</span>
+                    </div>
+                  </div>
+                  <div className="h-2 bg-secondary/30 rounded-full overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${(c.enrolled_count / maxEnrolled) * 100}%` }}
+                      transition={{ delay: i * 0.1, duration: 0.6 }}
+                      className="h-full bg-gradient-to-r from-primary/60 to-primary rounded-full"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </PremiumCard>
+
+        {/* Recent Enrollments */}
+        <PremiumCard className="p-6">
+          <h3 className="font-semibold text-foreground mb-1">Recent Enrollments</h3>
+          <p className="text-xs text-muted-foreground mb-4">Latest course signups</p>
+          {recentEnrollments.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-8 text-center">No enrollments yet</p>
+          ) : (
+            <div className="space-y-3">
+              {recentEnrollments.map((e, i) => (
+                <div key={i} className="flex items-center gap-3 text-sm">
+                  <div className="w-8 h-8 rounded-full bg-secondary/50 flex items-center justify-center text-xs font-bold text-foreground shrink-0">
+                    {e.user_name[0]}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <span className="font-medium text-foreground">{e.user_name}</span>
+                    <span className="text-muted-foreground"> enrolled in </span>
+                    <span className="font-medium text-primary">{e.course_title}</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground whitespace-nowrap">
+                    {new Date(e.enrolled_at).toLocaleDateString()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </PremiumCard>
+      </div>
+
+      {/* Top Learners */}
+      <PremiumCard className="p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h3 className="font-semibold text-foreground">Top Learners</h3>
+            <p className="text-xs text-muted-foreground">Ranked by XP</p>
+          </div>
+          <Award className="w-5 h-5 text-accent" />
+        </div>
+        {topUsers.length === 0 ? (
+          <p className="text-sm text-muted-foreground py-8 text-center">No users yet</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-border/30">
+                  <th className="text-left text-xs font-medium text-muted-foreground p-3">#</th>
+                  <th className="text-left text-xs font-medium text-muted-foreground p-3">User</th>
+                  <th className="text-left text-xs font-medium text-muted-foreground p-3">XP</th>
+                  <th className="text-left text-xs font-medium text-muted-foreground p-3">Level</th>
+                  <th className="text-left text-xs font-medium text-muted-foreground p-3">Streak</th>
+                  <th className="text-left text-xs font-medium text-muted-foreground p-3">Joined</th>
+                </tr>
+              </thead>
+              <tbody>
+                {topUsers.map((u, i) => (
+                  <tr key={u.user_id} className="border-b border-border/10">
+                    <td className="p-3 text-sm text-muted-foreground">{i + 1}</td>
+                    <td className="p-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-7 h-7 rounded-full bg-secondary/50 flex items-center justify-center text-xs font-bold text-foreground">
+                          {u.display_name[0]}
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-foreground">{u.display_name}</p>
+                          {u.username && <p className="text-[10px] text-muted-foreground">@{u.username}</p>}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="p-3 text-sm text-accent font-medium">{u.xp.toLocaleString()}</td>
+                    <td className="p-3 text-sm text-foreground">{u.level}</td>
+                    <td className="p-3 text-sm text-foreground">🔥 {u.streak}</td>
+                    <td className="p-3 text-xs text-muted-foreground">{new Date(u.joined_at).toLocaleDateString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </PremiumCard>
+
+      {/* Platform Health */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          { label: 'Avg XP per User', value: s.avgXP.toLocaleString(), icon: Zap },
+          { label: 'Published Rate', value: s.totalCourses ? `${Math.round((s.publishedCourses / s.totalCourses) * 100)}%` : '0%', icon: Globe },
+          { label: 'Completion Ratio', value: s.totalEnrollments ? `${Math.round((s.totalCompletions / Math.max(s.totalEnrollments, 1)) * 100)}%` : '0%', icon: TrendingUp },
+          { label: 'Total XP Distributed', value: s.totalXP.toLocaleString(), icon: BarChart3 },
+        ].map((item, i) => (
+          <motion.div key={item.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.05 }}>
+            <PremiumCard className="p-4">
+              <item.icon className="w-4 h-4 text-muted-foreground mb-2" />
+              <p className="text-lg font-bold text-foreground">{item.value}</p>
+              <p className="text-[11px] text-muted-foreground">{item.label}</p>
+            </PremiumCard>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── Courses Tab ────────────────────────────────────────────────
+function CoursesTab() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingCourse, setEditingCourse] = useState<any | null>(null);
   const [courses, setCourses] = useState<DBCourse[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(false);
-
-  const tabs = [
-    { id: 'overview' as const, label: 'Overview', icon: BarChart3 },
-    { id: 'courses' as const, label: 'Courses', icon: BookOpen },
-    { id: 'users' as const, label: 'Users', icon: Users },
-  ];
 
   const fetchCourses = useCallback(async () => {
     setLoadingCourses(true);
@@ -76,44 +317,27 @@ const AdminDashboard = () => {
       .from('courses')
       .select('*')
       .order('created_at', { ascending: false });
-    if (error) {
-      toast.error('Failed to fetch courses');
-    } else {
-      setCourses((data as DBCourse[]) || []);
-    }
+    if (error) toast.error('Failed to fetch courses');
+    else setCourses((data as DBCourse[]) || []);
     setLoadingCourses(false);
   }, []);
 
-  useEffect(() => {
-    if (activeTab === 'courses') fetchCourses();
-  }, [activeTab, fetchCourses]);
+  useEffect(() => { fetchCourses(); }, [fetchCourses]);
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this course and all its modules/lessons?')) return;
     const { error } = await supabase.from('courses').delete().eq('id', id);
-    if (error) {
-      toast.error(error.message);
-    } else {
-      toast.success('Course deleted');
-      fetchCourses();
-    }
+    if (error) toast.error(error.message);
+    else { toast.success('Course deleted'); fetchCourses(); }
   };
 
   const handleTogglePublish = async (course: DBCourse) => {
-    const { error } = await supabase
-      .from('courses')
-      .update({ published: !course.published })
-      .eq('id', course.id);
-    if (error) {
-      toast.error(error.message);
-    } else {
-      toast.success(course.published ? 'Course unpublished' : 'Course published!');
-      fetchCourses();
-    }
+    const { error } = await supabase.from('courses').update({ published: !course.published }).eq('id', course.id);
+    if (error) toast.error(error.message);
+    else { toast.success(course.published ? 'Course unpublished' : 'Course published!'); fetchCourses(); }
   };
 
   const handleEdit = async (course: DBCourse) => {
-    // Fetch modules + lessons for this course
     const { data: mods } = await supabase
       .from('course_modules')
       .select('*, lessons(*, lesson_test_cases(*))')
@@ -121,19 +345,11 @@ const AdminDashboard = () => {
       .order('sort_order');
 
     const modules = (mods || []).map((m: any) => ({
-      id: m.id,
-      title: m.title,
-      expanded: true,
+      id: m.id, title: m.title, expanded: true,
       lessons: (m.lessons || []).sort((a: any, b: any) => a.sort_order - b.sort_order).map((l: any) => ({
-        id: l.id,
-        title: l.title,
-        type: l.type,
-        content: l.content,
-        xp_reward: l.xp_reward,
-        challenge_instructions: l.challenge_instructions || '',
-        challenge_starter_code: l.challenge_starter_code || '',
-        challenge_expected_output: l.challenge_expected_output || '',
-        challenge_language: l.challenge_language || 'typescript',
+        id: l.id, title: l.title, type: l.type, content: l.content, xp_reward: l.xp_reward,
+        challenge_instructions: l.challenge_instructions || '', challenge_starter_code: l.challenge_starter_code || '',
+        challenge_expected_output: l.challenge_expected_output || '', challenge_language: l.challenge_language || 'typescript',
         test_cases: (l.lesson_test_cases || []).sort((a: any, b: any) => a.sort_order - b.sort_order).map((tc: any) => ({
           name: tc.name, input: tc.input, expected: tc.expected,
         })),
@@ -141,19 +357,10 @@ const AdminDashboard = () => {
     }));
 
     setEditingCourse({
-      id: course.id,
-      slug: course.slug,
-      title: course.title,
-      description: course.description,
-      short_description: course.short_description,
-      difficulty: course.difficulty,
-      duration: course.duration,
-      xp_reward: course.xp_reward,
-      thumbnail: course.thumbnail,
-      track: course.track,
-      tags: course.tags.join(', '),
-      instructor_name: course.instructor_name,
-      instructor_bio: course.instructor_bio,
+      id: course.id, slug: course.slug, title: course.title, description: course.description,
+      short_description: course.short_description, difficulty: course.difficulty, duration: course.duration,
+      xp_reward: course.xp_reward, thumbnail: course.thumbnail, track: course.track,
+      tags: course.tags.join(', '), instructor_name: course.instructor_name, instructor_bio: course.instructor_bio,
       published: course.published,
       modules: modules.length > 0 ? modules : [{ title: '', lessons: [], expanded: true }],
     });
@@ -174,297 +381,224 @@ const AdminDashboard = () => {
           onSaved={() => { setShowForm(false); setEditingCourse(null); fetchCourses(); }}
         />
       )}
-
-      <MainLayout>
-        <SEO title="Admin Dashboard" description="Manage courses, users, and analytics for SolDev Labs." path="/admin" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px] pointer-events-none" />
-
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="h-px w-8 bg-gradient-to-r from-primary to-transparent" />
-                  <span className="text-xs font-semibold uppercase tracking-wider text-primary">Admin</span>
-                </div>
-                <h1 className="font-display text-3xl font-bold text-foreground">Dashboard</h1>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" className="rounded-xl border-border/50 gap-2">
-                  <Settings2 className="w-4 h-4" /> Settings
-                </Button>
-                <Button
-                  onClick={() => { setEditingCourse(null); setShowForm(true); setActiveTab('courses'); }}
-                  className="bg-solana-gradient text-background hover:opacity-90 rounded-xl gap-2"
-                >
-                  <Plus className="w-4 h-4" /> New Course
-                </Button>
-              </div>
-            </div>
-
-            {/* Tabs */}
-            <div className="flex gap-1 p-1 rounded-xl bg-secondary/30 border border-border/20 mb-8 w-fit">
-              {tabs.map(tab => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`relative flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                    activeTab === tab.id ? 'text-foreground' : 'text-muted-foreground'
-                  }`}
-                >
-                  {activeTab === tab.id && (
-                    <motion.div layoutId="admin-tab" className="absolute inset-0 bg-card rounded-lg border border-border/50 shadow-sm" />
-                  )}
-                  <tab.icon className="w-4 h-4 relative z-10" />
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              ))}
-            </div>
-
-            {activeTab === 'overview' && (
-              <div className="space-y-8">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  {statCards.map((stat, i) => (
-                    <motion.div key={stat.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-                      <PremiumCard className="p-5">
-                        <div className="flex items-center justify-between mb-3">
-                          <stat.icon className={`w-5 h-5 ${stat.color}`} />
-                          <span className="text-xs font-medium text-accent bg-accent/10 px-2 py-0.5 rounded-full">{stat.change}</span>
-                        </div>
-                        <p className="text-2xl font-bold text-foreground">{stat.value}</p>
-                        <p className="text-xs text-muted-foreground mt-1">{stat.label}</p>
-                      </PremiumCard>
-                    </motion.div>
-                  ))}
-                </div>
-
-                <div className="grid lg:grid-cols-2 gap-6">
-                  <PremiumCard className="p-6">
-                    <h3 className="font-semibold text-foreground mb-4">Enrollment Trends</h3>
-                    <div className="h-48 flex items-end gap-2">
-                      {[35, 50, 45, 70, 60, 80, 75, 90, 85, 95, 88, 100].map((h, i) => (
-                        <motion.div
-                          key={i}
-                          initial={{ height: 0 }}
-                          animate={{ height: `${h}%` }}
-                          transition={{ delay: i * 0.05, duration: 0.5 }}
-                          className="flex-1 rounded-t-md bg-gradient-to-t from-primary/60 to-primary/20"
-                        />
-                      ))}
-                    </div>
-                    <div className="flex justify-between mt-2 text-[10px] text-muted-foreground">
-                      <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
-                      <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
-                    </div>
-                  </PremiumCard>
-
-                  <PremiumCard className="p-6">
-                    <h3 className="font-semibold text-foreground mb-4">Recent Activity</h3>
-                    <div className="space-y-3">
-                      {recentActivity.map((a, i) => (
-                        <div key={i} className="flex items-center gap-3 text-sm">
-                          <div className="w-8 h-8 rounded-full bg-secondary/50 flex items-center justify-center text-xs font-bold text-foreground">
-                            {a.user[0]}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <span className="font-medium text-foreground">{a.user}</span>
-                            <span className="text-muted-foreground"> {a.action} </span>
-                            <span className="font-medium text-primary">{a.target}</span>
-                          </div>
-                          <span className="text-xs text-muted-foreground whitespace-nowrap">{a.time}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </PremiumCard>
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'courses' && (
-              <div className="space-y-6">
-                <div className="flex items-center gap-4">
-                  <div className="relative flex-1 max-w-sm">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      placeholder="Search courses..."
-                      value={searchQuery}
-                      onChange={e => setSearchQuery(e.target.value)}
-                      className="pl-10 bg-background/50 border-border/50 rounded-xl"
-                    />
-                  </div>
-                  <button
-                    onClick={fetchCourses}
-                    className="text-muted-foreground hover:text-foreground transition-colors"
-                    title="Refresh"
-                  >
-                    <RefreshCw className={`w-4 h-4 ${loadingCourses ? 'animate-spin' : ''}`} />
-                  </button>
-                  <Button
-                    onClick={() => { setEditingCourse(null); setShowForm(true); }}
-                    className="bg-solana-gradient text-background hover:opacity-90 rounded-xl gap-2"
-                  >
-                    <Plus className="w-4 h-4" /> New Course
-                  </Button>
-                </div>
-
-                <PremiumCard className="overflow-hidden">
-                  {loadingCourses ? (
-                    <div className="flex items-center justify-center py-16">
-                      <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                    </div>
-                  ) : filteredCourses.length === 0 ? (
-                    <div className="text-center py-16">
-                      <BookOpen className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
-                      <p className="text-muted-foreground text-sm">No courses yet.</p>
-                      <button
-                        onClick={() => setShowForm(true)}
-                        className="text-primary text-sm hover:underline mt-2"
-                      >
-                        Create your first course →
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full">
-                        <thead>
-                          <tr className="border-b border-border/30">
-                            <th className="text-left text-xs font-medium text-muted-foreground p-4">Course</th>
-                            <th className="text-left text-xs font-medium text-muted-foreground p-4">Difficulty</th>
-                            <th className="text-left text-xs font-medium text-muted-foreground p-4">XP</th>
-                            <th className="text-left text-xs font-medium text-muted-foreground p-4">Status</th>
-                            <th className="text-right text-xs font-medium text-muted-foreground p-4">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {filteredCourses.map(course => (
-                            <tr key={course.id} className="border-b border-border/10 hover:bg-secondary/5 transition-colors">
-                              <td className="p-4">
-                                <div>
-                                  <p className="text-sm font-medium text-foreground">{course.title}</p>
-                                  <p className="text-xs text-muted-foreground">{course.track || '—'}</p>
-                                </div>
-                              </td>
-                              <td className="p-4">
-                                <Badge variant="secondary" className="text-xs capitalize">{course.difficulty}</Badge>
-                              </td>
-                              <td className="p-4 text-sm text-accent font-medium">+{course.xp_reward}</td>
-                              <td className="p-4">
-                                <button
-                                  onClick={() => handleTogglePublish(course)}
-                                  className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-full transition-colors ${
-                                    course.published
-                                      ? 'bg-accent/10 text-accent hover:bg-accent/20'
-                                      : 'bg-secondary text-muted-foreground hover:bg-secondary/80'
-                                  }`}
-                                >
-                                  {course.published
-                                    ? <><Globe className="w-3 h-3" /> Published</>
-                                    : <><Lock className="w-3 h-3" /> Draft</>
-                                  }
-                                </button>
-                              </td>
-                              <td className="p-4">
-                                <div className="flex justify-end gap-1">
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-8 w-8"
-                                    onClick={() => window.open(`/courses/${course.slug}`, '_blank')}
-                                    title="Preview"
-                                  >
-                                    <Eye className="w-4 h-4" />
-                                  </Button>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-8 w-8"
-                                    onClick={() => handleEdit(course)}
-                                    title="Edit"
-                                  >
-                                    <Edit className="w-4 h-4" />
-                                  </Button>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-8 w-8 text-destructive hover:text-destructive"
-                                    onClick={() => handleDelete(course.id)}
-                                    title="Delete"
-                                  >
-                                    <Trash2 className="w-4 h-4" />
-                                  </Button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </PremiumCard>
-              </div>
-            )}
-
-            {activeTab === 'users' && (
-              <div className="space-y-6">
-                <div className="relative max-w-sm">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Search users..."
-                    value={searchQuery}
-                    onChange={e => setSearchQuery(e.target.value)}
-                    className="pl-10 bg-background/50 border-border/50 rounded-xl"
-                  />
-                </div>
-
-                <PremiumCard className="overflow-hidden">
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead>
-                        <tr className="border-b border-border/30">
-                          <th className="text-left text-xs font-medium text-muted-foreground p-4">User</th>
-                          <th className="text-left text-xs font-medium text-muted-foreground p-4">Level</th>
-                          <th className="text-left text-xs font-medium text-muted-foreground p-4">XP</th>
-                          <th className="text-left text-xs font-medium text-muted-foreground p-4">Streak</th>
-                          <th className="text-right text-xs font-medium text-muted-foreground p-4">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {MOCK_LEADERBOARD.filter(u => u.user.displayName.toLowerCase().includes(searchQuery.toLowerCase())).map(entry => (
-                          <tr key={entry.user.id} className="border-b border-border/10 hover:bg-secondary/5 transition-colors">
-                            <td className="p-4">
-                              <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-full bg-secondary/50 flex items-center justify-center text-xs font-bold text-foreground">
-                                  {entry.user.displayName[0]}
-                                </div>
-                                <div>
-                                  <p className="text-sm font-medium text-foreground">{entry.user.displayName}</p>
-                                  <p className="text-xs text-muted-foreground">@{entry.user.username}</p>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="p-4 text-sm text-foreground">{entry.level}</td>
-                            <td className="p-4 text-sm text-accent font-medium">{entry.xp.toLocaleString()}</td>
-                            <td className="p-4 text-sm text-foreground">🔥 {entry.streak}</td>
-                            <td className="p-4">
-                              <div className="flex justify-end gap-1">
-                                <Button variant="ghost" size="icon" className="h-8 w-8"><Eye className="w-4 h-4" /></Button>
-                                <Button variant="ghost" size="icon" className="h-8 w-8"><Edit className="w-4 h-4" /></Button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </PremiumCard>
-              </div>
-            )}
-          </motion.div>
+      <div className="space-y-6">
+        <div className="flex items-center gap-4">
+          <div className="relative flex-1 max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input placeholder="Search courses..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-10 bg-background/50 border-border/50 rounded-xl" />
+          </div>
+          <button onClick={fetchCourses} className="text-muted-foreground hover:text-foreground transition-colors" title="Refresh">
+            <RefreshCw className={`w-4 h-4 ${loadingCourses ? 'animate-spin' : ''}`} />
+          </button>
+          <Button onClick={() => { setEditingCourse(null); setShowForm(true); }} className="bg-solana-gradient text-background hover:opacity-90 rounded-xl gap-2">
+            <Plus className="w-4 h-4" /> New Course
+          </Button>
         </div>
-      </MainLayout>
+
+        <PremiumCard className="overflow-hidden">
+          {loadingCourses ? (
+            <div className="flex items-center justify-center py-16"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>
+          ) : filteredCourses.length === 0 ? (
+            <div className="text-center py-16">
+              <BookOpen className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
+              <p className="text-muted-foreground text-sm">No courses yet.</p>
+              <button onClick={() => setShowForm(true)} className="text-primary text-sm hover:underline mt-2">Create your first course →</button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-border/30">
+                    <th className="text-left text-xs font-medium text-muted-foreground p-4">Course</th>
+                    <th className="text-left text-xs font-medium text-muted-foreground p-4">Difficulty</th>
+                    <th className="text-left text-xs font-medium text-muted-foreground p-4">XP</th>
+                    <th className="text-left text-xs font-medium text-muted-foreground p-4">Enrolled</th>
+                    <th className="text-left text-xs font-medium text-muted-foreground p-4">Status</th>
+                    <th className="text-right text-xs font-medium text-muted-foreground p-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredCourses.map(course => (
+                    <tr key={course.id} className="border-b border-border/10 hover:bg-secondary/5 transition-colors">
+                      <td className="p-4">
+                        <p className="text-sm font-medium text-foreground">{course.title}</p>
+                        <p className="text-xs text-muted-foreground">{course.track || '—'}</p>
+                      </td>
+                      <td className="p-4"><Badge variant="secondary" className="text-xs capitalize">{course.difficulty}</Badge></td>
+                      <td className="p-4 text-sm text-accent font-medium">+{course.xp_reward}</td>
+                      <td className="p-4 text-sm text-foreground">{course.enrolled_count}</td>
+                      <td className="p-4">
+                        <button onClick={() => handleTogglePublish(course)} className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-full transition-colors ${course.published ? 'bg-accent/10 text-accent hover:bg-accent/20' : 'bg-secondary text-muted-foreground hover:bg-secondary/80'}`}>
+                          {course.published ? <><Globe className="w-3 h-3" /> Published</> : <><Lock className="w-3 h-3" /> Draft</>}
+                        </button>
+                      </td>
+                      <td className="p-4">
+                        <div className="flex justify-end gap-1">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => window.open(`/courses/${course.slug}`, '_blank')} title="Preview"><Eye className="w-4 h-4" /></Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(course)} title="Edit"><Edit className="w-4 h-4" /></Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => handleDelete(course.id)} title="Delete"><Trash2 className="w-4 h-4" /></Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PremiumCard>
+      </div>
     </>
+  );
+}
+
+// ─── Users Tab ──────────────────────────────────────────────────
+function UsersTab() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [users, setUsers] = useState<UserRow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      setLoading(true);
+      const { data } = await supabase
+        .from('profiles')
+        .select('display_name, username, xp, level, streak, joined_at, user_id')
+        .order('xp', { ascending: false });
+      setUsers((data || []) as UserRow[]);
+      setLoading(false);
+    }
+    load();
+  }, []);
+
+  const filtered = users.filter(u =>
+    u.display_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (u.username || '').toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-4">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input placeholder="Search users..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-10 bg-background/50 border-border/50 rounded-xl" />
+        </div>
+        <Badge variant="secondary" className="text-xs">{users.length} users</Badge>
+      </div>
+
+      <PremiumCard className="overflow-hidden">
+        {loading ? (
+          <div className="flex items-center justify-center py-16"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-border/30">
+                  <th className="text-left text-xs font-medium text-muted-foreground p-4">User</th>
+                  <th className="text-left text-xs font-medium text-muted-foreground p-4">Level</th>
+                  <th className="text-left text-xs font-medium text-muted-foreground p-4">XP</th>
+                  <th className="text-left text-xs font-medium text-muted-foreground p-4">Streak</th>
+                  <th className="text-left text-xs font-medium text-muted-foreground p-4">Joined</th>
+                  <th className="text-right text-xs font-medium text-muted-foreground p-4">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map(u => (
+                  <tr key={u.user_id} className="border-b border-border/10 hover:bg-secondary/5 transition-colors">
+                    <td className="p-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-secondary/50 flex items-center justify-center text-xs font-bold text-foreground">
+                          {u.display_name[0]}
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-foreground">{u.display_name}</p>
+                          {u.username && <p className="text-xs text-muted-foreground">@{u.username}</p>}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="p-4 text-sm text-foreground">{u.level}</td>
+                    <td className="p-4 text-sm text-accent font-medium">{u.xp.toLocaleString()}</td>
+                    <td className="p-4 text-sm text-foreground">🔥 {u.streak}</td>
+                    <td className="p-4 text-xs text-muted-foreground">{new Date(u.joined_at).toLocaleDateString()}</td>
+                    <td className="p-4">
+                      <div className="flex justify-end gap-1">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => window.open(`/profile/${u.username}`, '_blank')} title="View Profile"><Eye className="w-4 h-4" /></Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </PremiumCard>
+    </div>
+  );
+}
+
+// ─── Main Admin Dashboard ───────────────────────────────────────
+const AdminDashboard = () => {
+  const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'users'>('overview');
+  const [showFormGlobal, setShowFormGlobal] = useState(false);
+
+  const tabs = [
+    { id: 'overview' as const, label: 'Overview', icon: BarChart3 },
+    { id: 'courses' as const, label: 'Courses', icon: BookOpen },
+    { id: 'users' as const, label: 'Users', icon: Users },
+  ];
+
+  return (
+    <MainLayout>
+      <SEO title="Admin Dashboard" description="Manage courses, users, and analytics for SolDev Labs." path="/admin" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px] pointer-events-none" />
+
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative">
+          {/* Header */}
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <div className="h-px w-8 bg-gradient-to-r from-primary to-transparent" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-primary">Admin</span>
+              </div>
+              <h1 className="font-display text-3xl font-bold text-foreground">Dashboard</h1>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" className="rounded-xl border-border/50 gap-2">
+                <Settings2 className="w-4 h-4" /> Settings
+              </Button>
+              <Button
+                onClick={() => setActiveTab('courses')}
+                className="bg-solana-gradient text-background hover:opacity-90 rounded-xl gap-2"
+              >
+                <Plus className="w-4 h-4" /> New Course
+              </Button>
+            </div>
+          </div>
+
+          {/* Tabs */}
+          <div className="flex gap-1 p-1 rounded-xl bg-secondary/30 border border-border/20 mb-8 w-fit">
+            {tabs.map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${activeTab === tab.id ? 'text-foreground' : 'text-muted-foreground'}`}
+              >
+                {activeTab === tab.id && (
+                  <motion.div layoutId="admin-tab" className="absolute inset-0 bg-card rounded-lg border border-border/50 shadow-sm" />
+                )}
+                <tab.icon className="w-4 h-4 relative z-10" />
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {activeTab === 'overview' && <OverviewTab />}
+          {activeTab === 'courses' && <CoursesTab />}
+          {activeTab === 'users' && <UsersTab />}
+        </motion.div>
+      </div>
+    </MainLayout>
   );
 };
 
