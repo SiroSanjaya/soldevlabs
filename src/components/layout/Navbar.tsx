@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, LayoutDashboard, Trophy, User, Menu, X, Globe, Sun, Moon, LogOut, LogIn, MessageSquare, Shield, Coins } from 'lucide-react';
+import { BookOpen, LayoutDashboard, Trophy, User, Menu, X, Globe, Sun, Moon, LogOut, LogIn, MessageSquare, Shield } from 'lucide-react';
 import { useTranslation } from '@/i18n/LanguageContext';
 import { useTheme } from '@/hooks/useTheme';
 import { useAuth } from '@/hooks/useAuth';
@@ -18,7 +18,6 @@ const navItems = [
   { key: 'nav.community', path: '/community', icon: MessageSquare },
   { key: 'nav.leaderboard', path: '/leaderboard', icon: Trophy },
   { key: 'nav.profile', path: '/profile', icon: User },
-  { key: 'Stablecoin SDK', path: '/stablecoin', icon: Coins },
 ];
 
 const languages: { code: Language; label: string; flag: string }[] = [
