@@ -35,5 +35,5 @@ export default defineConfig(({ mode }) => ({
       target: "esnext",
     },
   },
-  cacheDir: "node_modules/.vite_v3",
+  cacheDir: "node_modules/.vite_v4",
 }));
