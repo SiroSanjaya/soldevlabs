@@ -351,12 +351,9 @@ function OverviewTab() {
             </ResponsiveContainer>
           </div>
         </PremiumCard>
-      </div>
 
-      {/* Bottom Charts Row */}
-      <div className="grid lg:grid-cols-5 gap-6">
         {/* Difficulty Breakdown */}
-        <PremiumCard className="p-6 lg:col-span-2">
+        <PremiumCard className="p-6">
           <div className="flex items-center gap-2 mb-4">
             <PieChart className="w-4 h-4 text-primary" />
             <h3 className="font-semibold text-foreground text-sm">By Difficulty</h3>
@@ -375,7 +372,7 @@ function OverviewTab() {
         </PremiumCard>
 
         {/* Course Popularity */}
-        <PremiumCard className="p-6 lg:col-span-3">
+        <PremiumCard className="p-6">
           <h3 className="font-semibold text-foreground mb-1">Course Popularity</h3>
           <p className="text-xs text-muted-foreground mb-4">By enrollment count</p>
           {courseBreakdown.length === 0 ? (
