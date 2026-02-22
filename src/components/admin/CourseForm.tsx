@@ -201,90 +201,51 @@ export function CourseForm({ initial, onClose, onSaved }: CourseFormProps) {
         await supabase.from('course_modules').delete().eq('course_id', courseId);
       }
 
-      // Batch insert all modules at once
-      const modulePayloads = form.modules.map((mod, modIdx) => ({
-        course_id: courseId!,
-        title: mod.title,
-        sort_order: modIdx,
-      }));
-      const { data: insertedMods, error: modsErr } = await supabase
-        .from('course_modules')
-        .insert(modulePayloads)
-        .select('id, sort_order');
-      if (modsErr) throw modsErr;
+      // Insert modules and lessons
+      for (let modIdx = 0; modIdx < form.modules.length; modIdx++) {
+        const mod = form.modules[modIdx];
+        const { data: modData, error: modErr } = await supabase
+          .from('course_modules')
+          .insert({ course_id: courseId, title: mod.title, sort_order: modIdx })
+          .select('id')
+          .single();
+        if (modErr) throw modErr;
 
-      // Sort by sort_order to match original module indices
-      const sortedMods = (insertedMods || []).sort((a, b) => a.sort_order - b.sort_order);
+        for (let lesIdx = 0; lesIdx < mod.lessons.length; lesIdx++) {
+          const les = mod.lessons[lesIdx];
+          const { data: lesData, error: lesErr } = await supabase
+            .from('lessons')
+            .insert({
+              module_id: modData.id,
+              title: les.title,
+              type: les.type,
+              content: les.content,
+              xp_reward: Number(les.xp_reward),
+              sort_order: lesIdx,
+              video_url: les.type === 'video' ? les.video_url : null,
+              challenge_instructions: les.type === 'challenge' ? les.challenge_instructions : null,
+              challenge_starter_code: les.type === 'challenge' ? les.challenge_starter_code : null,
+              challenge_expected_output: les.type === 'challenge' ? les.challenge_expected_output : null,
+              challenge_language: les.type === 'challenge' ? les.challenge_language : null,
+            })
+            .select('id')
+            .single();
+          if (lesErr) throw lesErr;
 
-      // Batch insert all lessons at once
-      const lessonPayloads: any[] = [];
-      const lessonModMap: { modIdx: number; lesIdx: number }[] = [];
-      form.modules.forEach((mod, modIdx) => {
-        const moduleId = sortedMods[modIdx]?.id;
-        if (!moduleId) return;
-        mod.lessons.forEach((les, lesIdx) => {
-          lessonPayloads.push({
-            module_id: moduleId,
-            title: les.title,
-            type: les.type,
-            content: les.content,
-            xp_reward: Number(les.xp_reward),
-            sort_order: lesIdx,
-            video_url: les.type === 'video' ? les.video_url : null,
-            challenge_instructions: les.type === 'challenge' ? les.challenge_instructions : null,
-            challenge_starter_code: les.type === 'challenge' ? les.challenge_starter_code : null,
-            challenge_expected_output: les.type === 'challenge' ? les.challenge_expected_output : null,
-            challenge_language: les.type === 'challenge' ? les.challenge_language : null,
-          });
-          lessonModMap.push({ modIdx, lesIdx });
-        });
-      });
-
-      let insertedLessons: any[] = [];
-      if (lessonPayloads.length > 0) {
-        const { data: lesData, error: lesErr } = await supabase
-          .from('lessons')
-          .insert(lessonPayloads)
-          .select('id, module_id, sort_order');
-        if (lesErr) throw lesErr;
-        insertedLessons = lesData || [];
-      }
-
-      // Batch insert all test cases at once
-      const testCasePayloads: any[] = [];
-      // Map inserted lessons back to form structure
-      const lessonsByModule: Record<string, any[]> = {};
-      insertedLessons.forEach(l => {
-        if (!lessonsByModule[l.module_id]) lessonsByModule[l.module_id] = [];
-        lessonsByModule[l.module_id].push(l);
-      });
-      // Sort each group by sort_order
-      Object.values(lessonsByModule).forEach(arr => arr.sort((a, b) => a.sort_order - b.sort_order));
-
-      form.modules.forEach((mod, modIdx) => {
-        const moduleId = sortedMods[modIdx]?.id;
-        if (!moduleId) return;
-        const modLessons = lessonsByModule[moduleId] || [];
-        mod.lessons.forEach((les, lesIdx) => {
+          // Insert test cases
           if (les.type === 'challenge' && les.test_cases.length > 0) {
-            const lessonId = modLessons[lesIdx]?.id;
-            if (!lessonId) return;
-            les.test_cases.forEach((tc, tcIdx) => {
-              testCasePayloads.push({
-                lesson_id: lessonId,
+            const { error: tcErr } = await supabase.from('lesson_test_cases').insert(
+              les.test_cases.map((tc, tcIdx) => ({
+                lesson_id: lesData.id,
                 name: tc.name,
                 input: tc.input,
                 expected: tc.expected,
                 sort_order: tcIdx,
-              });
-            });
+              }))
+            );
+            if (tcErr) throw tcErr;
           }
-        });
-      });
-
-      if (testCasePayloads.length > 0) {
-        const { error: tcErr } = await supabase.from('lesson_test_cases').insert(testCasePayloads);
-        if (tcErr) throw tcErr;
+        }
       }
 
       toast.success(form.id ? 'Course updated!' : 'Course created!');
