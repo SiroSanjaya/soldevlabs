@@ -307,23 +307,23 @@ function OverviewTab() {
             <h3 className="font-semibold text-foreground">Enrollment Trend</h3>
           </div>
           <p className="text-xs text-muted-foreground mb-4">Last 14 days</p>
-          <div className="h-48">
+          <div className="h-52">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={enrollmentsByDate}>
+              <AreaChart data={enrollmentsByDate} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="enrollGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
                     <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.3)" />
-                <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.2)" vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
+                <YAxis tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} allowDecimals={false} width={30} />
                 <RechartsTooltip
-                  contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: 12 }}
-                  labelStyle={{ color: 'hsl(var(--foreground))' }}
+                  contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: 12, padding: '8px 12px' }}
+                  labelStyle={{ color: 'hsl(var(--foreground))', fontWeight: 600, marginBottom: 4 }}
                 />
-                <Area type="monotone" dataKey="count" stroke="hsl(var(--primary))" fill="url(#enrollGrad)" strokeWidth={2} name="Enrollments" />
+                <Area type="monotone" dataKey="count" stroke="hsl(var(--primary))" fill="url(#enrollGrad)" strokeWidth={2} name="Enrollments" dot={{ r: 3, fill: 'hsl(var(--primary))' }} activeDot={{ r: 5, stroke: 'hsl(var(--primary))', strokeWidth: 2 }} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -336,64 +336,65 @@ function OverviewTab() {
             <h3 className="font-semibold text-foreground">XP Distribution</h3>
           </div>
           <p className="text-xs text-muted-foreground mb-4">User XP ranges</p>
-          <div className="h-48">
+          <div className="h-52">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={xpDistribution}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.3)" />
+              <BarChart data={xpDistribution} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.2)" vertical={false} />
                 <XAxis dataKey="range" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <YAxis tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} allowDecimals={false} width={30} />
                 <RechartsTooltip
-                  contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: 12 }}
+                  contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: 12, padding: '8px 12px' }}
+                  cursor={{ fill: 'hsl(var(--muted) / 0.2)' }}
                 />
-                <Bar dataKey="count" fill="hsl(var(--accent))" radius={[6, 6, 0, 0]} name="Users" />
+                <Bar dataKey="count" fill="hsl(var(--accent))" radius={[6, 6, 0, 0]} name="Users" maxBarSize={48} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </PremiumCard>
       </div>
 
-      {/* Pie Charts Row */}
-      <div className="grid lg:grid-cols-3 gap-6">
+      {/* Bottom Charts Row */}
+      <div className="grid lg:grid-cols-5 gap-6">
         {/* Difficulty Breakdown */}
-        <PremiumCard className="p-6">
-          <div className="flex items-center gap-2 mb-1">
+        <PremiumCard className="p-6 lg:col-span-2">
+          <div className="flex items-center gap-2 mb-4">
             <PieChart className="w-4 h-4 text-primary" />
             <h3 className="font-semibold text-foreground text-sm">By Difficulty</h3>
           </div>
-          <div className="h-40">
+          <div className="h-52">
             <ResponsiveContainer width="100%" height="100%">
               <RechartsPie>
-                <Pie data={difficultyData} cx="50%" cy="50%" innerRadius={35} outerRadius={60} paddingAngle={4} dataKey="value">
+                <Pie data={difficultyData} cx="50%" cy="45%" innerRadius={40} outerRadius={70} paddingAngle={3} dataKey="value" strokeWidth={0}>
                   {difficultyData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
                 </Pie>
-                <Legend wrapperStyle={{ fontSize: 10 }} />
-                <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: 12 }} />
+                <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, paddingTop: 12 }} formatter={(value: string) => <span style={{ color: 'hsl(var(--muted-foreground))' }}>{value}</span>} />
+                <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: 12, padding: '8px 12px' }} />
               </RechartsPie>
             </ResponsiveContainer>
           </div>
         </PremiumCard>
 
         {/* Course Popularity */}
-        <PremiumCard className="p-6 lg:col-span-2">
+        <PremiumCard className="p-6 lg:col-span-3">
           <h3 className="font-semibold text-foreground mb-1">Course Popularity</h3>
           <p className="text-xs text-muted-foreground mb-4">By enrollment count</p>
           {courseBreakdown.length === 0 ? (
             <p className="text-sm text-muted-foreground py-8 text-center">No courses yet</p>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {courseBreakdown.map((c, i) => (
                 <div key={i}>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm text-foreground truncate max-w-[50%]">{c.title}</span>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-sm text-foreground truncate max-w-[55%] font-medium">{c.title}</span>
                     <div className="flex items-center gap-2">
                       <Badge variant="secondary" className="text-[10px] capitalize">{c.difficulty}</Badge>
-                      <span className="text-xs font-medium text-accent">{c.enrolled_count}</span>
+                      <span className="text-xs font-semibold text-accent tabular-nums">{c.enrolled_count}</span>
                     </div>
                   </div>
-                  <div className="h-2 bg-secondary/30 rounded-full overflow-hidden">
+                  <div className="h-1.5 bg-secondary/20 rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
-                      animate={{ width: `${(c.enrolled_count / maxEnrolled) * 100}%` }}
+                      animate={{ width: `${Math.max((c.enrolled_count / maxEnrolled) * 100, 2)}%` }}
                       transition={{ delay: i * 0.1, duration: 0.6 }}
                       className="h-full bg-gradient-to-r from-primary/60 to-primary rounded-full"
                     />
