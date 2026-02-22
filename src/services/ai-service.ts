@@ -1,6 +1,18 @@
+import { supabase } from '@/integrations/supabase/client';
+
 type Msg = { role: "user" | "assistant"; content: string };
 
 const AI_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-assistant`;
+
+async function getAuthHeaders(): Promise<Record<string, string>> {
+  const { data: { session } } = await supabase.auth.getSession();
+  const token = session?.access_token || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+    apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+  };
+}
 
 export async function streamChat({
   messages,
@@ -16,12 +28,10 @@ export async function streamChat({
   onError: (error: string) => void;
 }) {
   try {
+    const headers = await getAuthHeaders();
     const resp = await fetch(AI_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-      },
+      headers,
       body: JSON.stringify({ messages, mode: "tutor", context }),
     });
 
@@ -75,12 +85,10 @@ export async function aiRequest({
   mode: "code-review" | "recommend";
   context?: string;
 }): Promise<string> {
+  const headers = await getAuthHeaders();
   const resp = await fetch(AI_URL, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-    },
+    headers,
     body: JSON.stringify({ messages, mode, context }),
   });
 

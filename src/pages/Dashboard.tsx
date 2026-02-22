@@ -74,9 +74,9 @@ const Dashboard = () => {
 
   const greeting = (() => {
     const h = new Date().getHours();
-    if (h < 12) return 'Good morning';
-    if (h < 18) return 'Good afternoon';
-    return 'Good evening';
+    if (h < 12) return t('dashboard.greeting_morning');
+    if (h < 18) return t('dashboard.greeting_afternoon');
+    return t('dashboard.greeting_evening');
   })();
 
   return (
@@ -126,9 +126,9 @@ const Dashboard = () => {
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-foreground">
               {greeting}, <span className="text-gradient">{displayName}</span> 👋
             </h1>
-            <p className="text-sm text-muted-foreground mt-2 max-w-md">
-              Continue your Solana journey. You're making great progress.
-            </p>
+             <p className="text-sm text-muted-foreground mt-2 max-w-md">
+               {t('dashboard.continue_journey')}
+             </p>
           </motion.div>
 
           {/* === Stat Cards — Bento Grid === */}
@@ -165,7 +165,7 @@ const Dashboard = () => {
                         </div>
                         <p className="text-[11px] text-muted-foreground mt-1.5 flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-                          Soulbound Token
+                          {t('dashboard.soulbound')}
                         </p>
                       </div>
                       <div className="relative">
@@ -192,7 +192,7 @@ const Dashboard = () => {
                     <div className="relative">
                       <LevelBadge level={level} size="md" />
                       <p className="text-[10px] text-muted-foreground mt-2 font-medium">
-                        {((level + 1) ** 2 * 100 - xp).toLocaleString()} XP to next
+                        {((level + 1) ** 2 * 100 - xp).toLocaleString()} {t('dashboard.xp_to_next')}
                       </p>
                     </div>
                   </div>
@@ -220,7 +220,7 @@ const Dashboard = () => {
                         <Flame className="w-8 h-8 text-destructive mb-1 mx-auto" />
                       </motion.div>
                       <div className="text-2xl font-display font-bold text-foreground">{currentStreak}</div>
-                      <p className="text-[10px] text-muted-foreground font-medium">day streak</p>
+                      <p className="text-[10px] text-muted-foreground font-medium">{t('dashboard.day_streak')}</p>
                     </div>
                   </div>
                 </motion.div>
@@ -235,8 +235,8 @@ const Dashboard = () => {
                   <div className="relative h-full p-5 rounded-2xl bg-card border border-border/50 flex flex-col items-center justify-center text-center overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-b from-primary/[0.02] to-transparent" />
                     <Trophy className="w-8 h-8 text-primary mb-1 relative" />
-                    <div className="text-2xl font-display font-bold text-foreground relative">#—</div>
-                    <p className="text-[10px] text-muted-foreground font-medium relative">Unranked</p>
+                     <div className="text-2xl font-display font-bold text-foreground relative">#—</div>
+                    <p className="text-[10px] text-muted-foreground font-medium relative">{t('dashboard.unranked')}</p>
                   </div>
                 </motion.div>
 
@@ -251,7 +251,7 @@ const Dashboard = () => {
                   <Link to="/leaderboard" className="relative block h-full p-5 rounded-2xl bg-card border border-border/50 flex flex-col items-center justify-center text-center overflow-hidden hover:border-primary/30 transition-colors duration-300">
                     <div className="absolute inset-0 bg-solana-gradient opacity-[0.02] group-hover:opacity-[0.06] transition-opacity duration-500" />
                     <TrendingUp className="w-6 h-6 text-primary mb-2 group-hover:scale-110 transition-transform relative" />
-                    <p className="text-xs font-semibold text-foreground relative">Leaderboard</p>
+                    <p className="text-xs font-semibold text-foreground relative">{t('nav.leaderboard')}</p>
                     <ArrowRight className="w-3 h-3 text-muted-foreground mt-1 group-hover:translate-x-1 transition-transform relative" />
                   </Link>
                 </motion.div>
@@ -275,8 +275,8 @@ const Dashboard = () => {
                   </div>
                   {t('dashboard.current_courses')}
                 </h3>
-                <Link to="/courses" className="text-xs text-primary font-medium hover:text-primary/80 flex items-center gap-1 group">
-                  See all <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                 <Link to="/courses" className="text-xs text-primary font-medium hover:text-primary/80 flex items-center gap-1 group">
+                   {t('dashboard.see_all')} <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
@@ -361,7 +361,7 @@ const Dashboard = () => {
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.02] to-accent/[0.02]" />
                 <div className="relative">
                   <h3 className="font-display font-semibold text-foreground mb-4 flex items-center gap-2">
-                    <Target className="w-4 h-4 text-primary" /> Skill Progress
+                    <Target className="w-4 h-4 text-primary" /> {t('dashboard.skill_progress')}
                   </h3>
                   <div className="space-y-3">
                     {[

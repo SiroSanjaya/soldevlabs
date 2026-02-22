@@ -47,11 +47,11 @@ const partnerLogos = [
   )},
 ];
 
-const howItWorks = [
-  { step: '01', title: 'Pick Your Path', desc: 'Choose from curated tracks — Rust, Anchor, Token-2022, or full-stack Solana dApps.', icon: Target, color: 'text-primary' },
-  { step: '02', title: 'Code & Learn', desc: 'Solve hands-on coding challenges in our browser IDE with instant feedback and tests.', icon: Code, color: 'text-accent' },
-  { step: '03', title: 'Earn XP & Level Up', desc: 'Gain experience points, maintain streaks, and climb the leaderboard.', icon: TrendingUp, color: 'text-primary' },
-  { step: '04', title: 'Get Certified On-Chain', desc: 'Mint soulbound NFT credentials on Solana proving your skills to the world.', icon: Award, color: 'text-accent' },
+const howItWorksData = (t: (k: string) => string) => [
+  { step: '01', title: t('how.step1_title'), desc: t('how.step1_desc'), icon: Target, color: 'text-primary' },
+  { step: '02', title: t('how.step2_title'), desc: t('how.step2_desc'), icon: Code, color: 'text-accent' },
+  { step: '03', title: t('how.step3_title'), desc: t('how.step3_desc'), icon: TrendingUp, color: 'text-primary' },
+  { step: '04', title: t('how.step4_title'), desc: t('how.step4_desc'), icon: Award, color: 'text-accent' },
 ];
 
 const techStack = [
@@ -121,8 +121,8 @@ const Index = () => {
                     </span>
                     LIVE
                   </span>
-                  <span className="w-px h-3 bg-border" />
-                  Powered by Solana
+                   <span className="w-px h-3 bg-border" />
+                  {t('hero.powered_by')}
                 </span>
               </motion.div>
 
@@ -160,14 +160,14 @@ const Index = () => {
                 </Link>
                 <Link to="/courses">
                   <Button variant="outline" size="lg" className="border-border/50 text-muted-foreground hover:text-foreground px-6 gap-2 font-medium text-sm h-12 rounded-xl bg-card/30 backdrop-blur-sm hover:bg-card/60">
-                    <Play className="w-4 h-4" /> Watch Demo
+                    <Play className="w-4 h-4" /> {t('hero.watch_demo')}
                   </Button>
                 </Link>
               </motion.div>
 
               {/* Quick trust signals */}
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex flex-col gap-2 mb-10">
-                {['Browser-based IDE — no setup required', 'Earn verifiable on-chain credentials', 'Free to start, upgrade anytime'].map((item, i) => (
+                {[t('hero.trust_1'), t('hero.trust_2'), t('hero.trust_3')].map((item, i) => (
                   <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground/70">
                     <CheckCircle className="w-3.5 h-3.5 text-accent shrink-0" />
                     <span>{item}</span>
@@ -274,7 +274,7 @@ const Index = () => {
       <section className="border-y border-border/20 bg-card/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <div className="flex items-center gap-8 sm:gap-12 overflow-hidden">
-            <span className="text-[10px] text-muted-foreground/70 uppercase tracking-[0.25em] font-semibold whitespace-nowrap shrink-0">Ecosystem</span>
+            <span className="text-[10px] text-muted-foreground/70 uppercase tracking-[0.25em] font-semibold whitespace-nowrap shrink-0">{t('landing.ecosystem')}</span>
             <div className="w-px h-4 bg-border/40 shrink-0" />
             <div className="flex items-center gap-8 sm:gap-12 overflow-x-auto scrollbar-none">
               {partnerLogos.map((partner, i) => (
@@ -301,16 +301,16 @@ const Index = () => {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_0%,hsl(var(--primary)/0.06),transparent_70%)]" />
         </div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-16">
+           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-16">
             <p className="text-xs uppercase tracking-[0.25em] text-accent font-semibold mb-4 inline-flex items-center gap-3">
-              <span className="w-8 h-px bg-accent/50" /> How It Works <span className="w-8 h-px bg-accent/50" />
+              <span className="w-8 h-px bg-accent/50" /> {t('how.label')} <span className="w-8 h-px bg-accent/50" />
             </p>
-            <h2 className="font-display text-3xl sm:text-[2.75rem] font-bold text-foreground leading-[1.1] mb-4">From Zero to On-Chain in 4 Steps</h2>
-            <p className="text-muted-foreground text-sm max-w-lg mx-auto">No local setup needed. Open your browser, pick a course, and start writing Solana programs in minutes.</p>
+            <h2 className="font-display text-3xl sm:text-[2.75rem] font-bold text-foreground leading-[1.1] mb-4">{t('how.title')}</h2>
+            <p className="text-muted-foreground text-sm max-w-lg mx-auto">{t('how.desc')}</p>
           </motion.div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {howItWorks.map((item, i) => (
+            {howItWorksData(t).map((item, i) => (
               <motion.div
                 key={item.step}
                 initial={{ opacity: 0, y: 30 }}
@@ -348,10 +348,10 @@ const Index = () => {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-16 max-w-xl">
             <p className="text-xs uppercase tracking-[0.25em] text-primary font-semibold mb-4 flex items-center gap-3">
-              <span className="w-8 h-px bg-primary/50" /> Why SolDev Labs
+              <span className="w-8 h-px bg-primary/50" /> {t('features.why')}
             </p>
             <h2 className="font-display text-3xl sm:text-[2.75rem] font-bold text-foreground leading-[1.1] mb-4">{t('features.title')}</h2>
-            <p className="text-muted-foreground text-sm leading-relaxed">Everything you need to go from zero to deploying production Solana programs.</p>
+            <p className="text-muted-foreground text-sm leading-relaxed">{t('features.subtitle')}</p>
           </motion.div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
