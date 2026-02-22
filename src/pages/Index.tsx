@@ -663,7 +663,7 @@ const Index = () => {
                     <div className="hidden sm:flex flex-col gap-1">
                       <div className="flex items-center gap-2 text-[10px]">
                         <span className="w-2 h-2 rounded-full bg-accent animate-pulse shadow-sm shadow-accent/50" />
-                        <span className="text-foreground font-bold">142 online now</span>
+                        <span className="text-foreground font-bold">142 {t('landing.online_now')}</span>
                       </div>
                       <span className="text-[9px] text-muted-foreground">Discord · GitHub · Forum</span>
                     </div>
@@ -681,10 +681,10 @@ const Index = () => {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-14">
             <p className="text-xs uppercase tracking-[0.25em] text-primary font-semibold mb-4 inline-flex items-center gap-3">
-              <span className="w-8 h-px bg-primary/50" /> Tech You'll Master <span className="w-8 h-px bg-primary/50" />
+              <span className="w-8 h-px bg-primary/50" /> {t('landing.tech_stack')} <span className="w-8 h-px bg-primary/50" />
             </p>
-            <h2 className="font-display text-3xl sm:text-[2.75rem] font-bold text-foreground leading-[1.1] mb-4">The Full Solana Stack</h2>
-            <p className="text-muted-foreground text-sm max-w-lg mx-auto">Learn the exact tools and frameworks used by top Solana teams to build production-grade dApps.</p>
+            <h2 className="font-display text-3xl sm:text-[2.75rem] font-bold text-foreground leading-[1.1] mb-4">{t('landing.tech_stack_title')}</h2>
+            <p className="text-muted-foreground text-sm max-w-lg mx-auto">{t('landing.tech_subtitle')}</p>
           </motion.div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
@@ -717,13 +717,13 @@ const Index = () => {
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-14 gap-4">
             <div>
               <p className="text-xs uppercase tracking-[0.25em] text-accent font-semibold mb-4 flex items-center gap-3">
-                <span className="w-8 h-px bg-accent/50" /> Structured Learning
+                <span className="w-8 h-px bg-accent/50" /> {t('landing.structured_learning')}
               </p>
-              <h2 className="font-display text-3xl sm:text-[2.75rem] font-bold text-foreground leading-[1.1] mb-3">Curated Paths</h2>
-              <p className="text-muted-foreground text-sm max-w-md">Follow step-by-step tracks designed by Solana experts. Each path takes you from fundamentals to advanced topics.</p>
+              <h2 className="font-display text-3xl sm:text-[2.75rem] font-bold text-foreground leading-[1.1] mb-3">{t('landing.curated_paths')}</h2>
+              <p className="text-muted-foreground text-sm max-w-md">{t('landing.curated_paths_desc')}</p>
             </div>
             <Link to="/courses" className="text-sm text-primary hover:text-primary/80 flex items-center gap-1.5 font-medium transition-colors group shrink-0">
-              View all paths <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+              {t('landing.view_all_paths')} <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
 
@@ -744,7 +744,7 @@ const Index = () => {
                     <h3 className="font-display font-bold text-foreground mb-2.5 text-base group-hover:text-primary transition-colors">{path.name}</h3>
                     <p className="text-sm text-muted-foreground mb-5 leading-relaxed line-clamp-2">{path.description}</p>
                     <div className="flex items-center gap-1.5 text-xs text-primary font-semibold">
-                      {path.courseIds.length} courses <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
+                      {path.courseIds.length} {t('landing.courses_count')} <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
                     </div>
                   </div>
                 </Link>
@@ -760,13 +760,13 @@ const Index = () => {
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-14 gap-4">
             <div>
               <p className="text-xs uppercase tracking-[0.25em] text-primary font-semibold mb-4 flex items-center gap-3">
-                <span className="w-8 h-px bg-primary/50" /> Start Building
+                <span className="w-8 h-px bg-primary/50" /> {t('landing.start_building')}
               </p>
               <h2 className="font-display text-3xl sm:text-[2.75rem] font-bold text-foreground leading-[1.1] mb-3">{t('courses.title')}</h2>
-              <p className="text-muted-foreground text-sm max-w-md">Hands-on courses with real-world projects. Each course includes coding challenges, quizzes, and a final project.</p>
+              <p className="text-muted-foreground text-sm max-w-md">{t('landing.courses_desc')}</p>
             </div>
             <Link to="/courses" className="text-sm text-primary hover:text-primary/80 flex items-center gap-1.5 font-medium transition-colors group shrink-0">
-              All courses <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+              {t('landing.all_courses')} <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -785,10 +785,10 @@ const Index = () => {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-16">
             <p className="text-xs uppercase tracking-[0.25em] text-accent font-semibold mb-4 inline-flex items-center gap-3">
-              <span className="w-8 h-px bg-accent/50" /> Community <span className="w-8 h-px bg-accent/50" />
+              <span className="w-8 h-px bg-accent/50" /> {t('landing.testimonials_label')} <span className="w-8 h-px bg-accent/50" />
             </p>
-            <h2 className="font-display text-3xl sm:text-[2.75rem] font-bold text-foreground leading-[1.1] mb-4">What Developers Say</h2>
-            <p className="text-muted-foreground text-sm max-w-lg mx-auto">Join a growing community of Solana builders shipping real products.</p>
+            <h2 className="font-display text-3xl sm:text-[2.75rem] font-bold text-foreground leading-[1.1] mb-4">{t('landing.testimonials')}</h2>
+            <p className="text-muted-foreground text-sm max-w-lg mx-auto">{t('landing.testimonials_subtitle')}</p>
           </motion.div>
 
           <div className="grid sm:grid-cols-3 gap-4">
@@ -838,13 +838,13 @@ const Index = () => {
             <div className="relative text-center py-20 sm:py-24 px-6 sm:px-12">
               <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border/30 bg-secondary/30 text-[11px] text-muted-foreground font-medium mb-8">
-                  <Sparkles className="w-3 h-3 text-primary" /> Free to start — no credit card required
+                  <Sparkles className="w-3 h-3 text-primary" /> {t('landing.cta_free')}
                 </div>
                 <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-5 leading-[1.05] tracking-[-0.02em]">
-                  Ready to build on<br /><span className="text-gradient">Solana</span>?
+                  {t('landing.cta_title')}<br /><span className="text-gradient">Solana</span>?
                 </h2>
                 <p className="text-muted-foreground max-w-md mx-auto mb-10 text-sm sm:text-base">
-                  Join thousands of developers earning on-chain credentials and shipping real dApps.
+                  {t('landing.cta_desc')}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
                   <Link to="/courses">
@@ -855,14 +855,14 @@ const Index = () => {
                   </Link>
                   <Link to="/leaderboard">
                     <Button variant="outline" size="lg" className="border-border/50 text-muted-foreground hover:text-foreground px-6 gap-2 font-medium text-sm h-13 rounded-xl bg-card/30 hover:bg-card/60">
-                      <Trophy className="w-4 h-4" /> View Leaderboard
+                      <Trophy className="w-4 h-4" /> {t('landing.view_leaderboard')}
                     </Button>
                   </Link>
                 </div>
 
                 {/* Newsletter */}
                 <div className="max-w-sm mx-auto mt-12">
-                  <p className="text-xs text-muted-foreground/50 mb-3">Weekly Solana dev tips & ecosystem updates</p>
+                  <p className="text-xs text-muted-foreground/50 mb-3">{t('landing.weekly_tips')}</p>
                   {subscribed ? (
                     <motion.p initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-sm text-accent font-bold">
                       ✓ Subscribed!
