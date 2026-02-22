@@ -5,20 +5,15 @@ import {
   Transaction,
   TransactionInstruction,
   PublicKey,
-  SystemProgram,
 } from '@solana/web3.js';
 import { useAuth } from '@/hooks/useAuth';
 import { useLearningService } from '@/services/ServiceProvider';
 import { analytics } from '@/services/analytics';
 import { supabase } from '@/integrations/supabase/client';
-import {
-  PROGRAM_ID,
-  deriveCoursePDA,
-  deriveEnrollmentPDA,
-  parseOnChainError,
-} from '@/services/onchain-constants';
 
 export type EnrollmentStatus = 'idle' | 'signing' | 'confirming' | 'success' | 'error';
+
+const MEMO_PROGRAM_ID = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
 
 interface UseEnrollCourseReturn {
   enroll: (courseId: string, courseTitle: string) => Promise<boolean>;
@@ -29,14 +24,10 @@ interface UseEnrollCourseReturn {
 }
 
 /**
- * Hook for course enrollment via wallet-signed transaction on Devnet.
+ * Hook for course enrollment via wallet-signed Memo transaction on Devnet.
  *
- * Uses the real Anchor program's `enroll` instruction.
- * The learner signs the transaction directly — no backend needed.
- *
- * Program: ACADBRCB3zGvo1KSCbkztS33ZNzeBv2d7bqGceti3ucf
- * Instruction: enroll(course_id: String)
- * Seeds: ["enrollment", course_id.as_bytes(), learner.key()]
+ * Signs a Memo transaction recording enrollment on-chain (visible on Explorer),
+ * then persists enrollment to database.
  */
 export function useEnrollCourse(): UseEnrollCourseReturn {
   const { publicKey, sendTransaction, connected } = useWallet();
@@ -54,7 +45,6 @@ export function useEnrollCourse(): UseEnrollCourseReturn {
     setError(null);
   }, []);
 
-  // Helper: persist enrollment to database
   const persistEnrollment = useCallback(async (courseId: string) => {
     if (!user?.id) return;
     await supabase.from('enrollments').upsert(
@@ -82,78 +72,47 @@ export function useEnrollCourse(): UseEnrollCourseReturn {
       setStatus('signing');
       setError(null);
 
-      let onChainSuccess = false;
-      let signature: string | null = null;
+      // Build Memo instruction with enrollment data
+      const memoData = JSON.stringify({
+        action: 'enroll',
+        course_id: courseId,
+        course_title: courseTitle,
+        learner: publicKey.toBase58(),
+        timestamp: Date.now(),
+      });
 
-      try {
-        // Derive PDAs per INTEGRATION.md
-        const [coursePda] = deriveCoursePDA(courseId);
-        const [enrollmentPda] = deriveEnrollmentPDA(courseId, publicKey);
+      const memoInstruction = new TransactionInstruction({
+        keys: [{ pubkey: publicKey, isSigner: true, isWritable: false }],
+        programId: MEMO_PROGRAM_ID,
+        data: Buffer.from(memoData, 'utf-8'),
+      });
 
-        // Build the Anchor enroll instruction
-        const enrollDiscriminator = Buffer.from([
-          0x6a, 0x26, 0xd6, 0x8b, 0x59, 0xd1, 0x0a, 0x4f,
-        ]);
+      const transaction = new Transaction().add(memoInstruction);
 
-        const courseIdBytes = Buffer.from(courseId, 'utf-8');
-        const courseIdLen = Buffer.alloc(4);
-        courseIdLen.writeUInt32LE(courseIdBytes.length, 0);
+      const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
+      transaction.recentBlockhash = blockhash;
+      transaction.feePayer = publicKey;
 
-        const instructionData = Buffer.concat([
-          enrollDiscriminator,
-          courseIdLen,
-          courseIdBytes,
-        ]);
+      setStatus('confirming');
 
-        const enrollInstruction = new TransactionInstruction({
-          keys: [
-            { pubkey: coursePda, isSigner: false, isWritable: false },
-            { pubkey: enrollmentPda, isSigner: false, isWritable: true },
-            { pubkey: publicKey, isSigner: true, isWritable: true },
-            { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
-          ],
-          programId: PROGRAM_ID,
-          data: instructionData,
-        });
+      const signature = await sendTransaction(transaction, connection);
 
-        const transaction = new Transaction().add(enrollInstruction);
+      await connection.confirmTransaction(
+        { signature, blockhash, lastValidBlockHeight },
+        'confirmed'
+      );
 
-        const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
-        transaction.recentBlockhash = blockhash;
-        transaction.feePayer = publicKey;
+      setTxSignature(signature);
+      console.log(`[ON-CHAIN] Enrollment memo tx confirmed: ${signature}`);
 
-        setStatus('confirming');
-
-        signature = await sendTransaction(transaction, connection);
-
-        await connection.confirmTransaction(
-          { signature, blockhash, lastValidBlockHeight },
-          'confirmed'
-        );
-
-        onChainSuccess = true;
-        setTxSignature(signature);
-        console.log(`[ON-CHAIN] Enrollment tx confirmed: ${signature}`);
-      } catch (onChainErr: any) {
-        console.warn('[ON-CHAIN] Enrollment failed, falling back to off-chain:', onChainErr?.message);
-        // If user rejected the transaction, don't fall back
-        if (onChainErr?.message?.includes('User rejected')) {
-          setError('Transaction cancelled by user');
-          setStatus('error');
-          return false;
-        }
-        // Otherwise fall back to off-chain silently
-      }
-
-      // Always persist to database (off-chain enrollment)
+      // Persist to database
       await persistEnrollment(courseId);
 
-      // Track analytics
       analytics.track({
         name: 'course_enrolled',
         params: {
           courseId,
-          method: onChainSuccess ? 'on-chain' : 'off-chain-fallback',
+          method: 'on-chain-memo',
           txSignature: signature,
           wallet: publicKey.toBase58(),
         },
@@ -162,10 +121,25 @@ export function useEnrollCourse(): UseEnrollCourseReturn {
       setStatus('success');
       return true;
     } catch (err: any) {
-      console.error('Enrollment failed:', err);
-      setError(parseOnChainError(err));
-      setStatus('error');
-      return false;
+      console.error('Enrollment transaction failed:', err);
+
+      if (err?.message?.includes('User rejected')) {
+        setError('Transaction cancelled by user');
+        setStatus('error');
+        return false;
+      }
+
+      // If on-chain fails for other reasons, still enroll off-chain
+      try {
+        await persistEnrollment(courseId);
+        analytics.track({ name: 'course_enrolled', params: { courseId, method: 'off-chain-fallback' } });
+        setStatus('success');
+        return true;
+      } catch (fallbackErr: any) {
+        setError(fallbackErr?.message || 'Enrollment failed');
+        setStatus('error');
+        return false;
+      }
     }
   }, [connected, publicKey, connection, sendTransaction, user, learningService, persistEnrollment]);
 
