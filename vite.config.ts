@@ -29,6 +29,8 @@ export default defineConfig(({ mode }) => ({
       "@tanstack/react-query",
       "@solana/wallet-adapter-react",
       "@solana/wallet-adapter-base",
+      "@coral-xyz/anchor",
+      "@solana/web3.js",
       "framer-motion",
     ],
   },

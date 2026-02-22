@@ -107,7 +107,7 @@ type AnalyticsEvent =
   | { name: 'lesson_started'; params: { course_id: string; lesson_id: string; lesson_type: string } }
   | { name: 'lesson_completed'; params: { course_id: string; lesson_id: string; xp_earned: number } }
   | { name: 'challenge_run'; params: { course_id: string; lesson_id: string; passed: boolean } }
-  | { name: 'course_enrolled'; params: { courseId: string; method: string; txSignature?: string; wallet?: string } }
+  | { name: 'course_enrolled'; params: { courseId: string; method: string; txSignature?: string; wallet?: string; program?: string } }
   | { name: 'course_completed'; params: { course_id: string; xp_earned: number } }
   | { name: 'wallet_connected'; params: { wallet_name: string } }
   | { name: 'wallet_disconnected'; params: Record<string, never> }

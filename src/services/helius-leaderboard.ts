@@ -1,21 +1,21 @@
 /**
  * Helius DAS API integration for on-chain leaderboard.
  * Indexes XP soulbound token (Token-2022) balances to derive rankings.
- * 
- * Falls back to mock data when VITE_HELIUS_API_KEY is not configured
- * or when no on-chain data is available (e.g. pre-devnet deployment).
+ *
+ * Uses the official XP mint from the Superteam Academy program:
+ * XP Mint: xpXPUjkfk7t4AJF1tYUoyAYxzuM5DhinZWS1WjfjAu3
+ *
+ * Falls back to mock data when VITE_HELIUS_API_KEY is not configured.
  */
 
 import type { LeaderboardEntry } from './types';
 import { MOCK_LEADERBOARD } from './mock-data';
+import { XP_MINT, calculateLevel } from './onchain-constants';
 
 const HELIUS_API_KEY = import.meta.env.VITE_HELIUS_API_KEY;
 const HELIUS_RPC_URL = HELIUS_API_KEY
   ? `https://devnet.helius-rpc.com/?api-key=${HELIUS_API_KEY}`
   : null;
-
-// XP Token Mint (Token-2022 soulbound) — replace with actual mint after deployment
-const XP_TOKEN_MINT = import.meta.env.VITE_XP_TOKEN_MINT || '';
 
 interface HeliusAsset {
   id: string;
@@ -45,11 +45,10 @@ interface HeliusSearchResponse {
 }
 
 /**
- * Search for all holders of the XP token using Helius DAS API.
- * Uses searchAssets to find all token accounts for the XP mint.
+ * Fetch all holders of the XP token using Helius DAS getTokenLargestAccounts.
  */
 async function fetchXPHolders(): Promise<Array<{ wallet: string; balance: number }>> {
-  if (!HELIUS_RPC_URL || !XP_TOKEN_MINT) return [];
+  if (!HELIUS_RPC_URL) return [];
 
   try {
     const response = await fetch(HELIUS_RPC_URL, {
@@ -60,7 +59,7 @@ async function fetchXPHolders(): Promise<Array<{ wallet: string; balance: number
         id: 'xp-leaderboard',
         method: 'searchAssets',
         params: {
-          grouping: ['collection', XP_TOKEN_MINT],
+          grouping: ['collection', XP_MINT.toBase58()],
           page: 1,
           limit: 100,
           sortBy: { sortBy: 'created', sortDirection: 'desc' },
@@ -88,7 +87,7 @@ async function fetchXPHolders(): Promise<Array<{ wallet: string; balance: number
  * Get an individual wallet's XP token balance via Helius DAS API.
  */
 export async function getWalletXPBalance(walletAddress: string): Promise<number> {
-  if (!HELIUS_RPC_URL || !XP_TOKEN_MINT) return 0;
+  if (!HELIUS_RPC_URL) return 0;
 
   try {
     const response = await fetch(HELIUS_RPC_URL, {
@@ -110,8 +109,9 @@ export async function getWalletXPBalance(walletAddress: string): Promise<number>
     const data = await response.json();
     const items = data.result?.items || [];
 
+    const xpMintStr = XP_MINT.toBase58();
     const xpToken = items.find(
-      (item: HeliusAsset) => item.id === XP_TOKEN_MINT || item.token_info?.mint_authority === XP_TOKEN_MINT
+      (item: HeliusAsset) => item.id === xpMintStr || item.token_info?.mint_authority === xpMintStr
     );
 
     if (xpToken?.token_info?.balance) {
@@ -131,7 +131,6 @@ export async function getWalletXPBalance(walletAddress: string): Promise<number>
 export async function fetchLeaderboard(
   timeframe: 'weekly' | 'monthly' | 'alltime' = 'alltime'
 ): Promise<LeaderboardEntry[]> {
-  // Try fetching on-chain data first
   const holders = await fetchXPHolders();
 
   if (holders.length > 0) {
@@ -144,12 +143,12 @@ export async function fetchLeaderboard(
         avatar: '',
       },
       xp: Math.round(holder.balance),
-      level: Math.floor(Math.sqrt(holder.balance / 100)),
-      streak: 0, // Streak is frontend-only, not available on-chain
+      level: calculateLevel(holder.balance),
+      streak: 0, // Streak is frontend-only per spec
     }));
   }
 
-  // Fallback to mock data (sorted by timeframe for variety)
+  // Fallback to mock data
   if (timeframe === 'weekly') {
     return [...MOCK_LEADERBOARD].sort((a, b) => b.streak - a.streak).map((e, i) => ({ ...e, rank: i + 1 }));
   }
@@ -168,5 +167,5 @@ function truncateWallet(addr: string): string {
  * Check if Helius DAS API is configured and available.
  */
 export function isHeliusConfigured(): boolean {
-  return !!HELIUS_API_KEY && !!XP_TOKEN_MINT;
+  return !!HELIUS_API_KEY;
 }

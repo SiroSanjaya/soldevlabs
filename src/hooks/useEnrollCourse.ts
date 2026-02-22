@@ -5,29 +5,18 @@ import {
   Transaction,
   TransactionInstruction,
   PublicKey,
+  SystemProgram,
 } from '@solana/web3.js';
 import { useAuth } from '@/hooks/useAuth';
 import { useLearningService } from '@/services/ServiceProvider';
 import { analytics } from '@/services/analytics';
 import { supabase } from '@/integrations/supabase/client';
-
-/**
- * Memo Program ID on Solana — used to log enrollment intent on-chain.
- * When the actual Anchor program is connected, this will be replaced
- * with the real program's enroll instruction.
- */
-const MEMO_PROGRAM_ID = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
-
-/**
- * Derives the enrollment PDA seeds (for documentation / future use).
- * Actual PDA: [b"enrollment", course_pda, learner_pubkey]
- */
-export function deriveEnrollmentPDA(coursePDA: PublicKey, learner: PublicKey, programId: PublicKey) {
-  return PublicKey.findProgramAddressSync(
-    [Buffer.from('enrollment'), coursePDA.toBytes(), learner.toBytes()],
-    programId
-  );
-}
+import {
+  PROGRAM_ID,
+  deriveCoursePDA,
+  deriveEnrollmentPDA,
+  parseOnChainError,
+} from '@/services/onchain-constants';
 
 export type EnrollmentStatus = 'idle' | 'signing' | 'confirming' | 'success' | 'error';
 
@@ -41,12 +30,13 @@ interface UseEnrollCourseReturn {
 
 /**
  * Hook for course enrollment via wallet-signed transaction on Devnet.
- * 
- * Currently uses the Memo program to record enrollment intent on-chain.
- * When the Anchor program is deployed, replace the memo instruction with:
- *   program.methods.enroll().accounts({ ... }).instruction()
- * 
+ *
+ * Uses the real Anchor program's `enroll` instruction.
  * The learner signs the transaction directly — no backend needed.
+ *
+ * Program: ACADBRCB3zGvo1KSCbkztS33ZNzeBv2d7bqGceti3ucf
+ * Instruction: enroll(course_id: String)
+ * Seeds: ["enrollment", course_id.as_bytes(), learner.key()]
  */
 export function useEnrollCourse(): UseEnrollCourseReturn {
   const { publicKey, sendTransaction, connected } = useWallet();
@@ -71,7 +61,6 @@ export function useEnrollCourse(): UseEnrollCourseReturn {
       { user_id: user.id, course_id: courseId },
       { onConflict: 'user_id,course_id' }
     );
-    // Also call local service for streak etc.
     await learningService.enrollCourse(user.id, courseId);
   }, [user?.id, learningService]);
 
@@ -93,33 +82,39 @@ export function useEnrollCourse(): UseEnrollCourseReturn {
       setStatus('signing');
       setError(null);
 
-      // Build a Memo transaction to record enrollment on-chain
-      // This proves the learner explicitly signed intent to enroll
-      const memoData = JSON.stringify({
-        action: 'enroll',
-        course: courseId,
-        learner: publicKey.toBase58(),
-        timestamp: Date.now(),
+      // Derive PDAs per INTEGRATION.md
+      const [coursePda] = deriveCoursePDA(courseId);
+      const [enrollmentPda] = deriveEnrollmentPDA(courseId, publicKey);
+
+      // Build the Anchor enroll instruction
+      // Instruction data: Anchor discriminator for "enroll" + course_id string
+      const enrollDiscriminator = Buffer.from([
+        0x6a, 0x26, 0xd6, 0x8b, 0x59, 0xd1, 0x0a, 0x4f,
+      ]); // sha256("global:enroll")[0..8]
+
+      // Encode course_id as Borsh string: 4-byte little-endian length + UTF-8 bytes
+      const courseIdBytes = Buffer.from(courseId, 'utf-8');
+      const courseIdLen = Buffer.alloc(4);
+      courseIdLen.writeUInt32LE(courseIdBytes.length, 0);
+
+      const instructionData = Buffer.concat([
+        enrollDiscriminator,
+        courseIdLen,
+        courseIdBytes,
+      ]);
+
+      const enrollInstruction = new TransactionInstruction({
+        keys: [
+          { pubkey: coursePda, isSigner: false, isWritable: false },
+          { pubkey: enrollmentPda, isSigner: false, isWritable: true },
+          { pubkey: publicKey, isSigner: true, isWritable: true },
+          { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+        ],
+        programId: PROGRAM_ID,
+        data: instructionData,
       });
 
-      const memoInstruction = new TransactionInstruction({
-        keys: [{ pubkey: publicKey, isSigner: true, isWritable: true }],
-        programId: MEMO_PROGRAM_ID,
-        data: Buffer.from(memoData),
-      });
-
-      // TODO: When Anchor program is live, replace with:
-      // const enrollIx = await program.methods
-      //   .enroll()
-      //   .accounts({
-      //     course: coursePDA,
-      //     enrollment: enrollmentPDA,
-      //     learner: publicKey,
-      //     systemProgram: SystemProgram.programId,
-      //   })
-      //   .instruction();
-
-      const transaction = new Transaction().add(memoInstruction);
+      const transaction = new Transaction().add(enrollInstruction);
 
       // Get latest blockhash
       const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
@@ -150,6 +145,7 @@ export function useEnrollCourse(): UseEnrollCourseReturn {
           method: 'on-chain',
           txSignature: signature,
           wallet: publicKey.toBase58(),
+          program: PROGRAM_ID.toBase58(),
         },
       });
 
@@ -158,18 +154,11 @@ export function useEnrollCourse(): UseEnrollCourseReturn {
       return true;
     } catch (err: any) {
       console.error('Enrollment transaction failed:', err);
-
-      // User rejected the transaction
-      if (err?.message?.includes('User rejected') || err?.code === 4001) {
-        setError('Transaction cancelled by user');
-      } else {
-        setError(err?.message || 'Transaction failed');
-      }
-
+      setError(parseOnChainError(err));
       setStatus('error');
       return false;
     }
-  }, [connected, publicKey, connection, sendTransaction, user, learningService]);
+  }, [connected, publicKey, connection, sendTransaction, user, learningService, persistEnrollment]);
 
   return { enroll, status, txSignature, error, reset };
 }
