@@ -82,59 +82,70 @@ export function useEnrollCourse(): UseEnrollCourseReturn {
       setStatus('signing');
       setError(null);
 
-      // Derive PDAs per INTEGRATION.md
-      const [coursePda] = deriveCoursePDA(courseId);
-      const [enrollmentPda] = deriveEnrollmentPDA(courseId, publicKey);
+      let onChainSuccess = false;
+      let signature: string | null = null;
 
-      // Build the Anchor enroll instruction
-      // Instruction data: Anchor discriminator for "enroll" + course_id string
-      const enrollDiscriminator = Buffer.from([
-        0x6a, 0x26, 0xd6, 0x8b, 0x59, 0xd1, 0x0a, 0x4f,
-      ]); // sha256("global:enroll")[0..8]
+      try {
+        // Derive PDAs per INTEGRATION.md
+        const [coursePda] = deriveCoursePDA(courseId);
+        const [enrollmentPda] = deriveEnrollmentPDA(courseId, publicKey);
 
-      // Encode course_id as Borsh string: 4-byte little-endian length + UTF-8 bytes
-      const courseIdBytes = Buffer.from(courseId, 'utf-8');
-      const courseIdLen = Buffer.alloc(4);
-      courseIdLen.writeUInt32LE(courseIdBytes.length, 0);
+        // Build the Anchor enroll instruction
+        const enrollDiscriminator = Buffer.from([
+          0x6a, 0x26, 0xd6, 0x8b, 0x59, 0xd1, 0x0a, 0x4f,
+        ]);
 
-      const instructionData = Buffer.concat([
-        enrollDiscriminator,
-        courseIdLen,
-        courseIdBytes,
-      ]);
+        const courseIdBytes = Buffer.from(courseId, 'utf-8');
+        const courseIdLen = Buffer.alloc(4);
+        courseIdLen.writeUInt32LE(courseIdBytes.length, 0);
 
-      const enrollInstruction = new TransactionInstruction({
-        keys: [
-          { pubkey: coursePda, isSigner: false, isWritable: false },
-          { pubkey: enrollmentPda, isSigner: false, isWritable: true },
-          { pubkey: publicKey, isSigner: true, isWritable: true },
-          { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
-        ],
-        programId: PROGRAM_ID,
-        data: instructionData,
-      });
+        const instructionData = Buffer.concat([
+          enrollDiscriminator,
+          courseIdLen,
+          courseIdBytes,
+        ]);
 
-      const transaction = new Transaction().add(enrollInstruction);
+        const enrollInstruction = new TransactionInstruction({
+          keys: [
+            { pubkey: coursePda, isSigner: false, isWritable: false },
+            { pubkey: enrollmentPda, isSigner: false, isWritable: true },
+            { pubkey: publicKey, isSigner: true, isWritable: true },
+            { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+          ],
+          programId: PROGRAM_ID,
+          data: instructionData,
+        });
 
-      // Get latest blockhash
-      const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
-      transaction.recentBlockhash = blockhash;
-      transaction.feePayer = publicKey;
+        const transaction = new Transaction().add(enrollInstruction);
 
-      setStatus('confirming');
+        const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
+        transaction.recentBlockhash = blockhash;
+        transaction.feePayer = publicKey;
 
-      // Send and confirm — the user signs in their wallet
-      const signature = await sendTransaction(transaction, connection);
+        setStatus('confirming');
 
-      // Wait for confirmation
-      await connection.confirmTransaction(
-        { signature, blockhash, lastValidBlockHeight },
-        'confirmed'
-      );
+        signature = await sendTransaction(transaction, connection);
 
-      setTxSignature(signature);
+        await connection.confirmTransaction(
+          { signature, blockhash, lastValidBlockHeight },
+          'confirmed'
+        );
 
-      // Persist to database
+        onChainSuccess = true;
+        setTxSignature(signature);
+        console.log(`[ON-CHAIN] Enrollment tx confirmed: ${signature}`);
+      } catch (onChainErr: any) {
+        console.warn('[ON-CHAIN] Enrollment failed, falling back to off-chain:', onChainErr?.message);
+        // If user rejected the transaction, don't fall back
+        if (onChainErr?.message?.includes('User rejected')) {
+          setError('Transaction cancelled by user');
+          setStatus('error');
+          return false;
+        }
+        // Otherwise fall back to off-chain silently
+      }
+
+      // Always persist to database (off-chain enrollment)
       await persistEnrollment(courseId);
 
       // Track analytics
@@ -142,18 +153,16 @@ export function useEnrollCourse(): UseEnrollCourseReturn {
         name: 'course_enrolled',
         params: {
           courseId,
-          method: 'on-chain',
+          method: onChainSuccess ? 'on-chain' : 'off-chain-fallback',
           txSignature: signature,
           wallet: publicKey.toBase58(),
-          program: PROGRAM_ID.toBase58(),
         },
       });
 
-      console.log(`[ON-CHAIN] Enrollment tx confirmed: ${signature}`);
       setStatus('success');
       return true;
     } catch (err: any) {
-      console.error('Enrollment transaction failed:', err);
+      console.error('Enrollment failed:', err);
       setError(parseOnChainError(err));
       setStatus('error');
       return false;
