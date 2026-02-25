@@ -1,6 +1,6 @@
 import { motion, useScroll, useTransform, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Code, Award, Flame, Users, BookOpen, Zap, Shield, Star, Mail, ChevronRight, Play, Terminal, Sparkles, TrendingUp, CheckCircle, Layers, Rocket, GraduationCap, Trophy, Target, GitBranch, Cpu, Wallet, MousePointer } from 'lucide-react';
+import { ArrowRight, Code, Award, Flame, Users, BookOpen, Zap, Shield, Star, Mail, ChevronRight, Play, Terminal, Sparkles, TrendingUp, CheckCircle, Layers, Rocket, GraduationCap, Trophy, Target, GitBranch, Cpu, Wallet, MousePointer, ChevronDown } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { SEO } from '@/components/SEO';
 import { CourseCard } from '@/components/course/CourseCard';
@@ -11,6 +11,7 @@ import { useCourses } from '@/cms/useCMSContent';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { ParticleNetwork } from '@/components/ui/ParticleNetwork';
 
 // ─── Typing words cycle ───
 const CYCLE_WORDS = ['Learn.', 'Code.', 'Build.', 'Ship.'];
@@ -77,6 +78,51 @@ function useTilt() {
     e.currentTarget.style.transform = 'perspective(800px) rotateY(0deg) rotateX(0deg) scale(1)';
   }, []);
   return { onMouseMove: handleMouse, onMouseLeave: handleLeave };
+}
+
+// ─── Auto-typing code for terminal ───
+const CODE_LINES = [
+  'use anchor_lang::prelude::*;',
+  '',
+  '#[program]',
+  'pub mod counter {',
+  '  pub fn increment(ctx: Context<Inc>) {',
+  '    ctx.accounts.counter.count += 1;',
+  '    msg!("Count: {}", ctx...);',
+  '    Ok(())',
+  '  }',
+  '}',
+];
+
+function useAutoTypeCode(lines: string[], charDelay = 30, lineDelay = 400) {
+  const [displayLines, setDisplayLines] = useState<string[]>([]);
+  const [currentLine, setCurrentLine] = useState(0);
+  const [currentChar, setCurrentChar] = useState(0);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (done) return;
+    if (currentLine >= lines.length) { setDone(true); return; }
+    const line = lines[currentLine];
+    if (currentChar > line.length) {
+      const timer = setTimeout(() => {
+        setCurrentLine(prev => prev + 1);
+        setCurrentChar(0);
+      }, lineDelay);
+      return () => clearTimeout(timer);
+    }
+    const timer = setTimeout(() => {
+      setDisplayLines(prev => {
+        const next = [...prev];
+        next[currentLine] = line.slice(0, currentChar);
+        return next;
+      });
+      setCurrentChar(prev => prev + 1);
+    }, line === '' ? lineDelay / 2 : charDelay);
+    return () => clearTimeout(timer);
+  }, [currentLine, currentChar, lines, charDelay, lineDelay, done]);
+
+  return { displayLines, done };
 }
 
 const stats = [
@@ -149,10 +195,16 @@ const Index = () => {
   // 3D tilt for tech cards
   const tilt = useTilt();
 
+  // Auto-typing code for mobile terminal
+  const { displayLines: autoCode, done: codeDone } = useAutoTypeCode(CODE_LINES);
+
   // Active how-it-works step on scroll
   const [activeStep, setActiveStep] = useState(0);
   const howItWorksRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: howProgress } = useScroll({ target: howItWorksRef, offset: ['start 0.7', 'end 0.3'] });
+  
+  // Active testimonial for mobile swipe
+  const [activeTestimonial, setActiveTestimonial] = useState(0);
   
   useEffect(() => {
     return howProgress.on('change', (v) => {
@@ -177,14 +229,17 @@ const Index = () => {
 
       {/* ═══ HERO ═══ */}
       <section ref={heroRef} className="relative overflow-hidden min-h-[85vh] sm:min-h-[92vh] flex items-center">
+        {/* Interactive Particle Network */}
+        <ParticleNetwork className="z-[1] opacity-60" particleCount={35} connectionDistance={100} speed={0.25} />
+
         {/* Mouse-following glow */}
         <motion.div
-          className="absolute w-[500px] h-[500px] rounded-full bg-primary/8 blur-[180px] pointer-events-none hidden lg:block"
+          className="absolute w-[500px] h-[500px] rounded-full bg-primary/8 blur-[180px] pointer-events-none hidden lg:block z-[2]"
           style={{ left: springX, top: springY, x: '-50%', y: '-50%' }}
         />
 
         {/* Cinematic gradient mesh */}
-        <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute inset-0 pointer-events-none z-[2]">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,hsl(var(--primary)/0.15),transparent_70%)]" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_80%_at_100%_50%,hsl(var(--accent)/0.08),transparent_60%)]" />
           <motion.div
@@ -200,8 +255,8 @@ const Index = () => {
         </div>
 
         {/* Animated grid dots */}
-        <div className="absolute inset-0 dot-grid opacity-[0.04] pointer-events-none" />
-        <div className="absolute inset-0 line-pattern opacity-[0.03] pointer-events-none" />
+        <div className="absolute inset-0 dot-grid opacity-[0.04] pointer-events-none z-[2]" />
+        <div className="absolute inset-0 line-pattern opacity-[0.03] pointer-events-none z-[2]" />
 
         <motion.div style={{ y: heroY, opacity: heroOpacity }} className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 w-full">
           <div className="grid lg:grid-cols-[1fr_440px] gap-12 lg:gap-20 items-center">
@@ -301,6 +356,59 @@ const Index = () => {
                   </motion.div>
                 ))}
               </motion.div>
+
+              {/* Mobile mini terminal with auto-typing */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.7 }}
+                className="lg:hidden mt-8 rounded-xl overflow-hidden border border-border/40 bg-card shadow-lg"
+              >
+                <div className="flex items-center gap-2 px-3 py-2 border-b border-border/40 bg-secondary/30">
+                  <div className="flex gap-1.5">
+                    <div className="w-2 h-2 rounded-full bg-destructive/50" />
+                    <div className="w-2 h-2 rounded-full bg-accent/30" />
+                    <div className="w-2 h-2 rounded-full bg-accent/50" />
+                  </div>
+                  <span className="text-[9px] font-mono text-muted-foreground/60 ml-2">counter.rs</span>
+                </div>
+                <pre className="px-3 py-3 text-[10px] font-mono leading-[1.7] overflow-x-auto max-h-[180px]">
+                  <code>
+                    {autoCode.map((line, i) => (
+                      <div key={i} className="flex">
+                        <span className="text-muted-foreground/25 select-none w-5 text-right mr-2 shrink-0">{i + 1}</span>
+                        <span className={
+                          line.includes('use') || line.includes('pub') ? 'text-primary' :
+                          line.includes('#') ? 'text-muted-foreground/50' :
+                          line.includes('ctx') || line.includes('msg') ? 'text-accent' :
+                          'text-foreground/80'
+                        }>{line}</span>
+                      </div>
+                    ))}
+                    {!codeDone && (
+                      <motion.span
+                        animate={{ opacity: [1, 0] }}
+                        transition={{ duration: 0.5, repeat: Infinity, repeatType: 'reverse' }}
+                        className="inline-block w-[2px] h-[12px] bg-accent ml-6"
+                      />
+                    )}
+                  </code>
+                </pre>
+                {codeDone && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="px-3 py-2 border-t border-border/40 bg-secondary/20 flex items-center justify-between"
+                  >
+                    <span className="flex items-center gap-1.5 text-[10px] font-mono text-accent">
+                      <span className="w-1.5 h-1.5 rounded-full bg-accent" /> All tests passed
+                    </span>
+                    <span className="text-[10px] font-mono text-primary font-bold flex items-center gap-1">
+                      <Sparkles className="w-2.5 h-2.5" /> +50 XP
+                    </span>
+                  </motion.div>
+                )}
+              </motion.div>
             </div>
 
             {/* Right — Code terminal */}
@@ -381,6 +489,22 @@ const Index = () => {
               </motion.div>
             </motion.div>
           </div>
+        </motion.div>
+
+        {/* Scroll indicator */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.5 }}
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1"
+        >
+          <span className="text-[9px] text-muted-foreground/40 uppercase tracking-widest font-medium">Scroll</span>
+          <motion.div
+            animate={{ y: [0, 6, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <ChevronDown className="w-4 h-4 text-muted-foreground/30" />
+          </motion.div>
         </motion.div>
       </section>
 
@@ -936,7 +1060,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* ═══ TESTIMONIALS ═══ */}
+      
       <section className="py-20 sm:py-28 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-card/20 via-transparent to-card/20" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -948,7 +1072,8 @@ const Index = () => {
             <p className="text-muted-foreground text-sm max-w-lg mx-auto">{t('landing.testimonials_subtitle')}</p>
           </motion.div>
 
-          <div className="grid sm:grid-cols-3 gap-4">
+          {/* Desktop grid */}
+          <div className="hidden sm:grid sm:grid-cols-3 gap-4">
             {MOCK_TESTIMONIALS.map((testimonial, i) => (
               <motion.div
                 key={testimonial.name}
@@ -970,9 +1095,9 @@ const Index = () => {
                   </div>
                   <p className="text-sm text-muted-foreground mb-6 leading-relaxed italic">"{testimonial.quote}"</p>
                   <div className="flex items-center gap-3 mt-auto">
-                    <motion.div whileHover={{ scale: 1.1 }} className="w-8 h-8 rounded-full bg-solana-gradient flex items-center justify-center text-background font-bold text-[11px] shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-solana-gradient flex items-center justify-center text-background font-bold text-[11px] shrink-0">
                       {testimonial.avatar}
-                    </motion.div>
+                    </div>
                     <div>
                       <p className="text-sm font-semibold text-foreground">{testimonial.name}</p>
                       <p className="text-[11px] text-muted-foreground">{testimonial.role}</p>
@@ -981,6 +1106,65 @@ const Index = () => {
                 </div>
               </motion.div>
             ))}
+          </div>
+
+          {/* Mobile swipeable */}
+          <div className="sm:hidden">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTestimonial}
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -50 }}
+                transition={{ duration: 0.3 }}
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.3}
+                onDragEnd={(_, info) => {
+                  if (info.offset.x < -50) setActiveTestimonial(prev => Math.min(MOCK_TESTIMONIALS.length - 1, prev + 1));
+                  if (info.offset.x > 50) setActiveTestimonial(prev => Math.max(0, prev - 1));
+                }}
+                className="touch-pan-y"
+              >
+                {(() => {
+                  const testimonial = MOCK_TESTIMONIALS[activeTestimonial];
+                  return (
+                    <div className="relative p-6 rounded-2xl bg-card/60 border border-border/30 overflow-hidden">
+                      <div className="absolute top-0 left-6 w-12 h-0.5 bg-solana-gradient" />
+                      <div className="flex gap-0.5 mb-4 mt-2">
+                        {Array.from({ length: 5 }).map((_, j) => (
+                          <Star key={j} className="w-3 h-3 text-accent fill-accent" />
+                        ))}
+                      </div>
+                      <p className="text-sm text-muted-foreground mb-5 leading-relaxed italic">"{testimonial.quote}"</p>
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-solana-gradient flex items-center justify-center text-background font-bold text-[11px] shrink-0">
+                          {testimonial.avatar}
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold text-foreground">{testimonial.name}</p>
+                          <p className="text-[11px] text-muted-foreground">{testimonial.role}</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </motion.div>
+            </AnimatePresence>
+            {/* Dots indicator */}
+            <div className="flex justify-center gap-2 mt-4">
+              {MOCK_TESTIMONIALS.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setActiveTestimonial(i)}
+                  className={`w-2 h-2 rounded-full transition-all ${
+                    i === activeTestimonial ? 'bg-primary w-6' : 'bg-border/50'
+                  }`}
+                  aria-label={`Testimonial ${i + 1}`}
+                />
+              ))}
+            </div>
+            <p className="text-center text-[10px] text-muted-foreground/40 mt-2">← Swipe →</p>
           </div>
         </div>
       </section>
