@@ -22,8 +22,9 @@ const CourseDetail = () => {
   const { enroll, status, txSignature, error, reset } = useEnrollCourse();
   const { connected } = useWallet();
   const { user } = useAuth();
+  const { completedLessonIds, isEnrolled, refetch: refetchProgress } = useCourseProgress(course?.id);
   const [enrolled, setEnrolled] = useState(false);
-  const { completedLessonIds, refetch: refetchProgress } = useCourseProgress(course?.id);
+  const isUserEnrolled = isEnrolled || enrolled;
 
   const handleEnroll = async () => {
     if (!course) return;
@@ -199,7 +200,7 @@ const CourseDetail = () => {
                 </div>
 
                 <AnimatePresence mode="wait">
-                  {status === 'success' || enrolled ? (
+                  {status === 'success' || isUserEnrolled ? (
                     <motion.div
                       key="success"
                       initial={{ opacity: 0, scale: 0.95 }}
