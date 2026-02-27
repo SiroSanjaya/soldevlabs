@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Play, CheckCircle2, Lightbulb, Eye, ChevronDown, ChevronUp, Terminal, FileCode, Zap, BookOpen, XCircle, Video } from 'lucide-react';
@@ -23,6 +24,7 @@ const Lesson = () => {
   const { slug, lessonId } = useParams();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const isMobile = useIsMobile();
   const { data: course, isLoading } = useCourseBySlug(slug);
   const [code, setCode] = useState('');
   const [output, setOutput] = useState('');
@@ -166,7 +168,7 @@ const Lesson = () => {
                 title={lesson.title}
               />
             ) : (
-              <video src={lesson.videoUrl} controls className="w-full h-full" />
+              <video src={lesson.videoUrl} controls playsInline className="w-full h-full" />
             )}
           </div>
         )}
@@ -303,6 +305,38 @@ const Lesson = () => {
         {/* Main content */}
         <div className="flex-1 overflow-hidden">
           {isChallenge ? (
+            isMobile ? (
+              <div className="h-full flex flex-col overflow-y-auto">
+                <div className="flex-shrink-0">{contentPanel}</div>
+                <div className="flex flex-col border-t border-border">
+                  <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-card/50">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-mono text-muted-foreground">
+                        {lesson.challenge?.language === 'rust' ? 'solution.rs' : lesson.challenge?.language === 'json' ? 'solution.json' : 'solution.ts'}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <AICodeReview code={code} language={lesson.challenge?.language || 'typescript'} challengeInstructions={lesson.challenge?.instructions || ''} />
+                      <Button size="sm" onClick={handleRun} disabled={running || completed}
+                        className={`gap-2 font-medium ${completed ? 'bg-accent/20 text-accent border border-accent/30' : 'bg-accent text-accent-foreground hover:bg-accent/90'}`}
+                      >
+                        {running ? <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: 'linear' }} className="w-3.5 h-3.5 border-2 border-accent-foreground/30 border-t-accent-foreground rounded-full" />
+                          : completed ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                        {running ? 'Running...' : completed ? 'Passed' : t('lesson.run')}
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="min-h-[300px]">
+                    <CodeEditor value={code} onChange={setCode} language={lesson.challenge?.language || 'typescript'} />
+                  </div>
+                  <div className="border-t border-border bg-card/30">
+                    <pre className="p-4 text-xs font-mono text-foreground/80 min-h-[60px] max-h-32 overflow-y-auto whitespace-pre-wrap">
+                      {output || <span className="text-muted-foreground">Run your code to see output...</span>}
+                    </pre>
+                  </div>
+                </div>
+              </div>
+            ) : (
             <ResizablePanelGroup direction="horizontal" className="h-full">
               <ResizablePanel defaultSize={42} minSize={25}>{contentPanel}</ResizablePanel>
               <ResizableHandle withHandle />
@@ -362,7 +396,16 @@ const Lesson = () => {
                 </div>
               </ResizablePanel>
             </ResizablePanelGroup>
+            )
           ) : (
+            isMobile ? (
+              <div className="h-full flex flex-col overflow-y-auto">
+                <div className="flex-shrink-0">{contentPanel}</div>
+                <div className="border-t border-border flex-shrink-0">
+                  <AITutorChat lessonTitle={lesson.title} lessonContent={lesson.content} courseTitle={course.title} />
+                </div>
+              </div>
+            ) : (
             <ResizablePanelGroup direction="horizontal" className="h-full">
               <ResizablePanel defaultSize={65} minSize={40}>{contentPanel}</ResizablePanel>
               <ResizableHandle withHandle />
@@ -370,6 +413,7 @@ const Lesson = () => {
                 <AITutorChat lessonTitle={lesson.title} lessonContent={lesson.content} courseTitle={course.title} />
               </ResizablePanel>
             </ResizablePanelGroup>
+            )
           )}
         </div>
 
