@@ -3,7 +3,7 @@
 <div align="center">
   <img src="src/assets/logo.png" alt="SolDev Labs Logo" width="120" />
   <br/>
-  <strong>The ultimate interactive learning platform for Solana developers</strong>
+  <strong>An interactive learning platform project for Solana developers</strong>
   <br/>
   <em>Gamified progression • On-chain credentials • Community-driven</em>
   <br/><br/>
@@ -20,7 +20,7 @@
 
 ## 📋 Overview
 
-SolDev Labs is a production-ready learning management system (LMS) built for Solana developer education across Latin America and beyond. Think **"Codecademy meets Cyfrin Updraft"** for Solana — interactive coding challenges, gamified progression, on-chain credentials, and a community-driven learning experience built for crypto natives.
+SolDev Labs is an interactive learning-platform project for Solana developer education. It brings together coding challenges, gamified progression, wallet integration, and learning content; deployment and feature maturity depend on the configured external services. Think **"Codecademy meets Cyfrin Updraft"** for Solana — interactive coding challenges, gamified progression, on-chain credentials, and a community-driven learning experience built for crypto natives.
 
 ### Key Features
 
@@ -49,8 +49,8 @@ SolDev Labs is a production-ready learning management system (LMS) built for Sol
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/solanabr/superteam-academy.git
-cd superteam-academy/app
+git clone https://github.com/SiroSanjaya/soldevlabs.git
+cd soldevlabs
 
 # 2. Install dependencies
 npm install
