@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { DailyChallenges } from '@/components/gamification/DailyChallenges';
 
 vi.mock('framer-motion', () => ({
@@ -47,7 +47,7 @@ describe('DailyChallenges', () => {
   it('claiming a challenge updates the count', () => {
     const { getAllByText, getByText } = render(<DailyChallenges />);
     const claimButtons = getAllByText('Claim');
-    claimButtons[0].click();
+    fireEvent.click(claimButtons[0]);
     expect(getByText('2/3 done')).toBeInTheDocument();
   });
 });
